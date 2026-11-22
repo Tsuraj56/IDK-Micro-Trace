@@ -47,7 +47,7 @@ This file stores verified non-sensitive constants, dataset metrics, file paths, 
 ## 2. Verified HMP2 / IBDMDB Cohort & Audit Constants (Frozen from Phase P0)
 
 ### Overall Cohort & Metadata (`hmp2_metadata_2018-08-20.csv`)
-- **Total Metadata Rows**: `5,533` rows across `713` columns and `11` `data_type` layers
+- **Total Metadata Rows**: `5,533` rows across ~~`713`~~ `490` columns (corrected 2026-11-22, T-0.2: the file has 490 columns; 713 was wrong) and `11` `data_type` layers
 - **Unique Participants**: `131` (`66` CD, `38` UC, `27` nonIBD -> `104` total IBD)
 - **Unique Physical Collection Events (`site_sub_coll`)**: `2,302` (`1,769` stool collection events; `100%` have valid `date_of_receipt` with `0` temporal inversions against `week_num`)
 - **Unique `External ID`s**: `2,892` across all layers (`100%` unique within a single `data_type`, e.g., `1,638/1,638` in `metagenomics`, but reused across omics layers)
@@ -238,4 +238,33 @@ This file stores verified non-sensitive constants, dataset metrics, file paths, 
 - **Performance (2026-11-20, headless Chrome GPU, full-page wheel scroll, production build)**: 1920x1080 @ DPR 1.25 median frame 6.9 ms, p99 7.3 ms, 0 long tasks; quality tiers high/medium/low = DPR 1.5/1.2/1.0 (`web/src/world/quality.js`). QA scripts: `node web/.qa/bench.mjs <url> [w h] [--dsf]`, `web/.qa/capture.mjs`, `web/.qa/prof.mjs` (git-ignored).
 - **Anatomy credit (required)**: "BodyParts3D, (c) The Database Center for Life Science licensed under CC Attribution-Share Alike 2.1 Japan".
 
+---
 
+## 9. Phase 0 §5.7 Metadata Audit (2026-11-22)
+
+Read-only audit, script `.orchestrator/v2/scratch/t02_metadata_audit.py`, evidence in `.orchestrator/v2/tasks/T-0.2/evidence/{metadata_audit.json,med_columns_by_datatype.csv,med_transitions_ibd_dev.csv}`. Inputs: `hmp2_metadata_2018-08-20.csv` and `DataSet/hmp2/metadata/hmp2_metadata_2018-08-20.csv`, both SHA-256 `656b7bd97660ddb875548805e30bede31f2d1208293f7170d2d5755e33862ec9`, `5,533` rows x `490` columns (the earlier `713` figure is corrected in section 2).
+
+### FC assay (kit, units, limits)
+- **Kit (documented)**: Lloyd-Price et al., Nature 2019, Methods "Faecal calprotectin": "Calprotectin was quantified using QUANTA Lite Calprotectin ELISA (Inova Diagnostics 704770) following the manufacturer's protocol. Between 80 and 120 mg of stool was used for input. Incubation time before stopping the reaction was adjusted to obtain OD405 values in the suggested range for assay." Text read from the NCBI efetch XML of `PMC6650278` (article https://www.nature.com/articles/s41586-019-1237-9).
+- **Units and LOQ (not documented)**: units of `fecalcal` vs `fecalcal_ng_ml` and any lower/upper quantification limit are not stated in any source reachable. `https://github.com/ibdmdc/ibdmdb-protocols` and `https://github.com/ibdmdb/ibdmdb-protocols` return HTTP 404; `https://ibdmdb.org` and `https://ibdmdb.org/protocols` list no calprotectin protocol; the Nature page requires login and the PMC web page is bot-blocked, so only the efetch XML was read; the Inova insert (`inovadx.com`, `werfen.com`) was unreachable. An upper limit near `500` is therefore UNVERIFIED (neither confirmed nor refuted).
+- **Observed (non-test participants only: `113` participants, `18` test participants excluded before FC columns were read; `80` have FC)**: `1,679` rows with FC collapse to `529` events (`Participant ID` x `site_sub_coll`; `75` events have differing values across their rows, event value = minimum); min `3.45`, max `493.7`; events `>= 450`: `3`, `>= 490`: `1`, `<= 15`: `90`; `525` distinct values; no pile-up at the maximum (most frequent values occur twice: `14.3`, `15.1`, `198.84`, `218.73`).
+- **Kit measuring range (secondary sources, added by orchestrator 2026-11-22)**: a clinical study gives the standard QUANTA Lite Calprotectin ELISA range as "15.6-1000 mcg/g" (Inflamm Bowel Dis 2024, https://doi.org/10.1093/ibd/izae005); the FDA 510(k) K170993 summary (p. 7, https://www.accessdata.fda.gov/cdrh_docs/pdf17/K170993.pdf) gives the *Extended Range* ELISA as `27.1 - 3,000.0 mg/kg`, units "mg/kg (milligram of calprotectin per kilogram of stool)" (= µg/g). Manufacturer IFU for kit 704770 not retrieved; the kit version used in HMP2 (2013-2016) may differ. Implication: max `493.7` is about half the nominal upper limit and shows no pile-up, so there is no evidence of upper censoring near 500; but `90` non-test events are `<= 15` µg/g, below the nominal `15.6` lower limit (values below LLOQ appear to be reported as extrapolated numbers). Lower-end censoring disposition goes to Amendment 1 (ledger I-004).
+- **`fecalcal` vs `fecalcal_ng_ml`**: no row has both. The `75` "differing" events differ by at most `9.7e-05` (rounding between copies of the same value on different `data_type` rows; orchestrator check 2026-11-22). `fecalcal` `1,579` rows, range `3.45`-`493.7`; `fecalcal_ng_ml` `100` rows, range `12.05753465`-`446.5` (non-integer values; unit relation not documented).
+
+### Medication fields (non-MGX)
+- `Prednisone`, `Remicade (Infliximab)`, `Humira (Adalimumab)` (and every other drug-history column) are non-null on exactly `505` rows: `serology` `210`, `methylome` `209`, `host_genome` `86`; `0` on `metagenomics` and all other data types.
+- Those `505` rows have `0` non-null `date_of_receipt` (`283` have `week_num`). They are undated, so no time-ordered status can be built from them; no dates imputed.
+- Value sets: `Prednisone` and `Remicade (Infliximab)` = `Never taken` / `Taken prior to baseline` / `Current` / `Taken since last visit`; `Humira (Adalimumab)` = `Never taken` / `Taken prior to baseline` / `Current`.
+- `5-ASA`/mesalamine fields (same `505` rows, same three data types, undated): `Asacol (mesalamine)`, `Pentasa (mesalamine)`, `Lialda (mesalamine)`, `Apriso (mesalamine)`, `Rowasa enemas (mesalamine enemas)`, `Canasa suppositories (mesalamine suppositories)`, plus `Colozal (balasalizide)`, `Sulfasalizine (Azulfidine)`, `Dipentum (olsalazine)`.
+- Only dated medication fields: `Antibiotics` and `Immunosuppressants (e.g. oral corticosteroids)` (Yes/No on all `5,533` rows) and `1) In the past 2 weeks, have you received any of the following medications` (`4,180` rows). `Has the subject used any antibiotics since the last visit?` (`324` rows) is undated.
+
+### P1-09 transition audit (`56` IBD dev participants, `286` pairs; asserted)
+- Method as pre-specified (status at `index_date`/`future_date` = latest dated record on or before; transition = both known and different).
+- `Antibiotics`: `26` transitions (`286` pairs known); `Immunosuppressants (e.g. oral corticosteroids)`: `33` (`286` known); `1) In the past 2 weeks...`: `40` (`284` known); `0` date conflicts. Union of Antibiotics/Immunosuppressants = `57` pairs.
+- Cohort column `medication_changed_between_index_and_future` = `True` on `57` of the `286` pairs and agrees with the recomputation on all `286` (it flags a value difference in `Antibiotics` or `Immunosuppressants`). Caveat: these are visit-level Yes/No flag changes, not documented start/stop dates.
+- All other medication columns: `0` pairs with both statuses known, `0` transitions, `0` stop-reason dates in window, because their rows are undated.
+- **Disposition**: trigger P1-09 sensitivity in Phase 3, restricted to `Antibiotics`/`Immunosuppressants` (plus the dated `1)` item if wanted); biologics, `Prednisone` and `5-ASA` cannot support it.
+
+### Schema-key dispositions (`micro_trace/configs/schema_mapping.yaml`; no edit in Phase 0)
+- `Cimzia (Certolizumab)` -> real column `Cimzia (Certlizumab)` (`505` non-null); `Azathioprine` -> `Azathioprine (Imuran, Azasan)` (`505`); `Mercaptopurine` -> `Mercaptopurine (Purinethol, 6MP)` (`505`). These are name mismatches, not absent data: rename in Phase 2 (not remove), noting the columns are undated static history on `serology`/`methylome`/`host_genome` rows.
+- All other configured medication keys match exactly.
