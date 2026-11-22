@@ -177,3 +177,88 @@ Each bug entry includes:
 - **Root Cause**: Persistence predicts zero change, so the metric is undefined for it; `0%` was used as a placeholder and then read as a comparison.
 - **Solution**: Not fixed (audit only). Proposed: report DirAcc as N/A for persistence and add an AR(1)/mean-reversion baseline.
 - **Prevention**: Never compare against a metric value that is undefined by construction.
+
+### 2026-11-22 - Biological Guilds Built by Unanchored Substring Matching (`c1/features.py`)
+- **Issue**: Guild keyword lists (`c1/features.py:60-129`) match MetaCyc/MetaPhlAn names by substring. `reports/c1/c1_guild_definitions.csv` shows: `fguild_oxidative_stress` = only `DHGLUCONATE-PYR-CAT-PWY` and `NONOXIPENT-PWY` (the *non*-oxidative pentose phosphate branch), no glutathione/ROS pathways; `fguild_scfa_butanoate` (21) includes `ARGDEG-PWY`, `FERMENTATION-PWY`, `ANAEROFRUCAT-PWY`; `fguild_sulfur_h2s` includes archaeal `PWY-5304` and yeast `PWY-821`; `fguild_lps_enterobacterial` includes `PWY0-1261` (peptidoglycan recycling). Source: second audit 2026-11-21; verified against the CSV 2026-11-22.
+- **Root Cause**: Keyword substrings (`"oxidative"`, `"butan"`, `"sulf"`, …) instead of curated feature-ID allowlists.
+- **Solution**: Not fixed. Planned (Reframe Plan §5): exact, cited pathway-ID / taxon allowlists; drop eukaryotic/engineered pathways; recompute all guild results.
+- **Prevention**: Any biological grouping must be an explicit reviewed ID list with a literature source per member, saved in `configs/`.
+
+### 2026-11-22 - `build_causal_sequences` Ignores the Arm; MicroTrace-Attn Ablations Leak Across Arms (`c1/features.py`)
+- **Issue**: `build_causal_sequences` (`c1/features.py:1460-1545`) always uses all `DYNAMIC_TRAJECTORY_VARS` (Shannon, guilds, FC, HBI, SCCAI) as `seq_features` and a static anchor that always contains index FC, age and diagnosis, regardless of `self.arm`. So `M1` (clinical) attention sees microbiome history, and `B3`/`B4` (microbiome-only) see FC and symptoms. Every MicroTrace-Attn arm comparison is invalid. Verified 2026-11-22.
+- **Root Cause**: The sequence builder never consults the arm's feature spec.
+- **Solution**: Not fixed. Planned: gate sequence and anchor variables by arm; add a test asserting arm feature sets.
+- **Prevention**: Unit test per arm that lists exact input variable names for every model family.
+
+### 2026-11-22 - Outer Validation Fold Used for MicroTrace-Attn Early Stopping (`c1/models.py:878`)
+- **Issue**: `run_c1_model_benchmark` calls `trainer.fit(seq_train, y_train, val_data=seq_val, y_val=y_val)` with the outer CV fold, then scores on the same fold. Report Table 2.2 (`M1` MicroTrace-Attn MAE `0.2616`) is optimistically biased; the inner-split version in `c1_trials_combinations_summary.json` is `0.2643`. Verified 2026-11-22.
+- **Root Cause**: Best-epoch selection on evaluation data.
+- **Solution**: Not fixed. Planned: inner participant-grouped split for early stopping (as `trials_combinations.py` already does).
+- **Prevention**: The evaluation fold must never be passed into any `fit` call.
+
+### 2026-11-22 - "Clinical-Only" `M1` Contains Sequencing Features (`c1/features.py:991-1002`)
+- **Issue**: `M1` includes `reads_filtered_log10` and `reads_human_frac`. Human-read fraction in stool metagenomes is an inflammation/bleeding proxy that requires shotgun sequencing, so `M1` is not clinical-only and the "microbiome adds over clinical" contrast is contaminated. Verified 2026-11-22.
+- **Root Cause**: Sequencing QC metadata added to the clinical feature block.
+- **Solution**: Not fixed. Planned: move both to a sequencing/microbiome arm; rerun `M1`.
+- **Prevention**: Arm definitions must list which measurement each feature needs.
+
+### 2026-11-22 - Symptom Features Silently Lost to Parsing (`c1/features.py:779-791`)
+- **Issue**: `well_map` keys are `"Generally well"`, `"Slightly below par"`, `"Poor"`, `"Very poor"`, `"Terrible"`; HMP2 values include `"Very Well"` and `"Very Poor"` (case differs), which map to NaN. `Bowel frequency during the day` is stored as string bins (e.g. `"0 - 3"`, Excel-mangled `"6-Apr"`) and `pd.to_numeric` coerces them to NaN. Both are then median/zero-filled. Source: second audit; map keys verified in code 2026-11-22; exact NaN rate not yet counted.
+- **Root Cause**: Hand-written category maps never checked against the actual value set.
+- **Solution**: Not fixed. Planned: map from the observed category list; assert the post-parsing missing rate.
+- **Prevention**: For every categorical clinical field, log the unique raw values and the post-mapping NaN fraction.
+
+### 2026-11-22 - Signed Log-Guild Trajectories Passed Through `abs()` in Log-Ratio (`c1/features.py:679`)
+- **Issue**: `logratio = log10((abs(curr) + 1) / (abs(prev) + 1))`. Guild variables are log-scale and can be negative, so a fall from −1 to −3 yields a positive log-ratio (direction inverted). Verified in code 2026-11-22.
+- **Root Cause**: Log-ratio formula meant for non-negative abundances applied to signed variables.
+- **Solution**: Not fixed. Planned: use plain difference for log-scale variables.
+- **Prevention**: Each trajectory variable declares its scale (raw / log / signed) and the transform is chosen from it.
+
+### 2026-11-22 - C1 ElasticNet Inner CV Is Ungrouped (`c1/models.py:258-270`)
+- **Issue**: `ElasticNetBenchmark.fit` scales on the whole training fold and calls `ElasticNetCV(cv=self.cv)` with an integer/KFold, not participant-grouped folds. Visits from one participant fall in both inner train and inner validation, biasing alpha selection toward under-regularisation. Verified 2026-11-22.
+- **Root Cause**: `groups` not passed into the inner CV.
+- **Solution**: Not fixed. Planned: pass `GroupKFold` splits by `participant_id`; put scaling inside a `Pipeline`.
+- **Prevention**: Any inner CV on repeated-measures data must be grouped; add a test that inner folds share no participant.
+
+### 2026-11-22 - `nonIBD` C2 Pathway Hits Are a CLR + Single-Participant Artifact
+- **Issue**: `nonIBD` Current-FC pathway LME (dev, same-visit FC) gives 103 FDR hits. Dropping participant `H4009` alone leaves 2; dropping `E5002` (the subject the report blamed) leaves 104; plain `log(x+pseudo)` instead of CLR gives 22. Verified by audit rerun 2026-11-21.
+- **Root Cause**: CLR geometric mean tracks zero-fraction, which tracks FC in this small group; one participant drives it.
+- **Solution**: Not fixed. Planned: drop `nonIBD` signature claims (IBD-only scope) or report with leave-one-participant-out sensitivity.
+- **Prevention**: Every FDR hit list ships with a leave-one-participant-out stability count.
+
+### 2026-11-22 - Report Table 2.5 `UC` Comparison Omits a Higher-R² Model
+- **Issue**: Table 2.5 lists `Global_Pooled` best for `UC` as `M1` attention (MAE `0.3247`, R² `0.1526`) and claims `Method4` (R² `0.1990`) "resolves UC under-fitting". `c1_subtype_summary.json` has `Global_Pooled` `M1` ElasticNetCV for `UC` with R² `0.2947` (MAE `0.3345`), which beats `Method4` on R². Selection was by MAE, but the R² claim is contradicted by the artifact. Verified 2026-11-22.
+- **Root Cause**: Narrative compared across metrics selectively.
+- **Solution**: Not fixed. Planned: report all methods on all metrics from JSON; state the selection metric in advance.
+- **Prevention**: Generate tables from JSON; no hand-picked comparison rows.
+
+### 2026-11-22 - `c3_summary.json` Contains Non-Standard `Infinity`
+- **Issue**: `reports/c3/c3_summary.json` lines 61, 175, 289 contain `"mean_train_tau": Infinity`, which is not valid JSON (strict parsers and JS `JSON.parse` fail). Verified 2026-11-22.
+- **Root Cause**: `json.dump` in `c3/run_c3.py:99` with default `allow_nan=True`; same class as the 2026-11-13 `NaN` bug.
+- **Solution**: Not fixed. Planned: sanitise non-finite values to `null` (reuse `_sanitize_json_value`) and dump with `allow_nan=False`.
+- **Prevention**: All JSON writers use `allow_nan=False`.
+
+### 2026-11-22 - C2 Covariates Silently Zero-Filled or Median-Imputed Without Indicators (`c2/lme_signatures.py`)
+- **Issue**: Three silent fallbacks: (1) if `metadata_path` is missing, `consent_age`, `sex_male`, `antibiotics_flag`, `immunosuppressants_flag` are set to `0.0` (`lme_signatures.py:101-107`). They are then dropped as zero-variance, so the LME runs unadjusted without warning. (2) `_encode_binary_flag` (`:44-48`) maps every value other than yes/true/1, including NaN, to `0.0`; `sex_male` maps NaN to female. (3) `fit_lme_single_feature` (`:230-233`) median-imputes NaN covariates without a missingness indicator. Medications are read only from `data_type == "metagenomics"` rows (`:63`), so biologics and steroids recorded on non-MGX rows are never seen. Verified 2026-11-22.
+- **Current impact (measured 2026-11-22)**: small. On the 1,595 deduplicated MGX events, `Antibiotics` (No 1,433 / Yes 162), `Immunosuppressants` (No 1,333 / Yes 262) and `sex` have 0 missing; `consent_age` has 19 missing (median-imputed). The defect is latent: it would bias silently if metadata or values change.
+- **Root Cause**: C2 re-parses raw metadata with its own fallbacks instead of reading cleaned covariates.
+- **Solution**: Not fixed. Planned (Reframe Plan §5.6 item 2): delete `_extract_metadata_covariates`; C2 reads the cleaned cohort tables with `_is_missing` indicators; fail fast if covariate sources are absent.
+- **Prevention**: Never impute a covariate without an indicator column; missing input files must raise, not default.
+
+### 2026-11-22 - C2 Future-FC LME Conditions on Lagged Outcome With a Random Intercept (Dynamic-Panel Bias)
+- **Issue**: `c2/run_c2.py:53` sets `fut_covs = ["index_log10_fc_same_day", "elapsed_days"] + curr_covs` and fits `future FC ~ feature + index FC + … + (1 | participant)`; `subtype_stratified.py:73` does the same. Index FC is correlated with the participant random intercept by construction, so the model is a short-panel dynamic model (~5 pairs per participant) subject to Nickell-type bias: biased coefficients and understated SEs for every future-FC feature effect. Source: second audit; model specification verified 2026-11-22.
+- **Root Cause**: Random-intercept LME reused for a lagged-outcome design.
+- **Solution**: Not fixed. Planned (§4.3 `RQ2c`, §5.4): population-averaged GEE on `Δy` with index FC as a covariate, independence working correlation, and bias-reduced cluster-robust SEs; future-FC signatures downgraded to exploratory.
+- **Prevention**: Any model with the lagged outcome as a regressor must not also include a participant random intercept.
+
+### 2026-11-22 - C3 Subgroup Calibration Audit Stratified by the Future Outcome (`c3/conformal.py:316-320`)
+- **Issue**: `compute_subgroup_calibration_audit` builds `fc_range=remission_le50 / mild_50_250 / flare_ge250` from `future_fc`, the outcome being predicted. Coverage conditioned on `Y` does not describe prospective calibration (no clinician knows `Y` at prediction time), and coverage near the interval edges is mechanically lower for extreme `Y`. Reported "flare coverage" figures (e.g. `U2` 54/61 vs `U0` 53/61) are therefore retrospective error-regime diagnostics, not calibration guarantees. `webapp/export.py:186` and `web/src/world/data.js:31` reuse the same stratification. Verified 2026-11-22.
+- **Root Cause**: Stratifier chosen from the available target column rather than a baseline-observable one.
+- **Solution**: Not fixed. Planned (§4.4 `RQ3a`, §5.5): primary strata by `index_fc_same_day`; keep `future_fc` strata only as a labeled retrospective diagnostic.
+- **Prevention**: Subgroup definitions for calibration must use information available at prediction time.
+
+### 2026-11-22 - `le14d` Cohort Index FC Zero-Filled on 166 Pairs (`c1/features.py:910-915`) — Audit Entry Only
+- **Issue**: In `_extract_m0_features`, when `index_log10_fc_same_day` exists as a column it is always used, and NaN values are filled with `0.0` (`:915`); the fallback to `most_recent_fc_at_or_before_index` runs only when the column is absent. In `reports/c1/c1_cohort_consecutive_le14d.csv` (611 pairs), 166 rows have NaN `index_log10_fc_same_day`, so these pairs get index FC = `0` (i.e. FC 0 µg/g) instead of their most recent FC. Any `le14d` model result is invalid. Verified 2026-11-22.
+- **Root Cause**: Column-existence check instead of per-row fallback; `fillna(0.0)` on a log-FC value.
+- **Solution**: Not fixed. The `<= 14 d` sensitivity cohort is dropped in Amendment 1 (Reframe Plan Appendix B item 3), so this is logged for the record only. If the cohort is ever revived, use row-wise `combine_first` with `most_recent_fc_at_or_before_index` and never zero-fill FC.
+- **Prevention**: Never `fillna(0)` a log-scale clinical measurement; a missing FC needs a missingness indicator or exclusion.
