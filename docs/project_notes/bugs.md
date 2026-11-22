@@ -262,3 +262,33 @@ Each bug entry includes:
 - **Root Cause**: Column-existence check instead of per-row fallback; `fillna(0.0)` on a log-FC value.
 - **Solution**: Not fixed. The `<= 14 d` sensitivity cohort is dropped in Amendment 1 (Reframe Plan Appendix B item 3), so this is logged for the record only. If the cohort is ever revived, use row-wise `combine_first` with `most_recent_fc_at_or_before_index` and never zero-fill FC.
 - **Prevention**: Never `fillna(0)` a log-scale clinical measurement; a missing FC needs a missingness indicator or exclusion.
+
+### 2026-11-22 - Persistence MAE `0.2687` Hard-Coded in `c1/models.py:1277`
+- **Issue**: `models.py:1277` hard-codes the persistence MAE `0.2687` (pooled over 371 pairs) while ML arms and Trial 2+ report a 5-fold unweighted mean (`0.2669`; folds of `60, 69, 83, 77, 82` pairs). Source: second audit; the two numbers are compared in reports as if they were the same quantity.
+- **Root Cause**: Literal constant written into code instead of computed from the evaluated pairs; two different aggregation rules.
+- **Solution**: Not fixed. Planned: compute persistence MAE from the evaluated pairs with the same aggregation as the models; code retired/rebuilt in Phase 2 (Reframe Plan §5.6).
+- **Prevention**: Never hard-code a result as a constant; every reported metric must be computed by the same aggregation rule.
+
+### 2026-11-22 - Research Report Abstract Cites Stale `502` / `444` Counts
+- **Issue**: `micro_trace/reports/MICRO_TRACE_C1_C2_C3_Research_Report.md` abstract (`L15`) cites full `502` visits / `444` pairs, whereas the cohort rebuild (2026-11-21 audit) verifies `503` full visits / `445` full pairs (`415` dev visits / `371` dev pairs). Source: second audit.
+- **Root Cause**: Counts typed by hand into the abstract from an earlier (v1) cohort build.
+- **Solution**: Not fixed. Planned: the report is marked superseded in Phase 7 and manuscript counts are generated from regenerated JSON (`build_manuscript_assets.py`).
+- **Prevention**: Numbers in prose must be generated from report JSON/CSV and checked by `test_reporting_v2.py`.
+
+### 2026-11-22 - C2 Small-N LME Inference Anti-Conservative (No REML df, Asymptotic Wald z) (`c2/lme_signatures.py#L291-L321`)
+- **Issue**: Custom profile ML (`rss_weighted / n_obs`, no REML `N-p` df term) with an asymptotic Wald z-test (`df = infinity`) is used instead of Satterthwaite/Kenward-Roger `t`-df or `CR2` cluster-robust SEs, so p-values are anti-conservative at small participant counts. Source: second audit.
+- **Root Cause**: Hand-written LME fit rather than a validated mixed-model or GEE implementation.
+- **Solution**: Not fixed. Planned (Reframe Plan §5.4): population-averaged GEE with bias-reduced cluster-robust (`CR2`) SEs and small-sample df; custom LME code retired.
+- **Prevention**: Use validated implementations with small-sample df corrections; report the df used.
+
+### 2026-11-22 - C3 Conformal Quantile Uses Pair Count `n` Instead of Participant Count `G`, and Inner Folds Leak (`c3/conformal.py#L34-L157`)
+- **Issue**: `conformal_quantile` uses the pair count `n` rather than the independent participant count `G`, and inner folds leak through pre-CV scaling, ungrouped `ElasticNetCV`, and reused `gkf` splits. Source: second audit (`conformal.py#L34-L157`, `#L159-L224`).
+- **Root Cause**: Pairs treated as exchangeable units although several pairs per participant are correlated; preprocessing fitted before the inner CV split.
+- **Solution**: Not fixed. Planned (Reframe Plan §5.5): participant-level `G` quantiles with `1/m_p` weighting, grouped inner CV, and preprocessing fitted inside each fold.
+- **Prevention**: Conformal calibration quantiles use independent clusters; all preprocessing and tuning sit inside the fold that is being calibrated.
+
+### 2026-11-22 - No Runtime Check That `fecalcal` and `fecalcal_ng_ml` Agree (`clinical/__init__.py#L45`)
+- **Issue**: A comment claims `<1e-4` agreement between `fecalcal` and `fecalcal_ng_ml` but no runtime assertion enforces it (second audit). Orchestrator check 2026-11-22: on non-test participants, events with both copies differ by at most `9.7e-05` (rounding), so the values agree today.
+- **Root Cause**: `fecalcal.combine_first(fecalcal_ng_ml)` harmonization relies on an unchecked assumption.
+- **Solution**: Not fixed. Planned (Phase 2): add a runtime assertion (tolerance `1e-4`) in the harmonization step and record it in the `§5.7` FC audit.
+- **Prevention**: Any documented data-equivalence claim gets an assertion in code.
