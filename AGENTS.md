@@ -17,19 +17,19 @@ This project maintains institutional knowledge in `docs/project_notes/` for cons
 ### Memory Files
 
 - **[docs/project_notes/bugs.md](docs/project_notes/bugs.md)** — Bug log with dates, root causes, solutions, and prevention notes.
-- **[docs/project_notes/decisions.md](docs/project_notes/decisions.md)** — Architectural Decision Records (`ADR-001` to `ADR-010`) with context and trade-offs.
-- **[docs/project_notes/key_facts.md](docs/project_notes/key_facts.md)** — Verified HMP2 cohort constants, local/Colab paths, join rules, and split definitions.
-- **[docs/project_notes/issues.md](docs/project_notes/issues.md)** — Work log tracking completed (`P0`) and upcoming (`P1`–`P5`) phases.
+- **[docs/project_notes/decisions.md](docs/project_notes/decisions.md)** — Architectural Decision Records (`ADR-001` to `ADR-015`) with context and trade-offs.
+- **[docs/project_notes/key_facts.md](docs/project_notes/key_facts.md)** — Verified HMP2 cohort constants, local/Colab paths, join rules, and split/benchmark definitions.
+- **[docs/project_notes/issues.md](docs/project_notes/issues.md)** — Work log tracking completed (`P0`–`P3` on 5-fold dev CV) and upcoming (`P4`–`P5`, `P2-05` `v2` sensitivity) phases.
 
 ### Companion Tracking & Protocol Files
 
-- **[MICRO_TRACE_Project_Tracker.md](MICRO_TRACE_Project_Tracker.md)** (and `.xlsx`) — Master execution checklist (`P0-01` to `P5-04`), Dataset Audit gates (`G1`–`G8`), Experiment Registry (`C1-E1` to `EXT-E1`), and Decision Log (`D-001` to `D-010`).
+- **[MICRO_TRACE_Project_Tracker.md](MICRO_TRACE_Project_Tracker.md)** (and `.xlsx`) — Master execution checklist (`P0-01` to `P5-04`), Dataset Audit gates (`G1`–`G8`), Experiment Registry (`C1-E1` to `EXT-E1`), and Decision Log (`D-001` to `D-014`).
 - **[MICRO_TRACE_Research_PRD_and_Protocol.md](MICRO_TRACE_Research_PRD_and_Protocol.md)** (and `.docx`) — Full experimental specification (`Version 1.1`).
 
 ### Memory-Aware Protocols
 
 **Before proposing architectural changes:**
-- Check `docs/project_notes/decisions.md` for existing decisions (`ADR-001`–`ADR-010`).
+- Check `docs/project_notes/decisions.md` for existing decisions (`ADR-001`–`ADR-014`).
 - Verify the proposed approach doesn't conflict with past choices.
 - If it does conflict, acknowledge the existing decision and explain why a change is warranted.
 

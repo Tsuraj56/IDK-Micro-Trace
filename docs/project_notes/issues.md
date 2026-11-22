@@ -54,27 +54,93 @@ This file tracks completed and upcoming phase workstreams for **MICRO-TRACE** (a
   - Best model overall: **`MicroTrace-Attn-L1` on Arm `M1` (CV MAE Reconstructed = 0.2611 $\pm$ 0.0328, Delta MAE = 0.2611, Directional Accuracy = 61.5%, $R^2 = 0.3974$, Spearman $\rho = 0.6891$)**, strictly beating the persistence baseline ($M_0$ CV MAE = 0.2687). `MicroTrace-Attn-SmoothL1` achieved **63.15% Directional Accuracy** (MAE = 0.2618).
 - **Artifacts**: `micro_trace/reports/c1/c1_trial1_delta_benchmark_results.csv`, `micro_trace/reports/c1/c1_trial1_delta_summary.json`, `micro_trace/src/micro_trace/c1/models.py`, `micro_trace/src/micro_trace/c1/benchmark_delta.py`, `micro_trace/tests/test_c1_models.py`
 
+### 2026-11-13 - Phase P1 Optimization Trials (`Trials 2–4` & `Combinations A–C`)
+- **Status**: Completed (`52/52` pytest unit/model/leakage tests passing)
+- **Description**:
+  - Built and evaluated `Trials 2–4` and `Combinations A–C` in `micro_trace/src/micro_trace/c1/trials_combinations.py`: low-dimensional Biological Guild bottlenecks (`M_guild` [43d] and `M_guild_delta` [70d]), leak-free nested inner-CV out-of-fold (`OOF`) $\alpha$-stacking (`MicroTrace-Attn` + `ElasticNetCV`), and multi-horizon pre-training on all `1,671` causal pairs (`[7, 90]d`) strictly inside each training fold.
+  - Fixed outer-validation checkpoint snooping via an 85%/15% participant-grouped inner validation split in `MicroTraceAttnTrainer.fit()`, and fixed `NaN` JSON serialization (`allow_nan=False`).
+  - Best overall CV MAE: **`Combo C Full Stack`** `OOFStack(M_guild_PretrainAttnL1 + M5_ENet)` (`0.2604`, DirAcc `62.23%`, $R^2 = 0.4289$); **Compact Champion (`70` features)**: `OOFStack(M_guild_PretrainAttnL1 + M_guild_delta_ENet)` (`MAE = 0.2608`, DirAcc `62.34%`, $R^2 = 0.4307$, Spearman $\rho = 0.6922$); highest single-model $R^2$: `M_guild_delta ElasticNetCV` (`0.4801`, RMSE `0.3821`).
+- **Artifacts**: `micro_trace/src/micro_trace/c1/trials_combinations.py`, `micro_trace/reports/c1/c1_trials_combinations_benchmark.csv`, `micro_trace/reports/c1/c1_trials_combinations_summary.json`
+
+### 2026-11-13 - Phase P2 (`P2-01` to `P2-06` | `C2-E1` to `C2-E4`): Taxonomic, Functional, Guild & Cross-Omic Attention Signatures (`Current FC` & `Future FC`)
+- **Status**: Completed (`P2-01`–`P2-04`, `P2-06` `Done`; `P2-05` subtype & medication confounders `Done`, `MetaPhlAn2`/`HUMAnN2` `v2` sensitivity pending)
+- **Description**:
+  - Executed participant random-intercept `LME` (`BH-FDR`), 5-fold stability selection, subtype/medication sensitivity checks, and bipartite Cross-Omic Attention (`[Bacteria] <-> [Pathways] <-> [FC]`) across clean `Current FC` (`502` total / `415` dev visits, `75` pts) and `Future FC` (`444` total / `370` dev pairs, `75` pts).
+  - Found `2` biological guilds, `4` species (*Veillonella dispar* $\beta = +0.0883$, `FDR = 0.0157`), and `20` MetaCyc pathways at `BH-FDR < 0.05` for `Current FC` (`59` LME-stable at $\ge 4/5$ folds, Jaccard `0.4636`), vs `0` pooled `Future FC` hits at `FDR < 0.10` (`7` LME-stable, led by *Blautia obeum* `5/5` folds).
+  - Added train-fold top-$K$ (`35 × 50`) screening and Ridge clinical skip to `CrossOmicAttentionNet`, achieving positive OOF $R^2$ (`+0.0398` `current_fc`, `+0.4657` `future_fc`; `0` stable pairs at $\ge 4/5$ folds).
+- **Artifacts**: `micro_trace/src/micro_trace/c2/lme_signatures.py`, `micro_trace/src/micro_trace/c2/cross_omic_attention.py`, `micro_trace/src/micro_trace/c2/run_c2.py`, `micro_trace/reports/c2/c2_summary.json`, `c2_lme_all_associations.csv`, `c2_stability_current_fc.csv`, `c2_stability_future_fc.csv`, `c2_cross_omic_pairs_current_fc.csv`, `c2_cross_omic_pairs_future_fc.csv`, `c2_subtype_sensitivity.csv`, `micro_trace/tests/test_c2_signatures.py`
+
+### 2026-11-13 - Phase P3 (`P3-01` to `P3-05` | `C3-E1` to `C3-E3`): Uncertainty Calibration (`U0`–`U2`) & Selective Abstention (`U3`)
+- **Status**: Completed (`P3-01`–`P3-05` `Done` on 5-fold dev `CV+`; `61/61` pytest tests passing; 20% test set held untouched)
+- **Description**:
+  - Implemented and benchmarked `U0` Homoscedastic Conformal, `U1` Quantile Regression, `U2` Locally-Weighted 5-Fold Participant-Grouped `CV+`, `U2` Cluster-Weighted Sensitivity, and `U3` Selective Abstention across `M1`, `M_guild_delta`, and `M5` at nominal `90%` coverage ($\alpha = 0.10$).
+  - Fixed in-sample residual scaler overfitting on `M5` by switching $\hat{\sigma}_{\text{tr}}$ estimation to inner 5-fold participant-grouped OOF `RidgeCV` inside each training fold.
+  - `U1` severely under-covered overall (`69.81%`–`71.43%`) and collapsed to **`37.70%`** on active flares (`FC >= 250`); **`U2` Locally-Weighted `CV+`** restored **`90.57%–91.11%`** overall coverage and **`88.52%`** flare coverage (`M_guild_delta`), while `U3` abstention monotonically lowered MAE (`0.3115` $\to$ `0.2828` on `M1`).
+- **Artifacts**: `micro_trace/src/micro_trace/c3/conformal.py`, `micro_trace/src/micro_trace/c3/run_c3.py`, `micro_trace/reports/c3/c3_summary.json`, `c3_oof_intervals_*.csv`, `c3_risk_coverage_*.csv`, `c3_subgroup_audit_*.csv`, `micro_trace/tests/test_c3_uncertainty.py`
+
+### 2026-11-16 - Phase P2 Subtype-Stratified Signature Discovery (`CD` vs. `UC` vs. `nonIBD`)
+- **Status**: Completed (`2,969` LME models converged with `0` NaNs; `63/63` pytest tests passing)
+- **Description**:
+  - Executed full Guild + Species + Pathway `LME` (`BH-FDR` within subgroup and feature family) and 5-fold stability selection separately within `CD` (`34` pts), `UC` (`22` pts), and `nonIBD` (`19` pts) for both `Current FC` and `Future FC`.
+  - Uncovered subtype-specific `Future FC` `FDR < 0.05` signatures masked by pooling: *Barnesiella intestinihominis* ($\beta = -0.1618$, `FDR = 0.00059`, `5/5` folds) and *Dialister invisus* ($\beta = +0.0995$, `FDR = 0.0092`) in `CD`, and *Fusicatenibacter saccharivorans* ($\beta = -0.1841$, `FDR = 0.0053`, `5/5` folds) in `UC`, with **`0`** shared `CD`/`UC` future predictors and negative effect correlation ($r = -0.117$, $p = 0.011$).
+- **Artifacts**: `micro_trace/src/micro_trace/c2/subtype_stratified.py`, `micro_trace/reports/c2/c2_subtype_comparison_summary.json`, `c2_subtype_full_lme.csv`, `c2_subtype_full_stability.csv`
+
+### 2026-11-16 - Phase P1 Subtype-Stratified Prediction Benchmark (`Methods 1–4` across `CD`, `UC`, `nonIBD`)
+- **Status**: Completed (`84` benchmark rows; `66/66` pytest tests passing)
+- **Description**:
+  - Benchmarked `Method1_SubtypeOnly`, `Method2_PartialPooling`, `Method3_PretrainSubtypeFT`, and `Method4_SubtypeOOFStack` across `M1` and `M_guild_delta` against `Baseline_M0` and `Global_Pooled` references; fixed boolean-to-integer JSON serialization (`evaluate_test: false`).
+  - **`Method4_SubtypeOOFStack`** (`M_guild_delta`) achieved the highest overall directional accuracy (**`64.58%`**, `MAE = 0.2619`, $R^2 = 0.4290$) and resolved Ulcerative Colitis (`UC`) under-fitting (`MAE = 0.3195` vs persistence `0.3249`, $R^2 = 0.1990$ vs `0.1335` [**+49% relative $R^2$**]).
+- **Artifacts**: `micro_trace/src/micro_trace/c1/subtype_models.py`, `micro_trace/reports/c1/c1_subtype_summary.json`, `c1_subtype_benchmark.csv`
+
+### 2026-11-17 - Integrated C1–C3 Research Reports, Presentation Prep & Repository Cleanup
+- **Status**: Completed (`66/66` pytest tests verified; repository pushed cleanly to `main`)
+- **Description**:
+  - Authored `MICRO_TRACE_C1_C2_C3_Research_Report.md` and `MICRO_TRACE_C1_C2_C3_Simple_English_Report.md` (`.pdf`), prepared Viva/Q&A materials, and added `.gitignore` to exclude raw `DataSet/` `.biom` files (`4d1ceb1`, local data kept intact).
+- **Artifacts**: `micro_trace/reports/MICRO_TRACE_C1_C2_C3_Research_Report.md`, `micro_trace/reports/MICRO_TRACE_C1_C2_C3_Simple_English_Report.md`, `.gitignore`
+
+### 2026-11-19 - MICRO-TRACE 3D Web Presentation (`web/` + `micro_trace.webapp`)
+- **Status**: Completed first build (`5/5` web tests; `47/47` locally runnable tests pass, `test_c1_models.py` / `test_c2_signatures.py` need `torch`, not in the local venv); C4 shown as placeholder; copy corrections deferred by user.
+- **Description**:
+  - Backend: `micro_trace.webapp.export` refits the 5 C3 `M_guild_delta` fold bundles on dev pairs only and writes `micro_trace/reports/webapp/simulator_bundle.joblib`, `export_audit.json`, and `web/public/data/site_data.json` (75 dev participants; test set count-only). `micro_trace.webapp.api` (FastAPI) serves `/api/health`, `/api/participants`, `/api/slider-ranges`, `/api/simulate`.
+  - 3D assets (`web/scripts/build-assets.mjs`): `human_gi_tract.glb` from BodyParts3D (12 segments, 75k tris, CC BY-SA 2.1 JP), `mucosal_crypt_villi.glb` (ileal villi -> colonic crypt terrain, 1,826 instanced villi), `microbiome_species.glb` (10 morphologies). 2.1 MB total.
+  - Frontend: 14-chapter scroll world (hero, cohort, locked test set, Remember/Anchor/Forecast, Pooled/CD/UC, U1/U2 arena + U3 gates, proof, simulator, footer); design direction "The place carries it" (taste seed `2019197418`).
+  - QA: screenshots at 1440 / 768 / 390, reduced motion, transitions; `lint.mjs` 0 FAIL; `inspect.mjs` 3 FAIL that come from the fixed WebGL layer being invisible to the DOM meter (pictures / empty screens / lopsided).
+- **Artifacts**: `web/`, `micro_trace/src/micro_trace/webapp/`, `micro_trace/tests/test_webapp.py`, ADR-015
+
+### 2026-11-20 - 3D Web Presentation: Performance, Smooth Scroll, and Full Findings Coverage
+- **Status**: Completed (`5/5` web tests; production build benchmarked)
+- **Description**:
+  - Performance: single GSAP frame loop (Lenis -> conductor -> R3F `advance`), quality governor (high/medium/low by measured median frame time: DPR 1.5/1.2/1.0, bloom, villi and particle share), no composer MSAA, half-resolution bloom, MeshStandard instead of Physical (clearcoat/sheen dropped), villi 1,826x448 -> 1,582x240 triangles, mucosa floor 128k -> 63k, thread tubes halved, one set drawn at a time, render-target-matched shader warm-up (removed 3 hitches of 175–404 ms), memoised World and isolated nav re-renders.
+  - Benchmark (headless Chrome, GPU, full-page wheel scroll, production build): 1920x1080 @ DPR 1.25 median frame 6.9 ms, p99 7.3 ms, 0 long tasks, 0 frames > 33 ms; 2560x1440 @ DPR 1.5 median 6.9 ms, 1 frame > 33 ms in 2,018; governor stayed on high.
+  - Smoothness: continuous Catmull-Rom camera path within each set (no stop-start per chapter), eased pointer parallax, nearest-chapter state switching.
+  - Content: 19 chapters (was 14): data preparation (P0 audit, CLR, 7 guilds), locked-set composition, C1 scoreboard (8 models as 3D pillars + Δy / guild / pre-training / by-disease results), C2 "today" (current-FC guild, species, pathways, stability), pooled/CD/UC details, Cross-Omic Attention chapter with fold-rewiring links, C3 three stages (overall U0/U1/U2/cluster, flare widths and subgroups, U3 risk-coverage with a live acceptance control), proof "still to do" column.
+  - Export: `site_data.json` rows now carry `rej` (highest U3 acceptance target at which the forecast is withheld).
+- **Artifacts**: `web/src/world/{loop,quality,conductor,director,chapters}.js`, `web/src/world/World.jsx`, `web/src/world/sets/*.jsx`, `web/src/App.jsx`, `web/src/content/story.js`, `web/.qa/` (git-ignored QA scripts: capture, bench, prof)
+
+### 2026-11-20 - 3D Web: Seamless Scale Transitions Between Sets
+- **Status**: Completed (scroll benchmark unchanged: 1920x1080 @ DPR 1.25 median 6.9 ms, p99 7.6 ms, 0 long tasks)
+- **Description**: Replaced the fog wall + camera flight across empty space with a scale push-through (`web/src/world/director.js`): accelerate into the outgoing set (dolly + lens narrowing, or pull-back for "out"), swap at a short Gaussian haze peak tinted like light through tissue, then decelerate into the incoming set from wide-angle; slight camera roll; light/colour/channels change only around the cut. New `WarpEffect` post pass (radial zoom blur, skipped when idle). Chapters entering a new set carry `tr: "in" | "out"`. The white proof section fades in and out of the dark ground with a scrubbed GSAP timeline.
+- **Artifacts**: `web/src/world/director.js`, `web/src/world/World.jsx`, `web/src/world/chapters.js`, `web/src/App.jsx`
+
+### 2026-11-20 - 3D Web: Continuous Two-Camera Transitions + Integrated-GPU Performance
+- **Status**: Completed
+- **Description**: Replaced the haze cut between sets with a continuous transformation (`director.js`, `World.jsx#PortalRender/PortalEffect`): both cameras move for the whole segment, the incoming set is rendered by a second camera into its own buffer and opens inside the outgoing set through an organic membrane iris ("in"), or the outgoing set shrinks into a closing iris ("out"); the main camera takes over the portal camera's exact pose once the iris covers the frame, so there is no cut. Custom shaders now use `fog: true` so each pass gets its own fog. Integrated-GPU performance pass (see bugs.md, 2026-11-20).
+- **Measured**: Intel UHD, 1920x1080 @ DPR 1.25, full-page wheel scroll, auto quality: median 16.7 ms (60 fps), p95 33 ms (was 50 ms median / 20 fps).
+- **Artifacts**: `web/src/world/{director,quality,materials}.js`, `web/src/world/World.jsx`, `web/.qa/{static,gpu}.mjs`
+
 ---
 
 ## Upcoming Workstreams
 
-### Phase P2 (`P2-01` to `P2-06` | `C2-E1` to `C2-E4`): C2 — Taxonomic, Functional, Guild & Cross-Omic Attention Signatures
-- **Status**: Planned (`Next Up`)
-- **Scope**:
-  - Run train-only prevalence filtering ($\ge 10\%$), pseudocount + CLR transformation (`MetaPhlAn3`/`HUMAnN3` primary; `v2` sensitivity).
-  - Evaluate **both `Current FC` (`503` visits) and `Future FC` (`445` pairs)** using participant random-intercept `LME` (`BH-FDR`), Multi-Feature Microbial & Functional Guilds, 5-fold `Stability Selection` ($\ge 4/5$ folds, Jaccard), and **Cross-Omic Attention (`[Bacteria] <-> [Pathways] <-> [FC]`)**.
-
-### Phase P3 (`P3-01` to `P3-05` | `C3-E1` to `C3-E3`): C3 — Uncertainty Calibration & Selective Abstention
-- **Status**: Planned (`Not started`)
-- **Scope**:
-  - Implement quantile regression (`U1`), **5-fold Participant-Grouped Cross-Conformal (`CV+`) with locally-weighted residuals** (`U2`), and selective abstention (`U3`) with subgroup coverage and risk-coverage curves.
+### Phase P2 Remaining Sensitivity (`P2-05` Bioinformatic Version Check)
+- **Status**: In Progress (Subtype & medication confounders completed; `MetaPhlAn2`/`HUMAnN2` `v2` sensitivity check remaining)
 
 ### Phase P4 (`P4-01` to `P4-07` | `C4-E1` to `C4-E3`): C4 — Evidence-Constrained Dietary-Pattern Decision Support
-- **Status**: Planned (`Not started`)
+- **Status**: Planned (`Next Up`)
 - **Scope**:
-  - Curate structured evidence database (AGA, ECCO, BDA, DINE-CD), implement safety/contraindication/abstention rules, build `R1`/`R2`/`R3` recommendation arms, and run standardized clinical scenario evaluations.
+  - Curate structured evidence database (AGA, ECCO, BDA, DINE-CD), implement safety/contraindication/abstention rules (leveraging `C3 U3`), build `R1`/`R2`/`R3` recommendation arms, and run standardized clinical scenario evaluations.
 
-### Phase P5 (`P5-01` to `P5-04` | `EXT-E1`): External Validation & Manuscript Package
+### Phase P5 (`P5-01` to `P5-04` | `EXT-E1`): Locked 20% Test Evaluation, External Validation & Manuscript Package
 - **Status**: Planned (`Not started`)
 - **Scope**:
-  - Evaluate external cohort compatibility (`IBSEN III`) and assemble final manuscript tables, figures, and reproducibility bundle.
+  - Run final locked evaluation on the untouched 20% test partition (`18` participants / `74` pairs), evaluate external cohort compatibility (`IBSEN III`), and assemble final manuscript tables, figures, and reproducibility bundle.

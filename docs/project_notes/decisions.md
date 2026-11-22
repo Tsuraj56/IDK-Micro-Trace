@@ -1,6 +1,6 @@
 # Architectural Decisions (ADRs)
 
-This file logs all architectural and experimental protocol decisions (`ADR-001` through `ADR-010`, aligned with `D-001`–`D-010` in `MICRO_TRACE_Project_Tracker.xlsx`) for the MICRO-TRACE project.
+This file logs all architectural and experimental protocol decisions (`ADR-001` through `ADR-014`, aligned with `D-001`–`D-014` in `MICRO_TRACE_Project_Tracker.md`) for the MICRO-TRACE project.
 
 ---
 
@@ -193,3 +193,97 @@ This file logs all architectural and experimental protocol decisions (`ADR-001` 
 
 **Consequences:**
 - ✅ Clean, non-redundant primary feature matrices with a built-in pipeline reproducibility sensitivity check.
+
+---
+
+### ADR-011: C1 Target Delta Formulation ($\Delta y = y_{t+1} - y_t$), Biological Guild Bottlenecks (`M_guild` / `M_guild_delta`), Multi-Horizon Pre-Training, and Leak-Free OOF Stacking (2026-11-13)
+
+**Context:**
+- Predicting absolute future level $y_{t+1}$ caused regularized tabular models (`ElasticNetCV`, `RF`, `HGB`) to shrink toward the cohort mean (MAE `0.3116`–`0.3558` vs persistence `0.2687`) and overfit across 648 raw sparse features.
+
+**Decision:**
+- Predict longitudinal change $\Delta y = y_{t+1} - y_t$ with reconstructed forecast $\hat{y}_{t+1} = y_t + \hat{\Delta y}$ (`Trial 1`).
+- Compress sparse omics features into low-dimensional curated biological guild arms `M_guild` (`43` features) and `M_guild_delta` (`70` features) (`Trial 2`).
+- Pre-train `MicroTrace-Attn` on all `1,671` causal multi-horizon pairs (`[7, 90]d`) strictly within each training fold before fine-tuning on consecutive pairs (`Trial 4`).
+- Combine `MicroTrace-Attn` (L1-optimized) and `ElasticNetCV` (L2 variance-capturing) via nested inner-CV out-of-fold (`OOF`) $\alpha$-stacking (`Trial 3` / `Combo C`).
+
+**Alternatives Considered:**
+- Level-mode prediction alone or raw 648-feature end-to-end tuning -> Rejected: suffered mean shrinkage and high-dimensional overfitting on 75 dev participants.
+
+**Consequences:**
+- ✅ Raises single-model $R^2$ to `0.4801` (`M_guild_delta ElasticNetCV`), lowers CV MAE to `0.2604` (`Combo C Full Stack`) and `0.2608` (`Combo C Compact Champion`, `70` features, $R^2 = 0.4307$, Spearman $\rho = 0.6922$), and achieves `62.23%`–`63.15%` directional accuracy (vs `0%` persistence).
+
+---
+
+### ADR-012: C2 Train-Fold Top-$K$ Screened Ridge-Anchored Cross-Omic Attention (2026-11-13)
+
+**Context:**
+- Full bipartite attention across `120` species $\times$ `361` pathways (`43,320` raw pairs) on `N = 370–415` dev samples severely overfit (`oof_r2 = -0.6507` on `current_fc`, `-0.9683` on `future_fc`).
+
+**Decision:**
+- Perform train-fold-only marginal Pearson screening (`top_k_taxa = 35`, `top_k_pathways = 50`) and anchor `CrossOmicAttentionNet` on a train-fold `RidgeCV` linear clinical skip connection with bounded residual attention scaling.
+
+**Alternatives Considered:**
+- Unconstrained all-pair attention without linear skip -> Rejected: severe negative OOF $R^2$ due to parameter-to-sample mismatch.
+
+**Consequences:**
+- ✅ Achieves positive OOF $R^2$ for both `Current FC` (`+0.0398`, $4/5$ folds positive) and `Future FC` (`+0.4657`, $5/5$ folds positive), while transparently reporting that individual `[Bacterium] <-> [Pathway]` attention weights remain diffuse across folds (`0` pairs stable at $\ge 4/5$ folds).
+
+---
+
+### ADR-013: C3 Inner-OOF Locally-Weighted Conformal Scaling (`U2`) & Validation-Threshold Selective Abstention (`U3`) (2026-11-13)
+
+**Context:**
+- Standard Quantile Regression (`U1`) severely under-covers at nominal `90%` (`69.81%`–`71.43%` overall, collapsing to `37.70%` on active flares `FC >= 250`), while in-sample residual scalers overfit high-dimensional feature arms (`M5` `U2` coverage dropped to `87.60%`).
+
+**Decision:**
+- Estimate local residual scale $\hat{\sigma}(x_i)$ via inner 5-fold participant-grouped OOF `RidgeCV` predictions on $\log(1 + |y - \hat{y}|)$ strictly inside each training fold.
+- Calibrate normalized residuals $r_i = |y_i - \hat{y}_i| / \hat{\sigma}(x_i)$ via 5-fold participant-grouped `CV+` (`U2`), and select abstention thresholds $\tau_q$ strictly from training-fold $\hat{\sigma}$ quantiles (`U3`).
+
+**Alternatives Considered:**
+- In-sample residual scaling or uncalibrated quantile regression -> Rejected: systematic under-coverage on flares and high-dimensional arms.
+
+**Consequences:**
+- ✅ Restores calibrated `90.57%`–`91.11%` overall coverage and `88.52%` active flare coverage (`M_guild_delta`), with monotonic MAE reduction under selective abstention (`0.3115` $\to$ `0.2828` on `M1` at `49.1%` observed acceptance).
+
+---
+
+### ADR-014: Subtype-Stratified Discovery (`C2`) and Hierarchical Partial-Pooling + Subtype OOF Stacking (`C1 Method 4`) (2026-11-16)
+
+**Context:**
+- Pooled `Future FC` LME yielded `0` global `BH-FDR < 0.10` hits, and global pooled C1 models under-fitted Ulcerative Colitis (`UC` MAE `0.3247` vs persistence `0.3249`) because `CD` (`178` dev pairs) dominated `UC` (`108` dev pairs).
+
+**Decision:**
+- In `C2`, execute full Guild + Species + Pathway LME (`BH-FDR` within each subtype and feature family) and 5-fold stability selection separately within `CD`, `UC`, and `nonIBD` (`micro_trace/src/micro_trace/c2/subtype_stratified.py`).
+- In `C1`, benchmark 4 small-sample-safe subtype strategies (`Method1_SubtypeOnly`, `Method2_PartialPooling`, `Method3_PretrainSubtypeFT`, `Method4_SubtypeOOFStack`) in `micro_trace/src/micro_trace/c1/subtype_models.py`.
+
+**Alternatives Considered:**
+- Pooled-only LME and pooled-only forecasting -> Rejected: cancels opposing `CD`/`UC` prospective microbiome effects and leaves `UC` near persistence.
+
+**Consequences:**
+- ✅ Uncovers subtype-specific `Future FC` `FDR < 0.05` signatures (*Barnesiella intestinihominis* and *Dialister invisus* in `CD`; *Fusicatenibacter saccharivorans* in `UC`) and proves `CD` and `UC` have negatively correlated prospective effects ($r = -0.117$, `0` shared stable predictors).
+- ✅ In `C1`, `Method4_SubtypeOOFStack` (`M_guild_delta`) achieves `64.58%` overall directional accuracy (`MAE = 0.2619`, $R^2 = 0.4290$) and boosts `UC` $R^2$ from `0.1335` (persistence) to `0.1990` (**+49% relative $R^2$**, `MAE = 0.3195`).
+
+---
+
+### ADR-015: 3D Web Presentation Layer with a Dev-Only Live C1/C3 Surrogate and a C4 Placeholder (2026-11-19)
+
+**Context:**
+- The project needed a public-facing, interactive presentation of `C1`–`C4` (3D scroll story + live simulator) without touching the locked 20% test partition, and without trained model artifacts on disk (`MicroTrace-Attn` was trained on Colab; `torch` is not installed locally).
+
+**Decision:**
+- Frontend `web/` (Vite + React 19, `three` r177, R3F 9, drei 10, `@react-three/postprocessing` 3, GSAP 3.13 + Lenis 1.3): one persistent WebGL world of four connected sets (BodyParts3D anatomy -> mucosal villi/crypts -> microbes -> conformal arena) joined by a fog veil, driven by a native-scroll conductor.
+- Live simulator model = the C3 `M_guild_delta` ElasticNetCV fold models (C1 "Combo A"), refit per dev fold by `micro_trace.webapp.export`; each dev participant is scored by the fold model that held them out, giving U2 locally weighted intervals and U3 abstention from train-fold taus.
+- C4 is shown as a clearly labelled placeholder (no recommendation produced) until Phase P4 is built.
+- Backend `micro_trace.webapp.api` (FastAPI) serves dev-partition data only; test participants are never loaded (count-only in site data).
+
+**Alternatives Considered:**
+- Replay-only simulator (no sliders) -> Rejected by user in favour of live what-if.
+- Building the C4 rules prototype now -> Deferred by user (placeholder).
+- Pre-rendered video / 2D dashboard -> Rejected: brief requires real spatial 3D.
+
+**Consequences:**
+- ✅ Baseline ElasticNet point predictions reproduce `c3_oof_intervals_M_guild_delta.csv` to `1.1e-15`; U2 bounds differ by up to `0.078` because the RandomForest tree-spread term in `sigma_hat` varies with sklearn version/platform (local sklearn `1.9.1` OOF coverage `90.84%` vs published `90.57%`; recorded in `export_audit.json`).
+- ⚠️ Sliders show model sensitivity of an associational model, not causal effects; the UI states this.
+- ⚠️ The headline Combo C stack and MicroTrace-Attn are shown from stored results only; the live point model is the ElasticNet guild model.
+- ⚠️ Six copy claims flagged during planning are kept as the brief wrote them, centralised in `web/src/content/story.js` for later correction.

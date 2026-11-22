@@ -1,0 +1,72 @@
+[
+  {
+    "id": "barnesiella_intestinihominis",
+    "name": "Barnesiella intestinihominis",
+    "guild": "protective",
+    "role": "CD future predictor (lower FC)",
+    "triangles": 2464
+  },
+  {
+    "id": "fusicatenibacter_saccharivorans",
+    "name": "Fusicatenibacter saccharivorans",
+    "guild": "protective",
+    "role": "UC future predictor (lower FC)",
+    "triangles": 2464
+  },
+  {
+    "id": "faecalibacterium_prausnitzii",
+    "name": "Faecalibacterium prausnitzii",
+    "guild": "protective",
+    "role": "SCFA butyrate guild",
+    "triangles": 2464
+  },
+  {
+    "id": "roseburia_intestinalis",
+    "name": "Roseburia intestinalis",
+    "guild": "protective",
+    "role": "SCFA butyrate guild",
+    "triangles": 8224
+  },
+  {
+    "id": "blautia_obeum",
+    "name": "Blautia obeum",
+    "guild": "protective",
+    "role": "Pooled future-FC stable (5/5 folds)",
+    "triangles": 2464
+  },
+  {
+    "id": "escherichia_coli",
+    "name": "Escherichia coli",
+    "guild": "pathobiont",
+    "role": "Pathobiont guild",
+    "triangles": 11328
+  },
+  {
+    "id": "ruminococcus_gnavus",
+    "name": "Ruminococcus gnavus",
+    "guild": "pathobiont",
+    "role": "Pathobiont guild (mucin forager)",
+    "triangles": 5720
+  },
+  {
+    "id": "veillonella_dispar",
+    "name": "Veillonella dispar",
+    "guild": "pathobiont",
+    "role": "Current-FC hit (higher FC)",
+    "triangles": 6864
+  },
+  {
+    "id": "dialister_invisus",
+    "name": "Dialister invisus",
+    "guild": "pathobiont",
+    "role": "CD future predictor (higher FC)",
+    "triangles": 2640
+  },
+  {
+    "id": "bacteroides_fragilis",
+    "name": "Bacteroides fragilis",
+    "guild": "pathobiont",
+    "role": "CD current-FC hit (higher FC)",
+    "triangles": 2464
+  }
+]

@@ -33,6 +33,12 @@ hmp2_metadata_2018-08-20.csv
 *.pt
 *.pth
 *.ckpt
+*.joblib
+
+# Web frontend (Vite) build output & tooling caches
+web/node_modules/
+web/dist/
+.taste-skill/
 
 # Logs, scratch & local orchestration/chat history
 micro_trace/logs/
@@ -48,3 +54,4 @@ desktop.ini
 ~$*
 .vscode/
 .idea/
+web/.qa/

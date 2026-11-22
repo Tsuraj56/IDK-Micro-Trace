@@ -51,3 +51,129 @@ Each bug entry includes:
 - **Solution**: Deleted synthetic files, connected directly to Google Colab via `colab-mcp` (`open_colab_browser_connection`), synchronized code to Drive mirror via base64 gzip streaming, executed the CLI `python -m micro_trace.c1.features` on Colab against real HMP2 data (`33.06s`), verified that all 29 pytest tests pass on Colab, synchronized authentic output artifacts back to local repository, and verified all 29 pytest tests pass locally.
 - **Prevention**: Never synthesize audit or feature artifacts when real data is available in the remote/Colab execution environment; always verify end-to-end execution on the primary dataset.
 
+### 2026-11-12 - Outer Validation Fold Checkpoint Snooping in `MicroTraceAttnTrainer.fit()`
+- **Issue**: `run_c1_delta_benchmark()` initially passed the outer CV validation fold (`val_seq_data`) into `MicroTraceAttnTrainer.fit()`, selecting the best epoch checkpoint using outer validation loss and inflating validation MAE (`0.2682` -> `0.2611`).
+- **Root Cause**: Early-stopping / best-epoch selection was coupled directly to the outer validation split instead of an internal split of the training fold.
+- **Solution**: Implemented an 85%/15% participant-grouped inner validation split strictly inside each outer training fold in `micro_trace/src/micro_trace/c1/models.py`, and added regression tests (`test_inner_split.py`, `test_strict_no_leak.py`, `test_c1_models.py`).
+- **Prevention**: Never pass outer validation or test folds into neural network training loops for checkpoint selection or early stopping.
+
+### 2026-11-13 - Invalid `NaN` Literals in `c1_trials_combinations_summary.json`
+- **Issue**: Non-stacking rows in `c1_trials_combinations_summary.json` had `float("nan")` for `mean_tuned_alpha`, causing Python's `json.dump` to emit non-standard `NaN` literals.
+- **Root Cause**: Python's `json.dumps` allows `NaN`/`Infinity` by default unless `allow_nan=False` is specified.
+- **Solution**: Sanitized non-finite floats (`NaN`, `Inf`) to `None` before serialization and enforced `allow_nan=False` in `micro_trace/src/micro_trace/c1/trials_combinations.py`.
+- **Prevention**: Always sanitize non-finite floats to `None` and pass `allow_nan=False` when writing JSON artifacts.
+
+### 2026-11-13 - In-Sample Residual Predictor Overfitting in C3 `U2` (`conformal.py`)
+- **Issue**: In high-dimensional arms (`M5`, 646 features), fitting `RidgeCV` on `(X_tr_s, log1p(abs_res_tr))` and predicting `sigma_tr` in-sample caused `U2` locally-weighted `CV+` empirical coverage on `M5` to drop to `87.60%` (below the `90%` nominal target).
+- **Root Cause**: In-sample `RidgeCV` predictions overfitted the training residuals in high dimensions, shrinking calibration normalized residuals $r_i = |y_i - \hat{y}_i| / \hat{\sigma}(x_i)$ relative to out-of-fold validation samples.
+- **Solution**: Computed `sigma_tr` via 5-fold participant-grouped out-of-fold (`OOF`) predictions strictly inside each training fold in `micro_trace/src/micro_trace/c3/conformal.py`, restoring `U2` empirical coverage to `91.11%` (`M1`), `90.57%` (`M_guild_delta`), and `90.57%` (`M5`).
+- **Prevention**: Always compute local uncertainty scalers $\hat{\sigma}(x_i)$ out-of-fold when calibrating normalized conformal residuals.
+
+### 2026-11-13 - Unconstrained `CrossOmicAttentionNet` Overfitting on Full Pairwise Grid (`cross_omic_attention.py`)
+- **Issue**: Attending across all `~120 × 361 = 43,320` raw species-pathway pairs on `N = 370–415` samples caused severe overfitting (`oof_r2 = -0.6507` on `current_fc`, `-0.9683` on `future_fc`).
+- **Root Cause**: The parameter-to-sample ratio of unconstrained bipartite attention over 43,320 pairs far exceeded the information capacity of 75 development participants.
+- **Solution**: Added train-fold-only top-$K$ marginal Pearson screening (`top_k_taxa = 35`, `top_k_pathways = 50`) and initialized the clinical linear skip via train-fold `RidgeCV` with bounded residual attention scaling in `micro_trace/src/micro_trace/c2/cross_omic_attention.py`, achieving positive OOF $R^2$ (`+0.0398` on `current_fc`, `+0.4657` on `future_fc`).
+- **Prevention**: Anchor small-sample cross-omic attention modules on a regularized linear skip connection and screen candidate tokens strictly inside each training fold.
+
+### 2026-11-16 - Boolean-to-Integer Serialization in `_sanitize_json_value` (`subtype_models.py`)
+- **Issue**: `c1_subtype_summary.json` serialized `"evaluate_test": 0` instead of `false`.
+- **Root Cause**: In Python, `bool` is a subclass of `int`, so checking `isinstance(val, (int, np.integer))` before `isinstance(val, (bool, np.bool_))` coerced booleans to integers.
+- **Solution**: Checked `isinstance(val, (bool, np.bool_))` first in `_sanitize_json_value` inside `micro_trace/src/micro_trace/c1/subtype_models.py`.
+- **Prevention**: Always check `bool` / `np.bool_` before `int` / `np.integer` in type-dispatch sanitizers.
+
+### 2026-11-17 - GitHub `HTTP 408` Push Timeout from Tracked Raw `.biom` Files
+- **Issue**: `git push -u origin main` failed with `RPC failed; HTTP 408` while uploading a `358.13 MiB` packfile.
+- **Root Cause**: Earlier commits had staged raw HMP2 files under `DataSet/` (`528 MB` `HMP2_metabolomics.biom` and `145 MB` `.biom.gz`) before `.gitignore` was created.
+- **Solution**: Created root `.gitignore` excluding `DataSet/`, `micro-trace-data/`, `hmp2_metadata_2018-08-20.csv`, `.venv/`, `.orchestrator/`, and `Chats/`, and (with explicit user approval) rebuilt `main` as a clean commit (`4d1ceb1`, max tracked file `2.86 MB`) while keeping all local dataset files untouched on disk.
+- **Prevention**: Maintain `.gitignore` rules for raw multi-omics datasets before staging files.
+
+### 2026-11-19 - Meshopt Position Quantization Collapsed Reused glTF Geometry to a Unit Cube (`web/`)
+- **Issue**: The BodyParts3D gut rendered as a small overlapping "ball" and every bacterium species looked the same size.
+- **Root Cause**: `gltf-transform` `meshopt()` quantizes POSITION into a normalized integer volume and moves the real scale/offset into the node transform; the site reused `node.geometry` in custom meshes / `InstancedMesh` without that transform, so each part sat in `[-1, 1]`. `meshopt({ pattern })` does not limit which attributes are quantized.
+- **Solution**: `web/scripts/build-assets.mjs` now runs `reorder()` + `quantize({ pattern: /^(NORMAL|TEXCOORD_\d+)$/ })` + `EXT_meshopt_compression` explicitly (float positions, identity node transforms); `web/src/world/gltfUtil.js#bakeNodeGeometry` bakes any node matrix as a safeguard.
+- **Prevention**: After building a GLB, check node scale is `[1,1,1]` and POSITION is float (`5126`) when geometry is reused outside its node.
+
+### 2026-11-19 - BodyParts3D FJ2568-FJ2570 Are the Taeniae Coli, Not the Sigmoid Colon
+- **Issue**: A group labelled `colon_sigmoid` spanned the whole abdomen.
+- **Root Cause**: In `partof_BP3D_4.0_obj_99`, FJ2568/2569/2570 are *taenia libera / mesocolica / omentalis*; the sigmoid is included in the descending colon element FJ2567.
+- **Solution**: Renamed the group `colon_taeniae`; UC anatomy mapping uses `colon_rectum` + `colon_descending`.
+- **Prevention**: Read the `# English name` header of every BodyParts3D OBJ before grouping by FJ id.
+
+### 2026-11-19 - React 19 `ref` on `<Bloom>` Crashed `@react-three/postprocessing` 3.0.4
+- **Issue**: `TypeError: Converting circular structure to JSON (KawaseBlurPass)` and WebGL context loss on load.
+- **Root Cause**: React 19 passes `ref` as a normal prop; the effect wrapper `JSON.stringify`s props.
+- **Solution**: Construct `new BloomEffect(...)` with `useMemo` and mount via `<primitive object={bloom} />`.
+- **Prevention**: Do not pass `ref` to wrapped postprocessing effects under React 19.
+
+### 2026-11-19 - Headless Chrome Reports `prefers-reduced-motion: reduce`
+- **Issue**: Screenshot QA showed no veil transitions and chapter snapping.
+- **Root Cause**: Headless Chrome emulates reduced motion, so the conductor correctly snapped to chapters.
+- **Solution**: QA scripts call `Emulation.setEmulatedMedia` with `prefers-reduced-motion: no-preference` for normal-visitor runs and run a separate reduced-motion pass; with `mobile: true` emulation the layout viewport was 1,671 px tall, so phone layout checks use a 390 px non-mobile viewport.
+- **Prevention**: Set motion preference explicitly in every headless visual check.
+
+### 2026-11-20 - Shader Recompiles on First View of Each 3D Set (175–404 ms Scroll Hitches, `web/`)
+- **Issue**: Scrolling stalled the first time the mucosa and the C1 pillars appeared (3 long tasks, 814 ms total in a full-page wheel benchmark); CPU profile showed 696 ms in `getProgramInfoLog`.
+- **Root Cause**: The up-front `renderer.compileAsync()` ran with no render target bound, but every real frame renders into the post-processing composer's linear half-float buffer; three.js keys programs on output colour space, so each set's shaders were built for the wrong key and recompiled synchronously mid-scroll.
+- **Solution**: `Ready` in `web/src/world/World.jsx` binds a 4x4 `HalfFloatType` target, runs `compileAsync`, then renders the whole scene once into it with frustum culling off (also uploads all buffers) before reporting ready. Re-measured: 0 long tasks, 0 frames over 33 ms.
+- **Prevention**: Warm up shaders against the same render-target type the composer uses, and verify with a wheel-scroll benchmark plus a CPU profile, not idle FPS.
+
+### 2026-11-20 - Three Independent rAF Loops Caused Scroll Judder; DOM Blocked 3D Picking (`web/`)
+- **Issue**: Scroll felt laggy/rubbery; hovering or clicking bacteria never worked.
+- **Root Cause**: Lenis (GSAP ticker), the scroll conductor and R3F each ran their own `requestAnimationFrame`, so the camera sometimes read the previous frame's scroll; Lenis smoothing plus conductor damping (3.6) also double-smoothed. Separately, `main` sections covered the canvas and swallowed all pointer events.
+- **Solution**: One GSAP ticker drives Lenis -> conductor (`update(dt)`, damping 11) -> `advance()` with R3F `frameloop="never"`; camera follows a continuous Catmull-Rom path within each set; `main` is `pointer-events: none` except content/controls; species picking uses one bounding sphere per instance and only in microbe chapters.
+- **Prevention**: Keep a single frame loop; never stack two smoothers on the same signal.
+
+### 2026-11-20 - Site Ran at ~20 fps on the Integrated GPU (Dual-GPU Laptops), `web/`
+- **Issue**: On Intel UHD (ANGLE D3D11) a full-page scroll had a 50 ms median frame (20 fps) and the lowest tier still sat near 25 ms; on the discrete GPU the same build ran at 6.9 ms. Laptops with an RTX 3050 often run the browser on the integrated chip unless Windows assigns Chrome the high-performance GPU.
+- **Root Cause**: Three 3D simplex-noise evaluations per pixel in the mucosa floor shader (dominant whenever the gut wall filled the screen), a "low" tier that still rendered at native resolution, and no knowledge of which GPU the page was on.
+- **Solution**: Mucosa noise moved to per-vertex varyings (`materials.js`); tiers re-cut (medium DPR 1.0 / villi 60%, low DPR 0.75 / villi 35% / no bloom; transition portal at 75% / 50%); integrated GPUs detected from `WEBGL_debug_renderer_info` start on medium (`quality.js#adaptToGPU`); diagnostics `?q=high|medium|low` and `?post=0`. Re-measured on Intel UHD, 1920x1080 @ DPR 1.25, auto mode: median 16.7 ms (60 fps), p95 33 ms.
+- **Prevention**: Benchmark on the integrated GPU as well as the discrete one; keep per-pixel noise out of large surfaces. Users: Windows Settings > System > Display > Graphics > Chrome > High performance.
+
+### 2026-11-20 - Windows "Animations Off" Made the Site Snap Between Chapters (`web/`)
+- **Issue**: The owner saw abrupt jumps and none of the scroll transitions, while headless QA (emulating a normal visitor) showed them.
+- **Root Cause**: Windows "Animate controls and elements inside windows" was off (`SPI_GETCLIENTAREAANIMATION = False`, `VisualFXSetting = 3`); Chromium reports that as `prefers-reduced-motion: reduce`, and the site then disabled Lenis, snapped the camera to whole chapters and skipped every transition.
+- **Solution**: Split the flag: the OS preference now sets `rig.calm` (scroll-driven camera and transitions stay continuous; dust, idle orbit, pointer parallax and camera roll are removed); the snap mode (`rig.reduceMotion`) is only the explicit "Reduce motion" top-bar choice, stored in `localStorage` (`micro-trace-motion`).
+- **Prevention**: QA must include a pass with `prefers-reduced-motion: reduce` emulated and compare it with what the owner sees.
+
+### 2026-11-20 - Chapter State One Behind When Resting Exactly on an Anchor (`conductor.js`)
+- **Issue**: At the attention chapter the page showed the UC caption over the attention links.
+- **Root Cause**: Active chapter used `Math.floor(exact)`; sub-pixel scroll rounding left `exact` at `11.9999`.
+- **Solution**: Active chapter = `Math.round(exact)` (takes over halfway through each approach).
+- **Prevention**: Never floor a continuous scroll progress to pick discrete UI state.
+
+
+### 2026-11-21 - Test Suite Overwrites Committed `reports/c1/` Artifacts (`test_c1_cohort.py`)
+- **Issue**: Running `pytest` regenerates `reports/c1/c1_cohort_consecutive_0d.csv`, `c1_cohort_all_horizons_0d.csv`, `c1_cohort_consecutive_le14d.csv`, `split_audit_80_20.csv`, and `c1_cohort_summary.json` in place (pre-submission audit run, 2026-11-21 18:15 UTC). Content was identical to `HEAD` except the summary `timestamp`.
+- **Root Cause**: `tests/test_c1_cohort.py` calls `build_c1_cohorts(cfg_path)` with the repository config, whose `c1_reports_dir` is `micro_trace/reports/c1`.
+- **Solution**: Not fixed (audit only). Proposed: tests should pass a temporary output directory (`tmp_path`) and compare the result against the committed files.
+- **Prevention**: Tests must never write into `reports/`; frozen result artifacts should be read-only during testing.
+
+### 2026-11-21 - `torch` Not Declared; 24 of 71 Tests Cannot Run Locally; "66/66" Claim Is Stale
+- **Issue**: `pytest` fails at collection: `tests/test_c1_models.py` and `tests/test_c2_signatures.py` raise `ModuleNotFoundError: No module named 'torch'`. With those two files ignored: `47 passed, 1 warning in 43.48s`. The suite defines 71 tests, not the 66 reported in the research report header and `key_facts.md`.
+- **Root Cause**: `pyproject.toml` lists only pandas/numpy/scipy/pyyaml/matplotlib/scikit-learn; `torch`, `fastapi`, `joblib` and other runtime deps are undeclared, and no lock file exists. `micro_trace/c2/__init__.py` imports `cross_omic_attention` (torch) eagerly, so even the pure-LME code cannot be imported without torch.
+- **Solution**: Not fixed (audit only). Proposed: declare all deps with exact pins (lock file or `requirements.txt` with hashes), make torch an optional extra, lazy-import torch modules, and update the test count in the report.
+- **Prevention**: Run the full suite in a clean environment built only from declared dependencies before quoting a pass count.
+
+### 2026-11-21 - Research Report Table 4.1 Does Not Match `c3_summary.json`
+- **Issue**: Report §4.1 lists `M5` U0 width `1.287`, U1 width `0.931`, U2 width `1.320` (std `0.175`), cluster-weighted `91.64%` / `1.463`; and `M_guild_delta` cluster-weighted `91.64%` / `1.466`. `c3_summary.json` gives `M5` U0 width `1.253`, U1 `0.975`, U2 `1.260`, cluster `91.64%` / `1.365`; `M_guild_delta` cluster `93.26%` / `1.440` (`key_facts.md` matches the JSON).
+- **Root Cause**: Manual transcription; report not regenerated from JSON.
+- **Solution**: Not fixed (audit only). Proposed: generate all report tables from the JSON outputs.
+- **Prevention**: No hand-typed numbers in manuscript tables.
+
+### 2026-11-21 - C3 / Web Simulator Point Model Is Level-Mode ElasticNet, Mislabelled "Combo A", and Worse Than Persistence
+- **Issue**: `c3/run_c3.py` trains on `future_log10_fc_plus_1` (level), not Δy. OOF MAE of `y_pred_base` is `0.3115` (`M1`), `0.3093` (`M_guild_delta`), `0.3234` (`M5`) vs persistence `0.2687` on the same 371 pairs; participant-bootstrap 95% CI of ΔMAE (model − persistence) for `M_guild_delta` is `[+0.015, +0.064]`. The model never predicts FC ≥ 250 (sensitivity `0/61`). `webapp/simulator.py` docstring and ADR-015 call this model C1 "Combo A" (Δy ElasticNet, MAE `0.2769`).
+- **Root Cause**: C3 was built on the pre-ADR-011 level formulation; labels were copied from C1.
+- **Solution**: Not fixed (audit only). Proposed: recalibrate C3 around the selected C1 model (Δy formulation) and relabel the simulator model.
+- **Prevention**: C3 and the web simulator must name the exact model, target mode, and its MAE vs persistence.
+
+### 2026-11-21 - Report §2.2 Source Artifacts Missing (`c1_model_benchmark_results.csv`, `c1_model_summary.json`)
+- **Issue**: Report §2.2 (level benchmark: MicroTrace-Attn `M1` MAE `0.2616`, B0 `0.4970`, B3/B4 rows) and `key_facts.md` §4 (with a SHA-256) cite these two files, but neither exists anywhere in the repository.
+- **Root Cause**: Colab outputs not synced back.
+- **Solution**: Not fixed (audit only). Proposed: restore the files or remove the table.
+- **Prevention**: Every reported number must trace to a committed artifact.
+
+### 2026-11-21 - Persistence Directional Accuracy Hard-Coded to `0.0`
+- **Issue**: `c1/models.py:1075`, `c1/trials_combinations.py:397`, `c1/subtype_models.py:803` set persistence `cv_directional_acc = 0.0`, and reports compare "62–64% vs 0% persistence". A 2-parameter LAD AR(1) on index FC alone (same folds) gives DirAcc `60.4%`, MAE `0.2622`, R² `0.4145`; OLS AR(1) gives R² `0.4726`.
+- **Root Cause**: Persistence predicts zero change, so the metric is undefined for it; `0%` was used as a placeholder and then read as a comparison.
+- **Solution**: Not fixed (audit only). Proposed: report DirAcc as N/A for persistence and add an AR(1)/mean-reversion baseline.
+- **Prevention**: Never compare against a metric value that is undefined by construction.

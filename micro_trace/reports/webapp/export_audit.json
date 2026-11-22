@@ -1,0 +1,14 @@
+{
+  "timestamp": "2026-11-20T04:51:11.548683+00:00",
+  "arm": "M_guild_delta",
+  "n_rows": 371,
+  "c3_rows": 371,
+  "max_abs_diff_y_pred": 1.1102230246251565e-15,
+  "max_abs_diff_u2_lo": 0.07768876477284392,
+  "max_abs_diff_u2_hi": 0.07768876477284303,
+  "local_u2_coverage": 0.9083557951482479,
+  "published_u2_coverage": 0.9056603773584906,
+  "note": "ElasticNet point predictions reproduce C3 exactly. The RandomForest tree-spread term of sigma_hat differs from the published Colab run (sklearn/platform tree construction), so U2 bounds differ slightly; local OOF coverage is reported alongside the published value.",
+  "sklearn_version": "1.9.1",
+  "test_partition_status": "untouched_held_out (not loaded)"
+}

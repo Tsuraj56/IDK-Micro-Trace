@@ -17,14 +17,14 @@ This project maintains institutional knowledge in `docs/project_notes/` for cons
 ### Memory Files
 
 - **[docs/project_notes/bugs.md](docs/project_notes/bugs.md)** — Bug log with dates, root causes, solutions, and prevention notes (including HMP2 join rules and replicate handling).
-- **[docs/project_notes/decisions.md](docs/project_notes/decisions.md)** — Architectural Decision Records (`ADR-001` to `ADR-010`) with context and trade-offs.
-- **[docs/project_notes/key_facts.md](docs/project_notes/key_facts.md)** — Verified HMP2 cohort numbers, file paths (local & Google Drive/Colab), outcome semantics, and frozen 80/20 participant split constants.
-- **[docs/project_notes/issues.md](docs/project_notes/issues.md)** — Phase-by-phase work log (`P0` completed; `P1`–`P5` roadmap) linked to [MICRO_TRACE_Project_Tracker.md](MICRO_TRACE_Project_Tracker.md) and [MICRO_TRACE_Research_PRD_and_Protocol.md](MICRO_TRACE_Research_PRD_and_Protocol.md).
+- **[docs/project_notes/decisions.md](docs/project_notes/decisions.md)** — Architectural Decision Records (`ADR-001` to `ADR-015`) with context and trade-offs.
+- **[docs/project_notes/key_facts.md](docs/project_notes/key_facts.md)** — Verified HMP2 cohort numbers, file paths (local & Google Drive/Colab), outcome semantics, and frozen 80/20 participant split & benchmark constants.
+- **[docs/project_notes/issues.md](docs/project_notes/issues.md)** — Phase-by-phase work log (`P0`–`P3` completed on 5-fold dev CV; `P4`–`P5` roadmap) linked to [MICRO_TRACE_Project_Tracker.md](MICRO_TRACE_Project_Tracker.md) and [MICRO_TRACE_Research_PRD_and_Protocol.md](MICRO_TRACE_Research_PRD_and_Protocol.md).
 
 ### Memory-Aware Protocols
 
 **Before proposing architectural or protocol changes:**
-- Check `docs/project_notes/decisions.md` for existing ADRs (`ADR-001` through `ADR-010`).
+- Check `docs/project_notes/decisions.md` for existing ADRs (`ADR-001` through `ADR-015`).
 - Verify the proposed approach does not conflict with frozen protocol decisions in `MICRO_TRACE_Research_PRD_and_Protocol.md`.
 - If a change is warranted, document the rationale and update both `docs/project_notes/decisions.md` and `MICRO_TRACE_Project_Tracker.xlsx` (`.md`).
 
