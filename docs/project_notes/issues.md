@@ -128,6 +128,15 @@ This file tracks completed and upcoming phase workstreams for **MICRO-TRACE** (a
 - **Measured**: Intel UHD, 1920x1080 @ DPR 1.25, full-page wheel scroll, auto quality: median 16.7 ms (60 fps), p95 33 ms (was 50 ms median / 20 fps).
 - **Artifacts**: `web/src/world/{director,quality,materials}.js`, `web/src/world/World.jsx`, `web/.qa/{static,gpu}.mjs`
 
+### 2026-11-23 - Reframe v2 Phase 0 (`R0-01` to `R0-05`): Decisions, Metadata Audit, Housekeeping
+- **Status**: Completed (Gate 0 passed; plan `docs/MICRO_TRACE_Reframe_Plan.md` §8.2 Phase 0; branch `reframe-v2`)
+- **Description**:
+  - Baseline committed (`04a8da6`): reframe plan, both 2026-11-21 audits, execution prompt, reconciled `bugs.md`.
+  - `ADR-016` (RD-1–RD-5, nested family selection, Holm families, Wald-t `df = G − p_between`) and tracker rows `D-016`–`D-022` recorded (`de8698f`).
+  - §5.7 metadata audit (`4e287cc`, `key_facts.md` §9): metadata has `490` columns (not `713`); FC kit QUANTA Lite Calprotectin ELISA (Inova `704770`), nominal range `15.6–1000 µg/g` (secondary source), observed max `493.7` with no ceiling pile-up, `90` non-test events `<= 15 µg/g`; Prednisone/biologics/5-ASA only on `505` undated non-MGX rows; P1-09 triggered (`57` of `286` IBD dev pairs change Antibiotics/Immunosuppressants status; tracker `P1-09` re-opened); `Cimzia`/`Azathioprine`/`Mercaptopurine` schema keys are name mismatches (rename in Phase 2).
+  - Audit cross-check: 32/32 first-audit findings and 49 second-audit claims mapped; 29 gaps, bookkeeping ones applied to Appendix A and `bugs.md` (`48454fb`); science gaps (lower-LOQ censoring, non-gut pathway exclusion for RQ2a, Montreal location covariate, P1-09 design, leave-one-site-out, 150 µg/g cutoff, FDR stance) routed to Protocol Amendment 1.
+- **Artifacts**: `docs/project_notes/{decisions,key_facts,bugs}.md`, `docs/MICRO_TRACE_Reframe_Plan.md`, `MICRO_TRACE_Project_Tracker.{md,xlsx}`; orchestrator evidence in `.orchestrator/v2/` (local, git-ignored).
+
 ---
 
 ## Upcoming Workstreams

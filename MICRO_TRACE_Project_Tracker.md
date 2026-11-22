@@ -1,6 +1,6 @@
 # MICRO-TRACE | Project Tracker
 
-> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-17 | Phases P0, P1, P2, P3 Completed on 5-Fold Dev CV; 66/66 Tests Passing)
+> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phase 0 complete (R0-01..R0-05); v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
 
 ## Master Plan: MICRO-TRACE | Master Execution Plan
 *Update Status, Owner, Due date, and evidence as work progresses. Dropdowns are included.*
@@ -25,7 +25,7 @@
 | P1-06 | P1 C1 | Function | Add shotgun functional profiles (M3: CLR HUMAnN3 pathways + functional guilds) vs M1 | M3 & functional guilds evaluated across all families in level & delta modes (ElasticNet Delta MAE 0.2802, R2 0.4659; Attn SmoothL1 MAE 0.2636) | High | P1-04;P0-06 | Done | MICRO-TRACE Pipeline | 2026-11-13 |
 | P1-07 | P1 C1 | Combined | Train combined clinical + taxonomy + function models (M4) across all 4 model families | M4 & Combo C Full Stack evaluated (OOFStack M_guild+M5 CV MAE 0.2604, DirAcc 62.23%, R2 0.4289); c1_trials_combinations_summary.json | High | P1-05;P1-06 | Done | MICRO-TRACE Pipeline | 2026-11-13 |
 | P1-08 | P1 C1 | Temporal | Engineer full temporal state (x_t, x_{t-1}, delta, log-ratio, velocity, rolling history) & history 1..t attention | M5 & Multi-Horizon Pre-training evaluated (OOFStack M5 MAE 0.2624, DirAcc 63.12%, R2 0.4322; ENet Delta MAE 0.2729, R2 0.4674) | Medium | P1-07 | Done | MICRO-TRACE Pipeline | 2026-11-13 |
-| P1-09 | P1 C1 | Sensitivity | Run horizon, matching, subtype, medication sensitivities | Evaluated non-omics B3/B4 (R2 0.006-0.036) & Subtype-Stratified Methods 1-4 (Method4_SubtypeOOFStack DirAcc 64.58%, UC R2 0.1990 [+49% vs M0]); c1_subtype_summary.json | High | P1-07 | Done | MICRO-TRACE Pipeline | 2026-11-16 |
+| P1-09 | P1 C1 | Sensitivity | Run horizon, matching, subtype, medication sensitivities | Evaluated non-omics B3/B4 (R2 0.006-0.036) & Subtype-Stratified Methods 1-4 (Method4_SubtypeOOFStack DirAcc 64.58%, UC R2 0.1990 [+49% vs M0]); c1_subtype_summary.json | RE-OPENED 2026-11-22 (Reframe Plan App. B item 4): medication-change sensitivity never run; Phase 0 audit found 57/286 IBD dev pairs with Abx/Immuno flag change -> run in Phase 3. | High | P1-07 | Not started | MICRO-TRACE Pipeline | 2026-11-16 |
 | P1-10 | P1 C1 | Reporting | Report MAE, RMSE, R2, Spearman and error analysis | Generated c1_model_benchmark_results.csv, c1_trial1_delta_summary.json, c1_trials_combinations_summary.json, c1_subtype_summary.json, MICRO_TRACE_C1_C2_C3_Research_Report.md | High | P1-09 | Done | MICRO-TRACE Pipeline | 2026-11-17 |
 | P2-01 | P2 C2 | QC | Inspect taxonomy/function quality, depth, prevalence, annotation | Verified MetaPhlAn3 (578 species, 120 >=10% in dev) & HUMAnN3 (476 unstratified pathways, 361 >=10% in dev); zero-sum MSM5LLDM/MSM5LLDS handled | High | P0-05;P0-06 | Done | MICRO-TRACE Pipeline | 2026-11-13 |
 | P2-02 | P2 C2 | Preprocess | Define prevalence filter, zero handling, and CLR | Frozen train-only >=10% prevalence, half-min pseudocounts (7.50e-7 species, 5.85e-7 pathways), CLR + missingness tests in test_c2_signatures.py | Critical | P2-01 | Done | MICRO-TRACE Pipeline | 2026-11-13 |
@@ -49,6 +49,11 @@
 | P5-02 | P5 External | Harmonize | Map compatible FC, taxonomy, clinical, time features | Harmonization and missing-feature report | High | P5-01 | Not started |  |  |
 | P5-03 | P5 External | Validate | Freeze pipeline and evaluate compatible feature subset | External metrics before recalibration | Critical | P5-02;P1-10 | Not started |  |  |
 | P5-04 | P5 External | Paper | Prepare manuscript, figures, code, reproducibility package | Draft and reproducible package complete | High | P1-10;P2-06;P3-05;P4-07;P5-03 | Not started |  |  |
+| R0-01 | R0 Reframe v2 | Decisions | Record ADR-016 (RD-1..RD-5, nested family selection, Holm, Wald-t df) and D-016..D-022 | ADR-016 in docs/project_notes/decisions.md; Decision Log D-016..D-022 (commit de8698f) | Critical | None | Done | Orchestrator (Claude) | 2026-11-22 |
+| R0-02 | R0 Reframe v2 | Metadata audit | Read-only §5.7 audit: FC assay/LOQ, medication rows, 5-ASA, P1-09 transitions, schema keys | key_facts.md §9; kit QUANTA Lite 704770; 490 columns; meds on 505 undated rows; P1-09 triggered (57/286 IBD dev pairs) (commit 4e287cc) | Critical | R0-01 | Done | Orchestrator (Claude) | 2026-11-22 |
+| R0-03 | R0 Reframe v2 | Audit check | Cross-check both 2026-11-21 audits vs plan Appendix A and bugs.md | 32/32 first-audit + 49 second-audit claims mapped; 29 gaps (orchestrator evidence T-0.3) | High | None | Done | Orchestrator (Claude) | 2026-11-22 |
+| R0-04 | R0 Reframe v2 | Housekeeping | Commit reframe baseline (plan, audits, bugs.md, execution prompt) | Commit 04a8da6 on reframe-v2 | High | None | Done | Orchestrator (Claude) | 2026-11-22 |
+| R0-05 | R0 Reframe v2 | Audit check | Apply audit gaps to Appendix A and bugs.md | A2-F8..A2-F13, A1-F20/A2-F2 split, 5 bugs.md entries (commit 48454fb) | Medium | R0-03 | Done | Orchestrator (Claude) | 2026-11-23 |
 
 ## Dataset Audit: MICRO-TRACE | Dataset Feasibility Audit
 *Record evidence, not just a yes/no. Status dropdown: Pending / Pass / Fail / N/A.*
@@ -160,11 +165,11 @@
 ### Execution & Audit KPIs
 | Project KPI | Current Value |
 | --- | --- |
-| Total execution tasks | 42 |
-| Tasks completed | 30 |
+| Total execution tasks | 47 |
+| Tasks completed | 34 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Task completion | 71.4% (30/42) |
+| Task completion | 72.3% (34/47) |
 | Dataset checks total | 29 |
 | Dataset checks passed | 25 |
 | Dataset checks failed | 0 |
