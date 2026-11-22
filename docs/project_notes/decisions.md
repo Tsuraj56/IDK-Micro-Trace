@@ -1,6 +1,6 @@
 # Architectural Decisions (ADRs)
 
-This file logs all architectural and experimental protocol decisions (`ADR-001` through `ADR-014`, aligned with `D-001`–`D-014` in `MICRO_TRACE_Project_Tracker.md`) for the MICRO-TRACE project.
+This file logs all architectural and experimental protocol decisions (`ADR-001` through `ADR-016`, aligned with `D-001`–`D-022` in `MICRO_TRACE_Project_Tracker.md`) for the MICRO-TRACE project.
 
 ---
 
@@ -287,3 +287,35 @@ This file logs all architectural and experimental protocol decisions (`ADR-001` 
 - ⚠️ Sliders show model sensitivity of an associational model, not causal effects; the UI states this.
 - ⚠️ The headline Combo C stack and MicroTrace-Attn are shown from stored results only; the live point model is the ElasticNet guild model.
 - ⚠️ Six copy claims flagged during planning are kept as the brief wrote them, centralised in `web/src/content/story.js` for later correction.
+
+---
+
+### ADR-016: Reframe to a C1–C3 Paper: RD-1–RD-5, Nested Family Selection, Holm Multiplicity, and Wald-t df Rule (2026-11-22)
+
+**Context:**
+- Two 2026-11-21 audits (`docs/audits/`) and the reframe plan (`docs/MICRO_TRACE_Reframe_Plan.md`) led to a re-analysis of IBDMDB/HMP2 with an IBD-only primary population (`56` dev participants, `286` pairs; test set sealed). Reframe decisions are prefixed `RD-1`–`RD-5` to avoid colliding with `D-001`–`D-015`; they were agreed by the owner on 2026-11-22 and are entered into project memory at Phase 0 (tracker rows `D-016`–`D-022`).
+
+**Decision:**
+- `RD-1` (one paper, `C1` + `C2` + `C3`): combine forecasting (`C1`), within-participant discovery (`C2`), and conformal uncertainty (`C3`) into a single manuscript.
+- `RD-2` (secondary neural model, locked): retain `MicroTrace-Attn` strictly as a secondary temporal-attention neural comparison on longitudinal trajectory arms (`M1_traj`, `M5`; `§5.3`, `Δy`) with mandatory Phase 2 arm-gating (`§5.6` item 5), inner-epoch refit (`§5.6` item 6), and deterministic CPU PyTorch settings (`§5.6` item 12), excluded from primary `final_model.json` winner selection; drop `TabPFN v2` (`§5.8`).
+- `RD-3` (venue route, **Provisional — pending mentor confirmation**): no fixed target journal prior to results; staged route of (1) preprint (`medRxiv`, `bioRxiv`, or `arXiv q-bio/cs.LG`), then (2) a peer-reviewed venue (`ML4H` Findings, `CHIL`, `IEEE BIBM`, `ACM BCB`; `PLOS ONE`, `Scientific Reports`, `BMC Bioinformatics`, `Frontiers in Microbiology`; or `npj Digital Medicine`, `Gut Microbes` contingent on clinical co-authorship). Seek a clinical co-author and statistical review of `C1`/`C3` inference.
+- `RD-4` (pediatric and adult reporting): report children (`<18` at consent, `26` IBD dev participants / `123` pairs) and adults (`>=18`, `30` IBD dev participants / `163` pairs) separately as subgroup metrics within the same primary models.
+- `RD-5` (web app, locked): keep `web/` as a research demonstration with rewritten copy matching manuscript evidence, a visible `research-use-only, not for clinical decisions` banner, removal of the `"attention"` 3D chapter and all `C4` placeholder copy, live `/api/simulate` binding to the frozen final `C1` model (`final_model.json`, selected in Phase 3) with sliders adapted to that winner's active low-dimensional inputs (zero dead sliders), and `web/public/data/site_data.json` restricted to anonymized/relative-day `56` IBD dev records plus `13` count-only IBD test stubs (full Phase 8 contract in `§8.2`).
+- Nested family selection per arm (frozen in Amendment 1, `§4.2`/`§5.3`): inside every outer training fold, the model family is chosen among the 4 primary families (`ElasticNet`, `QuantileRegressor(0.5)`, `HGB-L2`, `HGB-L1`) by inner participant-grouped CV (middle `GroupKFold(n_splits=3)` on `participant_id`; lowest middle-OOF MAE; ties within `+0.002` go to the simpler family, `ElasticNet < QuantileRegressor(0.5) < HGB-L2 < HGB-L1`), then refit on the whole outer training fold and scored once on the outer fold. Confirmatory contrasts use these nested-arm OOF predictions; fixed-family results, `RandomForest`, and `MicroTrace-Attn` are descriptive only.
+- Holm correction within each of two claim families (`§4.2`): Microbiome family (4 contrasts: `M2` vs `M1`, `M3` vs `M1`, `M4` vs `M1`, `M5` vs `M1_traj`) and Clinical family (2 contrasts: `M1` vs `LAD AR(1)`, `M1` vs `LAD AR(1)+horizon`). Holm-adjusted two-sided bootstrap p-values (`p = min(1, 2 · min(P*(ΔMAE ≤ 0), P*(ΔMAE ≥ 0)))` over `B = 2,000` participant-cluster resamples) at family-wise `α = 0.05`; dev-stage criterion is Holm-adjusted `p < 0.05` with unadjusted 95% CIs reported. `M1+seq` vs `M1` and `final_model` vs baselines are secondary and unadjusted. Test-set replication on the `13` IBD test participants: a contrast that passes on dev replicates if its point estimate has the same sign; no test-set significance is required or claimed (`§9.3`).
+- Wald-t df rule (`§5.4`): `C2` inference uses Wald-`t` on the `56` IBD dev participants, `t = β̂_within / SE`, referred to a t-distribution with `df = G − p_between` (`G` = participants in the fit; `p_between` = intercept + time-invariant covariates and their dummies + all `_between` terms + `_is_missing` indicators), replacing the asymptotic `z` reference and staying pure Python. This is a conservative approximation, not Satterthwaite or Kenward-Roger; stated limitation.
+
+**Alternatives Considered:**
+- `RD-1`: two separate papers (`C2` biology vs `C1`+`C3` methods) -> Rejected: `C1` forecasting, `C2` concurrent coupling, and `C3` cutoff-spanning uncertainty form one coherent argument on the same HMP2 visits (`N = 56` IBD).
+- `RD-2`: (a) headline status or primary winner eligibility for `MicroTrace-Attn` -> Rejected: `56` IBD dev participants cannot support deep temporal attention without overfitting, `C3` and `webapp/` remain `torch`-free (`§5.2`), and prior leak-free inner-split `MicroTrace-Attn` MAE (`0.2643`) was worse than `LAD AR(1)` (`0.2622`); (b) keeping `TabPFN v2` -> Rejected per `§5.8`; (c) dropping both models -> Rejected so the manuscript includes a leak-free temporal-attention comparison.
+- `RD-3`: fixed journal target (`Microbiome`, `npj Digital Medicine`, or `Gut Microbes`) prior to Phase 6 test results -> Rejected: locking a venue before locked evaluation risks desk-rejection mismatch or framing bias.
+- `RD-4`: adult-only primary cohort or separate pediatric/adult models -> Rejected: excluding `46%` of participants leaves only `30` adult IBD dev participants, halving statistical power while losing pediatric generalizability.
+- `RD-5`: taking the web app offline indefinitely, retaining disconnected microbiome sliders if a clinical/`AR(1)` model wins, or exposing raw HMP2 study IDs -> Rejected to communicate cohort/conformal findings accurately while avoiding model-UI mismatch and reducing direct-identifier exposure (stripping HMP2 participant IDs and exact calendar dates while acknowledging derived trajectories remain linkable to open-access HMP2 metadata).
+- Best-of-four family picked on the outer folds (the `A1-F5` selection problem) -> Rejected in favour of nested family selection, so each arm's OOF predictions include the cost of choosing a family.
+
+**Consequences:**
+- ✅ `C4` (diet decision support) and cross-omic attention are removed from this paper (cross-omic attention replaced by `RQ2b` stratified pathway contributions); `IBD`-only (`CD`+`UC`) is the primary population, `nonIBD` sensitivity only.
+- ✅ `MicroTrace-Attn` is secondary only and never eligible for primary winner selection.
+- ⚠️ `RD-3` is provisional until mentor confirmation.
+- ⚠️ The `G − p_between` t-reference is a conservative approximation and is reported as a limitation.
+- These rules are frozen in Protocol Amendment 1 (Phase 1).
