@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-11-23).** This v1 report is replaced by the MICRO-TRACE v2 re-analysis (Protocol Amendment 1; `docs/manuscript/manuscript.md` and `micro_trace/reports/{c1_v2,c2_v2,c3_v2,test_v2}/`). Its results came from leakage-prone pipelines and must not be cited.
+
 # MICRO-TRACE: Simple English Summary Report (Parts C1, C2 & C3)
 
 **Date:** 2026-11-16  

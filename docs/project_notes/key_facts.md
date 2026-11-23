@@ -55,7 +55,7 @@ This file stores verified non-sensitive constants, dataset metrics, file paths, 
 ### Fecal Calprotectin (FC) Outcome Semantics
 - **Source Columns**: `fecalcal` (`1,883` non-null rows) and `fecalcal_ng_ml` (`121` non-null rows)
 - **Harmonization Rule**: `fc_combined = df["fecalcal"].combine_first(df["fecalcal_ng_ml"])` (verified identical to `< 1e-4` across shared `site_sub_coll` visits; values `3.45–493.7` in standard ELISA $\mu\text{g/g}$ stool scale)
-- **Unique Stool Collection Events with FC**: `636` visits across `98` participants (`median = 70.62`, `IQR = 19.39–192.63`; `116` visits $\le 15.0$, `95` visits $\ge 250.0$)
+- **Unique Stool Collection Events with FC**: `636` visits across `98` participants (`median = 70.62`, `IQR = 17.00–218.20`; corrected 2026-11-23 from the cached visit store, numpy linear percentiles; `116` visits $\le 15.0$, `95` visits $\ge 250.0$)
 - **Target Transformation**: $y = \log_{10}(\text{FC} + 1)$
 
 ### Shotgun Metagenomics (`MGX`) & Multi-Omics Availability

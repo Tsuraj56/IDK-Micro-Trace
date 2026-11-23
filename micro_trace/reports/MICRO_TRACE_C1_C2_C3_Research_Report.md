@@ -1,3 +1,5 @@
+> **SUPERSEDED (2026-11-23).** This v1 report is replaced by the MICRO-TRACE v2 re-analysis (Protocol Amendment 1; `docs/manuscript/manuscript.md` and `micro_trace/reports/{c1_v2,c2_v2,c3_v2,test_v2}/`). Its results came from leakage-prone pipelines and must not be cited.
+
 # MICRO-TRACE: Longitudinal Microbiome-Informed Prediction, Biological Signatures, and Uncertainty Calibration for Fecal Calprotectin in IBD (Components C1–C3 Research Report)
 
 **Date:** 2026-11-17  
