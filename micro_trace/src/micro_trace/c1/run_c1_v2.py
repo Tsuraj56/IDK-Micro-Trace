@@ -1,7 +1,9 @@
 """C1 v2 runner core (Amendment 1 section 4): baselines, four primary families, nested family
 selection, pooled OOF output, participant-cluster bootstrap and Holm utilities.
 
-Secondary RF / MicroTrace-Attn and the Platt residual-probability pipeline are NOT here (T-3.1b).
+Also here (T-3.1b): descriptive secondary comparisons (RandomForest, MicroTrace-Attn on M1_traj / M5;
+never eligible for final-model selection) and the unified residual-to-probability pipeline with Platt
+calibration (Amendment 4.5, 4.6). torch is imported only inside the MicroTrace-Attn code path.
 
 Test-set seal: `load_dev_pairs` is the ONLY function that reads the cohort tables. It keeps the
 development rows immediately and asserts that no test participant remains.
@@ -27,10 +29,10 @@ import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 from sklearn.base import BaseEstimator, TransformerMixin
-from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.exceptions import ConvergenceWarning
-from sklearn.linear_model import ElasticNet, LinearRegression, QuantileRegressor
-from sklearn.model_selection import GridSearchCV, GroupKFold
+from sklearn.linear_model import ElasticNet, LinearRegression, LogisticRegression, QuantileRegressor
+from sklearn.model_selection import GridSearchCV, GroupKFold, GroupShuffleSplit
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
@@ -60,6 +62,16 @@ COMPLEXITY_RANK: dict[str, int] = {
     "B0": 0, "Persistence": 1, "LAD_AR1": 2, "OLS_AR1": 3, "LAD_AR1_horizon": 4,
     "OLS_AR1_horizon": 5, "M1": 6, "M1+seq": 7, "M1_traj": 8, "M2": 9, "M3": 9, "M4": 10, "M5": 11,
 }
+ATTN_ARMS: tuple[str, ...] = ("M1_traj", "M5")
+SECONDARY_MODELS: tuple[str, ...] = ("rf", "attn")
+LOG10_251 = float(np.log10(251.0))  # FC >= 250 ug/g  <=>  y_next = log10(FC+1) >= log10(251)
+RISE_THRESHOLDS: dict[str, float] = {"rise_0.30": 0.30, "rise_0.18": 0.18, "rise_0.48": 0.48}
+PROB_TARGETS: tuple[str, ...] = ("fc_ge_250",) + tuple(RISE_THRESHOLDS)
+PROB_COLUMNS = [
+    "pair_id", "participant_id", "population", "fold", "model_id", "target", "p_raw", "p_calibrated",
+    "y_binary", "index_fc_lt_250",
+]
+PLATT_CLIP = 1e-6
 EN_L1_RATIOS = [0.1, 0.5, 0.7, 0.9, 0.95, 1.0]
 ALPHA_GRID = np.logspace(-4, 0, 13)
 
@@ -601,6 +613,9 @@ def select_final_model(candidates: Sequence[dict[str, Any]], tol: float = TIE_BA
     names = [c["name"] for c in candidates]
     if len(set(names)) != len(names):
         raise ValueError("Duplicate candidate names")
+    secondary = sorted(n for n in names if n.endswith(("__RandomForest", "__MicroTraceAttn")))
+    if secondary:
+        raise ValueError(f"Secondary models are never eligible for final-model selection: {secondary}")
     unknown = sorted(set(names) - set(COMPLEXITY_RANK))
     if unknown:
         raise ValueError(f"Ineligible or unknown candidates: {unknown}")
@@ -614,6 +629,260 @@ def select_final_model(candidates: Sequence[dict[str, Any]], tol: float = TIE_BA
         tied = sorted(tied, key=lambda c: (c["n_features"], c["name"]))
     chosen = tied[0]
     return {"selected": chosen["name"], "min_oof_mae": float(best), "band": sorted(c["name"] for c in band)}
+
+
+# ==============================================================================
+# 8b. Secondary comparisons (Amendment 4.5; descriptive only, never final-model candidates)
+# ==============================================================================
+
+def _oof_table(dev_pairs: pd.DataFrame, rows_val: np.ndarray, outer_fold: int, model_id: str, arm: str,
+               family: str, dpred: np.ndarray) -> pd.DataFrame:
+    y_index, y_next, delta = _targets(dev_pairs)
+    sub = dev_pairs.iloc[rows_val]
+    return pd.DataFrame({
+        "pair_id": sub["pair_id"].to_numpy(), "participant_id": sub["participant_id"].to_numpy(),
+        "population": np.nan, "fold": outer_fold, "model_id": model_id, "arm": arm, "family": family,
+        "selection": "secondary", "y_index": y_index[rows_val], "y_true": y_next[rows_val],
+        "prediction": y_index[rows_val] + dpred, "delta_true": delta[rows_val], "delta_pred": dpred,
+    })
+
+
+def _outer_rows(dev_pairs: pd.DataFrame, outer_fold: int) -> tuple[np.ndarray, np.ndarray]:
+    fold_of = dev_pairs["cv_fold"].to_numpy()
+    rows_train = np.flatnonzero(fold_of != outer_fold)
+    rows_val = np.flatnonzero(fold_of == outer_fold)
+    if len(rows_val) == 0:
+        raise ValueError(f"Outer fold {outer_fold} has no rows")
+    return rows_train, rows_val
+
+
+def run_rf_fold(
+    arm: str, dev_pairs: pd.DataFrame, outer_fold: int, make_transformer: Callable[[], BaseEstimator],
+) -> pd.DataFrame:
+    """Descriptive RandomForest on delta (Amendment 4.5): features fitted on the outer-training fold."""
+    _, _, delta = _targets(dev_pairs)
+    rows_train, rows_val = _outer_rows(dev_pairs, outer_fold)
+    tf = make_transformer()
+    xt = tf.fit(rows_train.reshape(-1, 1)).transform(rows_train.reshape(-1, 1))
+    xv = tf.transform(rows_val.reshape(-1, 1))
+    rf = RandomForestRegressor(n_estimators=150, max_depth=8, min_samples_leaf=3, random_state=SEED + outer_fold)
+    rf.fit(xt, delta[rows_train])
+    dpred = np.asarray(rf.predict(xv), dtype=np.float64)
+    return _oof_table(dev_pairs, rows_val, outer_fold, f"{arm}__RandomForest", arm, "RandomForest", dpred)
+
+
+def attn_inner_split(groups_train: np.ndarray, outer_fold: int) -> tuple[np.ndarray, np.ndarray]:
+    """Participant-grouped 80/20 inner-train / inner-val split (positions), seeded 42 + outer fold."""
+    groups_train = np.asarray(groups_train)
+    gss = GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=SEED + outer_fold)
+    tr, va = next(gss.split(np.zeros(len(groups_train)), groups=groups_train))
+    if set(groups_train[tr].tolist()) & set(groups_train[va].tolist()):
+        raise AssertionError("Attn inner-train and inner-val share participants")
+    return tr, va
+
+
+def run_attn_fold(
+    arm: str, dev_pairs: pd.DataFrame, outer_fold: int, ctx: "FeatureContext", ibd_only: bool = True,
+    split_log: list | None = None, pipeline_cls: Any = None, fit_fn: Callable[..., Any] | None = None,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
+    """Descriptive MicroTrace-Attn (M1_traj, M5 only): inner 80/20 epoch selection, refit, outer prediction."""
+    if arm not in ATTN_ARMS:
+        raise ValueError(f"MicroTrace-Attn is evaluated only on {ATTN_ARMS}; got {arm!r}")
+    if pipeline_cls is None:
+        pipeline_cls = C1FeaturePipeline
+    if fit_fn is None:
+        from micro_trace.c1.neural import fit_attn_inner_select_then_refit as fit_fn  # torch only here
+    t0 = time.perf_counter()
+    _, _, delta = _targets(dev_pairs)
+    groups = dev_pairs["participant_id"].to_numpy()
+    rows_train, rows_val = _outer_rows(dev_pairs, outer_fold)
+    tr, va = attn_inner_split(groups[rows_train], outer_fold)
+    rows_it, rows_iv = rows_train[tr], rows_train[va]
+    if split_log is not None:
+        split_log.append({
+            "level": "attn_inner", "arm": arm, "outer_fold": outer_fold,
+            "train_participants": frozenset(groups[rows_it].tolist()),
+            "val_participants": frozenset(groups[rows_iv].tolist()),
+        })
+
+    def seqs(fit_rows: np.ndarray, score_rows: Sequence[np.ndarray]) -> list[dict[str, np.ndarray]]:
+        pipe = pipeline_cls(arm=arm, ibd_only=ibd_only, guilds_cfg=ctx.guilds_cfg)
+        pipe.fit(dev_pairs.iloc[fit_rows], ctx.visit_store_df, ctx.omics_dict)
+        return [pipe.build_causal_sequences(dev_pairs.iloc[rr], ctx.visit_store_df, ctx.omics_dict)
+                for rr in score_rows]
+
+    seq_it, seq_iv = seqs(rows_it, [rows_it, rows_iv])  # pipeline fitted on inner-train only
+    seq_full, seq_val = seqs(rows_train, [rows_train, rows_val])  # pipeline fitted on the outer-training fold
+    trainer, best_epoch = fit_fn(
+        seq_it, delta[rows_it], seq_iv, delta[rows_iv], seq_full, delta[rows_train],
+        random_state=SEED + outer_fold,
+    )
+    dpred = np.asarray(trainer.predict(seq_val), dtype=np.float64).reshape(-1)
+    if dpred.shape != (len(rows_val),) or not np.isfinite(dpred).all():
+        raise ValueError("Attn produced a non-finite or mis-shaped prediction")
+    table = _oof_table(dev_pairs, rows_val, outer_fold, f"{arm}__MicroTraceAttn", arm, "MicroTraceAttn", dpred)
+    record = {
+        "arm": arm, "outer_fold": outer_fold, "model": "MicroTraceAttn", "best_epoch": int(best_epoch),
+        "n_inner_train": int(len(rows_it)), "n_inner_val": int(len(rows_iv)),
+        "n_train_pairs": int(len(rows_train)), "n_val_pairs": int(len(rows_val)),
+        "wall_seconds": round(time.perf_counter() - t0, 2),
+    }
+    return table, record
+
+
+# ==============================================================================
+# 8c. Residual-to-probability pipeline with Platt calibration (Amendment 4.6)
+# ==============================================================================
+
+def raw_probability(yhat: np.ndarray, cutoff: np.ndarray, residuals: np.ndarray, weights: np.ndarray) -> np.ndarray:
+    """p_raw_i = sum_j w_j * 1(yhat_i + e_j >= cutoff_i) with w normalised to sum 1."""
+    yhat, cutoff = np.asarray(yhat, dtype=np.float64), np.asarray(cutoff, dtype=np.float64)
+    e, w = np.asarray(residuals, dtype=np.float64), np.asarray(weights, dtype=np.float64)
+    if e.size == 0 or e.shape != w.shape or not (w > 0).all():
+        raise ValueError("Residual pool must be non-empty with positive weights of the same length")
+    hit = (yhat[:, None] + e[None, :]) >= cutoff[:, None]
+    return hit @ (w / w.sum())
+
+
+def inner_pool(
+    resid: np.ndarray, participant: np.ndarray, inner_fold: np.ndarray, exclude_fold: int | None,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Residual pool and 1/m_p weights; m_p = participant's pair count in the whole training pool.
+
+    When scoring inner fold k, `exclude_fold=k` drops that fold's own residuals (Amendment 4.6).
+    """
+    pid = pd.Series(np.asarray(participant).astype(str))
+    w = 1.0 / pid.map(pid.value_counts()).to_numpy(dtype=np.float64)
+    keep = np.ones(len(resid), dtype=bool) if exclude_fold is None else np.asarray(inner_fold) != exclude_fold
+    return np.asarray(resid, dtype=np.float64)[keep], w[keep]
+
+
+def _logit_clipped(p: np.ndarray) -> np.ndarray:
+    p = np.clip(np.asarray(p, dtype=np.float64), PLATT_CLIP, 1.0 - PLATT_CLIP)
+    return np.log(p / (1.0 - p))
+
+
+def platt_fit(p_raw: np.ndarray, y: np.ndarray) -> tuple[float, float]:
+    """Unpenalised logistic regression on logit(clip(p_raw)); returns (coef, intercept).
+
+    scikit-learn 1.8+ deprecates `penalty=None`; `C=np.inf` is its documented equivalent.
+    """
+    y = np.asarray(y).astype(int)
+    if len(np.unique(y)) < 2:
+        raise ValueError("Platt calibration needs both classes in the pooled inner-OOF labels")
+    lr = LogisticRegression(C=np.inf, solver="lbfgs", max_iter=1000)
+    lr.fit(_logit_clipped(p_raw).reshape(-1, 1), y)
+    return float(lr.coef_[0, 0]), float(lr.intercept_[0])
+
+
+def platt_apply(p_raw: np.ndarray, coef: float, intercept: float) -> np.ndarray:
+    z = intercept + coef * _logit_clipped(p_raw)
+    return 1.0 / (1.0 + np.exp(-z))
+
+
+def _binary_targets(y_index: np.ndarray, y_next: np.ndarray) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """target -> (level-scale cutoff per row, binary label)."""
+    delta = y_next - y_index
+    out = {"fc_ge_250": (np.full(len(y_next), LOG10_251), (y_next >= LOG10_251).astype(int))}
+    for name, c in RISE_THRESHOLDS.items():
+        out[name] = (y_index + c, (delta >= c).astype(int))
+    return out
+
+
+def _spec_predictor(
+    spec: str, dev_pairs: pd.DataFrame, make_transformer: Callable[[], BaseEstimator] | None, outer_fold: int,
+    split_log: list | None,
+) -> tuple[Callable[[np.ndarray, np.ndarray], np.ndarray], str]:
+    """(predictor(rows_fit, rows_pred) -> level predictions, model_id) for a baseline name or an arm."""
+    y_index, _, delta = _targets(dev_pairs)
+    groups = dev_pairs["participant_id"].to_numpy()
+    if spec in BASELINES:
+        def pred_base(rows_fit: np.ndarray, rows_pred: np.ndarray) -> np.ndarray:
+            return fit_predict_baseline(spec, dev_pairs.iloc[rows_fit], dev_pairs.iloc[rows_pred])
+        return pred_base, spec
+    if make_transformer is None:
+        raise ValueError(f"Model spec {spec!r} is not a baseline; a feature transformer factory is required")
+
+    def pred_nested(rows_fit: np.ndarray, rows_pred: np.ndarray) -> np.ndarray:
+        # the arm's nested family procedure on `rows_fit`: middle CV -> choose -> refit -> predict
+        mid = grouped_splits(groups[rows_fit], INNER_SPLITS, "middle", split_log, {"arm": spec, "prob": True})
+        errs: dict[str, list[np.ndarray]] = {f: [] for f in FAMILIES}
+        for tr, va in mid:
+            for fam in FAMILIES:
+                p, _ = fit_predict_family(fam, rows_fit[tr], rows_fit[va], groups, delta, make_transformer, outer_fold)
+                errs[fam].append(np.abs(delta[rows_fit[va]] - p))
+        chosen = choose_family({f: float(np.mean(np.concatenate(errs[f]))) for f in FAMILIES})
+        dp, _ = fit_predict_family(chosen, rows_fit, rows_pred, groups, delta, make_transformer, outer_fold)
+        return y_index[rows_pred] + dp
+    return pred_nested, f"{spec}__nested"
+
+
+def probability_oof(
+    model_spec: str, dev_pairs: pd.DataFrame, make_transformer: Callable[[], BaseEstimator] | None = None,
+    outer_folds: Sequence[int] | None = None, predictor: Callable[[np.ndarray, np.ndarray], np.ndarray] | None = None,
+    split_log: list | None = None,
+) -> tuple[pd.DataFrame, list[dict[str, Any]]]:
+    """Platt-calibrated residual-CDF probabilities for `model_spec` on the outer folds (Amendment 4.6).
+
+    `model_spec`: a baseline name (Persistence, LAD_AR1, ...) or an arm name (nested family procedure).
+    `predictor(rows_fit, rows_pred) -> level predictions` overrides the spec (generic hook, e.g. a final model).
+    Inside each outer training fold, inner GroupKFold(3) OOF residuals e = y - yhat form the pool; each inner
+    fold is scored with the other folds' residuals; one Platt model per target is fitted on the pooled
+    inner-OOF (p_raw, y) pairs; the outer fold is scored from the model refitted on the whole training fold.
+    """
+    y_index, y_next, _ = _targets(dev_pairs)
+    groups = dev_pairs["participant_id"].to_numpy()
+    folds = sorted(dev_pairs["cv_fold"].unique().tolist()) if outer_folds is None else [int(k) for k in outer_folds]
+    parts: list[pd.DataFrame] = []
+    records: list[dict[str, Any]] = []
+    model_id = model_spec
+    for k in folds:
+        t0 = time.perf_counter()
+        if predictor is None:
+            pred_fn, model_id = _spec_predictor(model_spec, dev_pairs, make_transformer, k, split_log)
+        else:
+            pred_fn = predictor
+        rows_train, rows_val = _outer_rows(dev_pairs, k)
+        inner = grouped_splits(groups[rows_train], INNER_SPLITS, "inner", split_log, {"outer_fold": k, "prob": True})
+        n_tr = len(rows_train)
+        yhat_inner = np.full(n_tr, np.nan)
+        inner_fold = np.full(n_tr, -1, dtype=int)
+        for j, (tr, va) in enumerate(inner):
+            yhat_inner[va] = pred_fn(rows_train[tr], rows_train[va])
+            inner_fold[va] = j
+        if (inner_fold < 0).any() or not np.isfinite(yhat_inner).all():
+            raise ValueError("Inner OOF predictions are incomplete or non-finite")
+        resid = y_next[rows_train] - yhat_inner
+        tg_tr = _binary_targets(y_index[rows_train], y_next[rows_train])
+        pid_tr = groups[rows_train]
+        # inner-OOF raw probabilities, each inner fold scored without its own residuals
+        p_inner = {t: np.empty(n_tr) for t in PROB_TARGETS}
+        for j in range(len(inner)):
+            e, w = inner_pool(resid, pid_tr, inner_fold, exclude_fold=j)
+            m = inner_fold == j
+            for t in PROB_TARGETS:
+                p_inner[t][m] = raw_probability(yhat_inner[m], tg_tr[t][0][m], e, w)
+        platt = {t: platt_fit(p_inner[t], tg_tr[t][1]) for t in PROB_TARGETS}
+        # outer fold: refit on the whole outer-training fold, full inner-OOF residual pool
+        yhat_val = np.asarray(pred_fn(rows_train, rows_val), dtype=np.float64)
+        e_all, w_all = inner_pool(resid, pid_tr, inner_fold, exclude_fold=None)
+        tg_val = _binary_targets(y_index[rows_val], y_next[rows_val])
+        sub = dev_pairs.iloc[rows_val]
+        platt_rec = []
+        for t in PROB_TARGETS:
+            p_raw = raw_probability(yhat_val, tg_val[t][0], e_all, w_all)
+            coef, icpt = platt[t]
+            parts.append(pd.DataFrame({
+                "pair_id": sub["pair_id"].to_numpy(), "participant_id": sub["participant_id"].to_numpy(),
+                "population": np.nan, "fold": k, "model_id": model_id, "target": t, "p_raw": p_raw,
+                "p_calibrated": platt_apply(p_raw, coef, icpt), "y_binary": tg_val[t][1],
+                "index_fc_lt_250": y_index[rows_val] < LOG10_251,
+            }))
+            platt_rec.append({"fold": k, "model_id": model_id, "target": t, "coef": coef, "intercept": icpt,
+                              "n_train": int(n_tr), "n_train_pos": int(tg_tr[t][1].sum())})
+        records.append({"model_id": model_id, "outer_fold": k, "platt": platt_rec, "n_residuals": int(n_tr),
+                        "wall_seconds": round(time.perf_counter() - t0, 2)})
+    return pd.concat(parts, ignore_index=True)[PROB_COLUMNS], records
 
 
 # ==============================================================================
@@ -637,7 +906,9 @@ def load_feature_context(cfg_path: str | Path | None, dev_pairs: pd.DataFrame) -
     return FeatureContext(store, omics, default_guilds_cfg())
 
 
-def _task(arm: str, population: str, fold: int, dev_pairs: pd.DataFrame, ctx: FeatureContext):
+def _task(arm: str, population: str, fold: int, dev_pairs: pd.DataFrame, ctx: FeatureContext,
+          secondary: Sequence[str] = ()):
+    """Nested arm for one outer fold plus the requested secondary models; returns (tables, records)."""
     cache: dict = {}
     ibd_only = population == "ibd"
 
@@ -648,24 +919,67 @@ def _task(arm: str, population: str, fold: int, dev_pairs: pd.DataFrame, ctx: Fe
     table, record = run_outer_fold(arm, dev_pairs, fold, make)
     table["population"] = population
     record["population"] = population
-    return table, record
+    tables, records = [table], [record]
+    if "rf" in secondary:
+        t0 = time.perf_counter()
+        rf = run_rf_fold(arm, dev_pairs, fold, make)
+        rf["population"] = population
+        tables.append(rf)
+        records.append({"arm": arm, "outer_fold": fold, "model": "RandomForest", "population": population,
+                        "wall_seconds": round(time.perf_counter() - t0, 2)})
+    if "attn" in secondary:
+        at, ar = run_attn_fold(arm, dev_pairs, fold, ctx, ibd_only=ibd_only)
+        at["population"] = population
+        ar["population"] = population
+        tables.append(at)
+        records.append(ar)
+    return tables, records
+
+
+def _prob_task(spec: str, population: str, fold: int, dev_pairs: pd.DataFrame, ctx: FeatureContext):
+    cache: dict = {}
+    ibd_only = population == "ibd"
+    make = None
+    if spec not in BASELINES:
+        def make() -> BaseEstimator:
+            return C1ArmTransformer(spec, ctx.visit_store_df, ctx.omics_dict, dev_pairs, ibd_only=ibd_only,
+                                    guilds_cfg=ctx.guilds_cfg, cache=cache)
+    tab, recs = probability_oof(spec, dev_pairs, make, outer_folds=[fold])
+    tab["population"] = population
+    for rec in recs:
+        rec["population"] = population
+        for pr in rec["platt"]:
+            pr["population"] = population
+    return tab, recs
 
 
 def run_c1_v2(
     cfg_path: str | Path | None = None, populations: Sequence[str] = ("ibd", "all"),
     arms: Sequence[str] = ARMS, max_outer_folds: int | None = None, n_jobs: int = 1,
-    out_dir: str | Path | None = None,
+    out_dir: str | Path | None = None, secondary: Sequence[str] = (), probability: Sequence[str] = (),
 ) -> dict[str, Any]:
-    """Run baselines + nested arms; write the pooled OOF table and the run log."""
+    """Run baselines + nested arms (+ secondary models, + probability pipelines); write OOF tables and log."""
     bad = sorted(set(arms) - set(ARMS))
     if bad:
         raise ValueError(f"Unknown arms: {bad}")
+    bad_sec = sorted(set(secondary) - set(SECONDARY_MODELS))
+    if bad_sec:
+        raise ValueError(f"Unknown secondary models: {bad_sec}")
+    if "attn" in secondary:
+        bad_attn = sorted(set(arms) - set(ATTN_ARMS))
+        if bad_attn:
+            raise ValueError(f"MicroTrace-Attn runs only on {ATTN_ARMS}; incompatible --arms: {bad_attn}")
+    bad_prob = sorted(set(probability) - set(BASELINES) - set(ARMS))
+    if bad_prob:
+        raise ValueError(f"Unknown probability model specs: {bad_prob}")
     paths = resolve_project_paths(cfg_path, strict=True)
     out = Path(out_dir) if out_dir is not None else paths.repo_root / "micro_trace" / "reports" / "c1_v2"
     out.mkdir(parents=True, exist_ok=True)
     t0 = time.perf_counter()
     tables: list[pd.DataFrame] = []
     records: list[dict[str, Any]] = []
+    prob_tables: list[pd.DataFrame] = []
+    prob_records: list[dict[str, Any]] = []
     for pop in populations:
         dev = load_dev_pairs(cfg_path, pop)
         folds = list(range(N_OUTER_FOLDS if max_outer_folds is None else max_outer_folds))
@@ -674,13 +988,18 @@ def run_c1_v2(
         tables.append(base)
         ctx = load_feature_context(cfg_path, dev)
         jobs = [(arm, pop, k) for arm in arms for k in folds]
-        results = Parallel(n_jobs=n_jobs)(delayed(_task)(a, pop, k, dev, ctx) for a, pop, k in jobs)
-        for table, record in results:
-            tables.append(table)
-            records.append(record)
+        results = Parallel(n_jobs=n_jobs)(delayed(_task)(a, pop, k, dev, ctx, secondary) for a, pop, k in jobs)
+        for tbls, recs in results:
+            tables.extend(tbls)
+            records.extend(recs)
+        pjobs = [(spec, k) for spec in probability for k in folds]
+        presults = Parallel(n_jobs=n_jobs)(delayed(_prob_task)(s, pop, k, dev, ctx) for s, k in pjobs)
+        for tab, recs in presults:
+            prob_tables.append(tab)
+            prob_records.extend(recs)
     oof = pd.concat(tables, ignore_index=True)[OOF_COLUMNS]
     oof = oof.sort_values(["population", "model_id", "fold", "pair_id"], kind="stable").reset_index(drop=True)
-    records.sort(key=lambda r: (r["population"], r["arm"], r["outer_fold"]))
+    records.sort(key=lambda r: (r["population"], r["arm"], r.get("model", ""), r["outer_fold"]))
     oof.to_csv(out / "c1_oof_predictions.csv.gz", index=False, float_format="%.12g",
                compression={"method": "gzip", "mtime": 0})
     metrics = {
@@ -689,9 +1008,18 @@ def run_c1_v2(
     }
     log = {
         "seed": SEED, "populations": list(populations), "arms": list(arms), "max_outer_folds": max_outer_folds,
-        "n_jobs": n_jobs, "tie_band": TIE_BAND, "records": records, "metrics_pooled_oof": metrics,
-        "n_oof_rows": int(len(oof)), "wall_seconds": round(time.perf_counter() - t0, 2),
+        "n_jobs": n_jobs, "tie_band": TIE_BAND, "secondary": list(secondary), "probability_models": list(probability),
+        "records": records, "metrics_pooled_oof": metrics, "n_oof_rows": int(len(oof)),
     }
+    if prob_tables:
+        prob = pd.concat(prob_tables, ignore_index=True)[PROB_COLUMNS]
+        prob = prob.sort_values(["population", "model_id", "target", "fold", "pair_id"], kind="stable")
+        prob.reset_index(drop=True).to_csv(out / "c1_probability_oof.csv.gz", index=False, float_format="%.12g",
+                                           compression={"method": "gzip", "mtime": 0})
+        prob_records.sort(key=lambda r: (r["population"], r["model_id"], r["outer_fold"]))
+        log["probability_records"] = prob_records
+        log["n_probability_rows"] = int(len(prob))
+    log["wall_seconds"] = round(time.perf_counter() - t0, 2)
     safe_json_dump(log, out / "c1_v2_run_log.json", indent=2)
     return log
 
@@ -699,13 +1027,18 @@ def run_c1_v2(
 def main(argv: Sequence[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description="C1 v2 runner core (Amendment 1 section 4)")
     ap.add_argument("--populations", nargs="+", default=["ibd", "all"], choices=["ibd", "all"])
-    ap.add_argument("--arms", nargs="+", default=list(ARMS))
+    ap.add_argument("--arms", nargs="*", default=list(ARMS))
+    ap.add_argument("--secondary", nargs="*", default=[], choices=list(SECONDARY_MODELS),
+                    help="descriptive secondary models (attn needs torch and arms M1_traj/M5)")
+    ap.add_argument("--probability", nargs="*", default=[],
+                    help="model specs (baseline names or arms) for the Platt residual-probability pipeline")
     ap.add_argument("--max-outer-folds", type=int, default=None)
     ap.add_argument("--n-jobs", type=int, default=1)
     ap.add_argument("--out-dir", default=None)
     ap.add_argument("--cfg", default=None)
     a = ap.parse_args(argv)
-    log = run_c1_v2(a.cfg, a.populations, a.arms, a.max_outer_folds, a.n_jobs, a.out_dir)
+    log = run_c1_v2(a.cfg, a.populations, a.arms, a.max_outer_folds, a.n_jobs, a.out_dir,
+                 a.secondary, a.probability)
     print(f"done: {log['n_oof_rows']} OOF rows in {log['wall_seconds']} s")
 
 
