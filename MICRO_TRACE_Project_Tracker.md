@@ -1,6 +1,6 @@
 # MICRO-TRACE | Project Tracker
 
-> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-4 complete (R0-01..R4-06); Protocol Amendment 1 frozen; Gate 4 passed; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
+> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-5 complete (R0-01..R5-02); Protocol Amendment 1 frozen; Gate 5 passed; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
 
 ## Master Plan: MICRO-TRACE | Master Execution Plan
 *Update Status, Owner, Due date, and evidence as work progresses. Dropdowns are included.*
@@ -80,6 +80,8 @@
 | R4-04 | R4 Reframe v2 | RQ2b/RQ2c | RQ2b scope record (0 hits); RQ2c GEE + permutation | commit a6f5af1; own GEE recomputation exact | High | R4-02 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R4-05 | R4 Reframe v2 | Supplement/literature | nonIBD, CD, UC subgroups; H4009 influence; literature note | supplement commit; c2_literature_notes.md | Medium | R4-03 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R4-06 | R4 Reframe v2 | Gate | Gate 4 verification and notes/tracker | goals/phase-4.md Gate 4 table | High | R4-05 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R5-01 | R5 Reframe v2 | C3 runner | Cross-conformal U0/U2/U1/U3 around final model + Persistence; RQ3a-c; 6.3 dev values | commit ee340b7; q_u0 and coverage recomputed exactly | Critical | R4-06 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R5-02 | R5 Reframe v2 | Gate | Gate 5 verification, ADR-019, full suite 384 passed | goals/phase-5.md Gate 5 table | High | R5-01 | Done | Orchestrator (Claude) | 2026-11-23 |
 
 ## Dataset Audit: MICRO-TRACE | Dataset Feasibility Audit
 *Record evidence, not just a yes/no. Status dropdown: Pending / Pass / Fail / N/A.*
@@ -169,6 +171,7 @@
 | D-024 | 2026-11-23 | Guild allowlist v2 replaces substring matching (ADR-017) | Keyword matching; data-driven selection; MetaCyc superpathway pruning | guilds_v2.yaml = Amendment 1 §7 (48 cited members); exact tokens; >=1 match gate; evidence-independence rule; nested pathways kept and disclosed (owner G-2). | docs/project_notes/decisions.md ADR-017; commit e2570fc | Confirmed |
 | D-025 | 2026-11-23 | C2 failed MGX profiles excluded per family (ADR-018) | Keep frozen 317 visits; drop all 6 failed visits | 318 IBD dev visits; species 316, pathways 314; owner decision; deviation disclosed | docs/project_notes/decisions.md ADR-018; commit 39e8b7d | Confirmed |
 | D-026 | 2026-11-23 | RQ2a supported-hit rule fixed before results; RQ2b empty scope | Undefined support rule; build unused RQ2b streaming | Supported = same sign and FDR < 0.05 per check (pc 1e-5, mult repl, log10, all LOO); RQ2b not run with 0 pathway hits | decisions.md (orchestrator) 2026-11-23; ADR-018 | Confirmed |
+| D-027 | 2026-11-23 | C3 wraps the final C1 model only; U2/U3 dropped by gate (ADR-019) | Multi-model C3; CV+; CQR | U0 reported (Spearman gate -0.09); 6.3 values computed for Phase 6 | docs/project_notes/decisions.md ADR-019; commit ee340b7 | Confirmed |
 
 ## Sources: MICRO-TRACE | Source Register
 *Starting references. Verify current versions, exact variables, access conditions, and claims before manuscript use.*
@@ -195,11 +198,11 @@
 ### Execution & Audit KPIs
 | Project KPI | Current Value |
 | --- | --- |
-| Total execution tasks | 73 |
-| Tasks completed | 60 |
+| Total execution tasks | 75 |
+| Tasks completed | 62 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Task completion | 82.2% (60/73) |
+| Task completion | 82.7% (62/75) |
 | Dataset checks total | 29 |
 | Dataset checks passed | 25 |
 | Dataset checks failed | 0 |

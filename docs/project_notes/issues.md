@@ -176,6 +176,16 @@ This file tracks completed and upcoming phase workstreams for **MICRO-TRACE** (a
   - Supplement: CD, UC, nonIBD subgroups and nonIBD without H4009 — no hits at FDR < 0.05; the v1 nonIBD collapse (103 → 2) does not recur on corrected data.
 - **Artifacts**: `micro_trace/src/micro_trace/c2/{pathway_labels,run_c2_v2}.py`, `micro_trace/configs/pathway_taxonomic_labels.csv`, `micro_trace/reports/c2_v2/`.
 
+### 2026-11-23 - Reframe v2 Phase 5 (`R5-01` to `R5-02`): C3 Rebuild
+- **Status**: Completed (Gate 5 passed; plan §8.2 Phase 5; commit `ee340b7`)
+- **Description**:
+  - `c3/run_c3_v2.py` wraps the frozen final model (LAD AR(1)+horizon) with Persistence reference; U0/U2/U1/U3 per Amendment §6, exact 1/m_p weighting, participant bootstrap.
+  - U2 drop gate fails (Spearman(σ̂, |e|) −0.089 IBD, −0.070 all): U0 reported, U3 abstention dropped.
+  - U0 (IBD dev): visit coverage 0.944, participant-weighted 0.927 (0.878–0.966); mean width 1.85 log10 units; 72% of intervals span both 50 and 250 µg/g; UC 0.84 vs CD 0.98.
+  - RQ3b Brier for FC >= 250: 0.128 (final) vs 0.124 (Persistence); new flares 0.092.
+  - §6.3 calibration values computed for Phase 6 (`c3_dev_calibration.json`). Full suite 384 passed.
+- **Artifacts**: `micro_trace/src/micro_trace/c3/{conformal,run_c3_v2}.py`, `micro_trace/tests/test_c3_v2.py`, `micro_trace/reports/c3_v2/`.
+
 ---
 
 ## Upcoming Workstreams

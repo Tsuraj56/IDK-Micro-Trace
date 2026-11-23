@@ -503,10 +503,10 @@ Effort is in working days for one researcher, with the existing code base. Depen
 
 #### Phase 5 — C3 rebuild (2.5–3 days)
 
-- [ ] Wrap the **frozen final C1 model only** via the `§5.5` raw-data C1->C3 adapter (`U0`, deterministic `GridSearchCV(Pipeline([("scaler", StandardScaler()), ("ridge", Ridge())]))` `U2` with runner-level `Spearman(σ̂, |e|) >= 0.2` drop gate, `U1` diagnostic, `1/m_p` weighting uniformly primary) plus persistence reference on accepted subsets in `micro_trace/src/micro_trace/c3/run_c3_v2.py`.
-- [ ] Extend `conformal.py:compute_subgroup_calibration_audit` for `age`, `site`, `index_fc`, `diagnosis`, and retrospective `future_fc`; add `micro_trace/tests/test_c3_v2.py` verifying adapter inner-fold isolation and `Spearman >= 0.2` `U2` drop behavior.
-- [ ] Compute `RQ3a` coverage/widths/cutoff-spanning shares, `RQ3b` Platt-calibrated `P(FC >= 250)` (unified with `§5.3`), and `RQ3c` risk–coverage (`AURC` MAE vs acceptance on `[0.5, 1.0]`).
-- [ ] Record C3 redesign as `ADR-018` in `docs/project_notes/decisions.md`.
+- [x] Wrap the **frozen final C1 model only** via the `§5.5` raw-data C1->C3 adapter (`U0`, deterministic `GridSearchCV(Pipeline([("scaler", StandardScaler()), ("ridge", Ridge())]))` `U2` with runner-level `Spearman(σ̂, |e|) >= 0.2` drop gate, `U1` diagnostic, `1/m_p` weighting uniformly primary) plus persistence reference on accepted subsets in `micro_trace/src/micro_trace/c3/run_c3_v2.py`.
+- [x] Extend `conformal.py:compute_subgroup_calibration_audit` for `age`, `site`, `index_fc`, `diagnosis`, and retrospective `future_fc`; add `micro_trace/tests/test_c3_v2.py` verifying adapter inner-fold isolation and `Spearman >= 0.2` `U2` drop behavior.
+- [x] Compute `RQ3a` coverage/widths/cutoff-spanning shares, `RQ3b` Platt-calibrated `P(FC >= 250)` (unified with `§5.3`), and `RQ3c` risk–coverage (`AURC` MAE vs acceptance on `[0.5, 1.0]`).
+- [x] Record C3 redesign as `ADR-019 (ADR-018 is the C2 failed-profile rule)` in `docs/project_notes/decisions.md`.
 
 **Gate 5:** C3 outputs exist for the frozen final C1 model only (plus persistence reference), with every metric bootstrapped (subject to the `§5.2` `<10` stratum rule); `test_c3_v2.py` passes; `ADR-018` and issues/tracker updated.
 

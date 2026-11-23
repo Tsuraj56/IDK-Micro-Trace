@@ -363,3 +363,18 @@ This file logs all architectural and experimental protocol decisions (`ADR-001` 
 - ✅ No imputed microbiome values in C2 inference.
 - ❌ Per-family n differs from the Amendment's "317 visits"; disclosed as a deviation.
 
+### ADR-019: C3 rebuilt as participant-grouped OOF cross-conformal around the final C1 model only (2026-11-23)
+**Context:**
+- v1 C3 wrapped several models with leakage-prone preprocessing and was labelled CV+. Amendment 1 §6 freezes a single-model, leak-free design.
+
+**Decision:**
+- C3 wraps only `final_model.json` (LAD AR(1)+horizon), refitted inside every inner fold, plus Persistence as reference; U0 (exact 1/m_p participant-cluster quantile), U2 (Ridge σ̂ on M1 clinical covariates, cross-fitted on a second shuffled partition) with the Spearman ≥ 0.2 drop gate, U1 diagnostic only, U3 width-based abstention.
+- Development result: the gate fails (Spearman −0.09 IBD, −0.07 all), so U2 and U3 are dropped and U0 is the reported method; §6.3 calibration values are computed for freezing in Phase 6.
+
+**Alternatives Considered:**
+- Barber CV+ / CQR / three-class sets -> Rejected (Amendment §6, P-5(e)).
+
+**Consequences:**
+- ✅ Valid participant-weighted coverage (0.927, CI contains 0.90) with no leakage.
+- ❌ Intervals are wide and rarely decisive at 50/250 µg/g; no usable abstention signal.
+
