@@ -18,7 +18,14 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+import yaml
 from scipy import optimize, stats
+
+from micro_trace.c1.cohort import (
+    default_schema_mapping_path,
+    load_categorical_maps,
+    parse_categorical_series,
+)
 
 GUILD_FEATURE_COLS = [
     "guild_scfa_butyrate_log",
@@ -134,7 +141,9 @@ def build_c2_future_fc_cohort(
         consec["Immunosuppressants (e.g. oral corticosteroids)"]
     )
     consec["consent_age"] = pd.to_numeric(consec["consent_age"], errors="coerce")
-    consec["sex_male"] = (consec["sex"].astype(str).str.strip().str.lower() == "male").astype(float)
+    with open(default_schema_mapping_path(), "r", encoding="utf-8") as _f:
+        _sex_map = load_categorical_maps(yaml.safe_load(_f))["sex"]
+    consec["sex_male"] = parse_categorical_series(consec["sex"], _sex_map, "sex")
 
     guild_cols = ["collection_event_id", "clean_mgx_sample_id"] + [
         c for c in GUILD_FEATURE_COLS if c in store.columns

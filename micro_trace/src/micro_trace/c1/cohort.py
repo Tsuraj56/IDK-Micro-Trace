@@ -6,11 +6,13 @@ Constructs:
   - c1_cohort_consecutive_le14d.csv (<=14d matching sensitivity cohort, 611 pairs)
   - split_audit_80_20.csv (Frozen ADR-007 75 dev [5 folds of 15] / 18 test participants)
   - c1_cohort_summary.json (JSON execution manifest)
+  - ../data_quality/categorical_parse_audit.csv (categorical parse audit, T-2.2)
 """
 
 from __future__ import annotations
 
 import argparse
+import io
 from datetime import datetime, timezone
 import json
 import os
@@ -311,6 +313,143 @@ def create_participant_split_80_20(
     return split_df
 
 
+# ---------------------------------------------------------------------------
+# Shared categorical parser (T-2.2, ledger I-016, plan 5.6 item 1)
+# ---------------------------------------------------------------------------
+# pandas' default NA strings include the literal answer "None" (Abdominal pain = "None"
+# is the most common answer). Categorical columns are therefore always read as raw
+# strings with keep_default_na=False, and parsed here with schema_mapping.yaml maps.
+
+CATEGORICAL_AUDIT_COLUMNS: list[str] = [
+    "column", "scope", "n_total", "n_non_null", "n_parsed", "n_nan",
+    "n_unmapped", "unmapped_values", "n_default_na_collisions",
+]
+
+
+def load_categorical_maps(schema_cfg: dict[str, Any]) -> dict[str, dict[str, float]]:
+    """Return {raw column name: {lower-cased answer: numeric code}} from schema_mapping.yaml.
+
+    Raises KeyError if the `categorical_maps` section is absent.
+    """
+    if "categorical_maps" not in schema_cfg:
+        raise KeyError("schema mapping has no 'categorical_maps' section")
+    return {
+        str(col): {str(k): float(v) for k, v in mapping.items()}
+        for col, mapping in schema_cfg["categorical_maps"].items()
+    }
+
+
+def default_schema_mapping_path() -> Path:
+    """Path of the packaged micro_trace/configs/schema_mapping.yaml (no fallbacks)."""
+    path = Path(__file__).resolve().parents[3] / "configs" / "schema_mapping.yaml"
+    if not path.exists():
+        raise FileNotFoundError(f"Schema mapping file not found at {path}")
+    return path
+
+
+def _is_number(v: Any) -> bool:
+    return isinstance(v, (bool, np.bool_, int, float, np.integer, np.floating))
+
+
+def parse_categorical_series(s: pd.Series, mapping: dict[str, float], column: str) -> pd.Series:
+    """Parse a categorical clinical column to float64 codes.
+
+    NaN stays NaN; empty or whitespace-only strings become NaN; numeric (and bool) input
+    passes through unchanged; strings are trimmed and lower-cased before lookup. Any
+    non-null string absent from `mapping` raises ValueError naming `column` and the values.
+    """
+    out = np.full(len(s), np.nan, dtype=np.float64)
+    unmapped: set[str] = set()
+    for i, v in enumerate(s.tolist()):
+        if v is None or (not isinstance(v, str) and pd.isna(v)):
+            continue
+        if isinstance(v, str):
+            key = v.strip().lower()
+            if key == "":
+                continue
+            if key in mapping:
+                out[i] = mapping[key]
+            else:
+                unmapped.add(key)
+        elif _is_number(v):
+            out[i] = float(v)
+        else:
+            unmapped.add(repr(v))
+    if unmapped:
+        raise ValueError(
+            f"Column '{column}': unmapped non-null values {sorted(unmapped)}; "
+            f"allowed (case-insensitive) answers are {sorted(mapping)}"
+        )
+    return pd.Series(out, index=s.index, name=s.name, dtype=np.float64)
+
+
+def read_categorical_raw_strings(
+    metadata_path: str | Path,
+    columns: list[str],
+    extra_cols: list[str] | None = None,
+) -> pd.DataFrame:
+    """Read selected metadata columns as raw strings; only the empty string is missing.
+
+    Uses dtype=str and keep_default_na=False so answers such as "None" are preserved.
+    Raises KeyError if any requested column is absent from the file.
+    """
+    wanted = list(dict.fromkeys(list(columns) + list(extra_cols or [])))
+    header = pd.read_csv(metadata_path, nrows=0).columns
+    missing = [c for c in wanted if c not in header]
+    if missing:
+        raise KeyError(f"Metadata is missing required columns: {missing}")
+    return pd.read_csv(metadata_path, usecols=wanted, dtype=str, keep_default_na=False)
+
+
+def _default_na_collisions(values: pd.Series) -> int:
+    """Count non-empty raw strings that pandas' default read_csv NA parsing would turn into NaN."""
+    nonempty = values[values.str.strip() != ""]
+    if nonempty.empty:
+        return 0
+    uniq = pd.Series(nonempty.unique(), name="v")
+    buf = io.StringIO()
+    uniq.to_frame().to_csv(buf, index=False)
+    buf.seek(0)
+    reread = pd.read_csv(buf, dtype=str)["v"]
+    na_values = set(uniq[reread.isna().to_numpy()])
+    return int(nonempty.isin(na_values).sum())
+
+
+def build_categorical_parse_audit(
+    meta_df_str: pd.DataFrame,
+    maps: dict[str, dict[str, float]],
+    scopes: dict[str, pd.Series],
+) -> pd.DataFrame:
+    """Audit every categorical column in `maps` over each named row scope.
+
+    `meta_df_str` holds raw strings (empty string = missing); `scopes` maps scope name to a
+    boolean row mask aligned to its index. Unmapped values are reported, never dropped.
+    """
+    missing = [c for c in maps if c not in meta_df_str.columns]
+    if missing:
+        raise KeyError(f"Audit input is missing columns: {missing}")
+    rows: list[dict[str, Any]] = []
+    for col, mapping in maps.items():
+        for scope, mask in scopes.items():
+            vals = meta_df_str.loc[mask.to_numpy(dtype=bool), col]
+            norm = vals.str.strip().str.lower()
+            non_null = norm != ""
+            in_map = norm.isin(list(mapping))
+            unmapped = sorted(set(norm[non_null & ~in_map]))
+            rows.append({
+                "column": col,
+                "scope": scope,
+                "n_total": int(len(vals)),
+                "n_non_null": int(non_null.sum()),
+                "n_parsed": int((non_null & in_map).sum()),
+                "n_nan": int((~non_null).sum()),
+                "n_unmapped": int((non_null & ~in_map).sum()),
+                "unmapped_values": "|".join(unmapped),
+                "n_default_na_collisions": _default_na_collisions(vals),
+            })
+    return pd.DataFrame(rows, columns=CATEGORICAL_AUDIT_COLUMNS)
+
+
 def extract_clinical_covariates_per_event(
     meta_df: pd.DataFrame,
     schema_cfg: dict[str, Any],
@@ -413,6 +552,37 @@ def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> d
     meta_df = pd.read_csv(raw_files["metadata"], low_memory=False)
     if meta_df.empty:
         raise ValueError(f"Raw metadata table at {raw_files['metadata']} is empty")
+
+    # Categorical clinical columns: re-read as raw strings (pandas' default NA parsing would
+    # drop the answer "None", ledger I-016), audit, then parse to numeric codes.
+    cat_maps = load_categorical_maps(schema_cfg)
+    dt_name = schema_cfg["identifiers"]["data_type"]
+    meta_str = read_categorical_raw_strings(raw_files["metadata"], list(cat_maps), extra_cols=[dt_name])
+    if len(meta_str) != len(meta_df):
+        raise ValueError("Raw-string metadata read has a different row count than the default read")
+    audit_df = build_categorical_parse_audit(
+        meta_str,
+        cat_maps,
+        {
+            "all_rows": pd.Series(True, index=meta_str.index),
+            "metagenomics_rows": meta_str[dt_name] == "metagenomics",
+        },
+    )
+    # Audit location: <reports_dir>/data_quality when reports_dir is given (tests), otherwise
+    # the sibling of the configured c1 reports dir (micro_trace/reports/data_quality).
+    if reports_dir is not None:
+        audit_dir = Path(reports_dir) / "data_quality"
+    else:
+        c1_dir_cfg = cfg.get("paths", {}).get("c1_reports_dir", "micro_trace/reports/c1")
+        audit_dir = resolve_existing_path(
+            Path(c1_dir_cfg),
+            [repo_root / "micro_trace" / "reports" / "c1", Path.cwd() / "micro_trace" / "reports" / "c1"],
+        ).parent / "data_quality"
+    audit_dir.mkdir(parents=True, exist_ok=True)
+    path_audit = audit_dir / "categorical_parse_audit.csv"
+    audit_df.to_csv(path_audit, index=False)  # written before parsing so the evidence survives a failure
+    for col, mapping in cat_maps.items():
+        meta_df[col] = parse_categorical_series(meta_str[col], mapping, col)
 
     id_cfg = schema_cfg["identifiers"]
     pid_col = id_cfg["participant_id"]
@@ -710,6 +880,7 @@ def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> d
             "c1_cohort_consecutive_le14d": str(path_consec_le14d),
             "split_audit_80_20": str(path_split),
             "c1_cohort_summary": str(path_summary),
+            "categorical_parse_audit": str(path_audit),
         },
         "metadata_stats": {
             "total_rows": int(len(meta_df)),

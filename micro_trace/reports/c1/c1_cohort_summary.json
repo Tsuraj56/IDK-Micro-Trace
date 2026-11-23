@@ -1,13 +1,14 @@
 {
   "status": "SUCCESS",
-  "timestamp": "2026-11-21T18:15:54.637834+00:00",
+  "timestamp": "2026-11-23T02:01:19.833588+00:00",
   "paths": {
     "raw_metadata": "D:\\IDK-projects\\IDK--PS-projects\\IDK-Micro-Trace\\DataSet\\hmp2\\metadata\\hmp2_metadata_2018-08-20.csv",
     "c1_cohort_consecutive_0d": "D:\\IDK-projects\\IDK--PS-projects\\IDK-Micro-Trace\\micro_trace\\reports\\c1\\c1_cohort_consecutive_0d.csv",
     "c1_cohort_all_horizons_0d": "D:\\IDK-projects\\IDK--PS-projects\\IDK-Micro-Trace\\micro_trace\\reports\\c1\\c1_cohort_all_horizons_0d.csv",
     "c1_cohort_consecutive_le14d": "D:\\IDK-projects\\IDK--PS-projects\\IDK-Micro-Trace\\micro_trace\\reports\\c1\\c1_cohort_consecutive_le14d.csv",
     "split_audit_80_20": "D:\\IDK-projects\\IDK--PS-projects\\IDK-Micro-Trace\\micro_trace\\reports\\c1\\split_audit_80_20.csv",
-    "c1_cohort_summary": "D:\\IDK-projects\\IDK--PS-projects\\IDK-Micro-Trace\\micro_trace\\reports\\c1\\c1_cohort_summary.json"
+    "c1_cohort_summary": "D:\\IDK-projects\\IDK--PS-projects\\IDK-Micro-Trace\\micro_trace\\reports\\c1\\c1_cohort_summary.json",
+    "categorical_parse_audit": "D:\\IDK-projects\\IDK--PS-projects\\IDK-Micro-Trace\\micro_trace\\reports\\data_quality\\categorical_parse_audit.csv"
   },
   "metadata_stats": {
     "total_rows": 5533,

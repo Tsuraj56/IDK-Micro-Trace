@@ -185,6 +185,9 @@ def test_c1_build_cohorts_pipeline_execution(tmp_path):
     for path_key, p_str in summary["paths"].items():
         if path_key == "raw_metadata":
             continue
+        if path_key == "categorical_parse_audit":
+            assert Path(p_str).parent == tmp_path / "data_quality"
+            continue
         p = Path(p_str)
         assert p.parent == tmp_path, f"{path_key} written outside reports_dir: {p}"
         assert p.exists() and p.stat().st_size > 0, f"Artifact {path_key} missing or empty at {p}"

@@ -262,9 +262,9 @@ def test_clr_simplex_and_zero_sum_handling():
     omics_dict = {"species_relab": species_df, "pathways_unstrat_relab": pd.DataFrame()}
 
     pairs_df = pd.DataFrame([
-        {"pair_id": "P1__C1__C2", "participant_id": "P1", "index_mgx_sample_id": "S1", "index_log10_fc": 2.0, "elapsed_days": 14},
-        {"pair_id": "P2__C1__C2", "participant_id": "P2", "index_mgx_sample_id": "S2", "index_log10_fc": 1.5, "elapsed_days": 28},
-        {"pair_id": "P3__C1__C2", "participant_id": "P3", "index_mgx_sample_id": "ZERO_SUM_SMP", "index_log10_fc": 1.0, "elapsed_days": 14},
+        {"pair_id": "P1__C1__C2", "participant_id": "P1", "index_mgx_sample_id": "S1", "index_log10_fc": 2.0, "elapsed_days": 14, "Bowel frequency during the day": 1.0, "Abdominal pain": "None", "General wellbeing": "Very Well"},
+        {"pair_id": "P2__C1__C2", "participant_id": "P2", "index_mgx_sample_id": "S2", "index_log10_fc": 1.5, "elapsed_days": 28, "Bowel frequency during the day": 1.0, "Abdominal pain": "None", "General wellbeing": "Very Well"},
+        {"pair_id": "P3__C1__C2", "participant_id": "P3", "index_mgx_sample_id": "ZERO_SUM_SMP", "index_log10_fc": 1.0, "elapsed_days": 14, "Bowel frequency during the day": 1.0, "Abdominal pain": "None", "General wellbeing": "Very Well"},
     ])
 
     pipe = C1FeaturePipeline(arm="M2", prevalence_threshold=0.10)
@@ -658,6 +658,9 @@ def test_same_day_collection_events_causality():
         "index_log10_fc": np.log10(31.0),
         "elapsed_days": 14,
         "diagnosis": "CD",
+        "Bowel frequency during the day": 1.0,
+        "Abdominal pain": "None",
+        "General wellbeing": "Very Well",
     }])
     pipe.fit(train_pairs, store, omics)
     X, names = pipe.transform(train_pairs, store, omics)
@@ -767,7 +770,10 @@ def test_transform_scaler_dimension_mismatch_raises(synthetic_pairs_and_visits):
 
 
 def test_medication_boolean_and_string_variants(synthetic_pairs_and_visits):
-    """Verify that medication columns with True, 'true', 'yes', '1' are all parsed without NaNs."""
+    """Medication columns accept only frozen-map values: Yes/No in any case, numeric 1.0/0.0, booleans.
+
+    T-2.2: the former "true" / "1" string variants are not valid HMP2 answers and now raise.
+    """
     pairs_df, visit_store_df, omics_dict = synthetic_pairs_and_visits
     pairs_test = pairs_df.copy()
     pairs_test["Antibiotics"] = pairs_test["Antibiotics"].astype(object)
@@ -775,8 +781,8 @@ def test_medication_boolean_and_string_variants(synthetic_pairs_and_visits):
     pairs_test[imm_col] = pairs_test[imm_col].astype(object)
 
     pairs_test.loc[0, "Antibiotics"] = True
-    pairs_test.loc[1, "Antibiotics"] = "true"
-    pairs_test.loc[2, "Antibiotics"] = "1"
+    pairs_test.loc[1, "Antibiotics"] = "YES"
+    pairs_test.loc[2, "Antibiotics"] = 1.0
     pairs_test.loc[0, imm_col] = True
     pairs_test.loc[1, imm_col] = "YES"
 
@@ -836,3 +842,57 @@ def test_m_guild_and_m_guild_delta_no_raw_omics(synthetic_pairs_and_visits):
     assert np.isfinite(X_g_test).all()
 
 
+
+
+def test_medication_invalid_string_variants_raise(synthetic_pairs_and_visits):
+    pairs_df, visit_store_df, omics_dict = synthetic_pairs_and_visits
+    bad = pairs_df.copy()
+    bad["Antibiotics"] = bad["Antibiotics"].astype(object)
+    bad.loc[0, "Antibiotics"] = "true"
+    pipe = C1FeaturePipeline(arm="M1")
+    pipe.fit(pairs_df, visit_store_df, omics_dict)
+    with pytest.raises(ValueError, match="Antibiotics"):
+        pipe.transform(bad, visit_store_df, omics_dict)
+
+
+def test_m1_sex_male_and_is_missing(synthetic_pairs_and_visits):
+    pairs_df, visit_store_df, omics_dict = synthetic_pairs_and_visits
+    t = pairs_df.copy()
+    t["sex"] = t["sex"].astype(object)
+    t.loc[0, "sex"] = "Male"
+    t.loc[1, "sex"] = "female"
+    t.loc[2, "sex"] = 1.0  # already-encoded cohort value passes through
+    t.loc[3, "sex"] = np.nan
+    pipe = C1FeaturePipeline(arm="M1").fit(pairs_df, visit_store_df, omics_dict)
+    X, names = pipe.transform(t, visit_store_df, omics_dict)
+    assert "sex_Female" not in names and "sex_Male" not in names
+    m, miss = names.index("sex_male"), names.index("sex_is_missing")
+    assert X[:4, m].tolist() == [1.0, 0.0, 1.0, 0.0]
+    assert X[:4, miss].tolist() == [0.0, 0.0, 0.0, 1.0]
+
+
+def test_m1_ordinal_codes_from_raw_strings_and_numeric(synthetic_pairs_and_visits):
+    pairs_df, visit_store_df, omics_dict = synthetic_pairs_and_visits
+    raw = pairs_df.copy()
+    raw["Abdominal pain"] = "None"
+    raw["General wellbeing"] = "Very Well"
+    raw["Bowel frequency during the day"] = "9-Jul"
+    coded = pairs_df.copy()
+    coded["Abdominal pain"] = 0.0
+    coded["General wellbeing"] = 0.0
+    coded["Bowel frequency during the day"] = 2.0
+    Xr, names = C1FeaturePipeline(arm="M1").fit(raw, visit_store_df, omics_dict).transform(raw, visit_store_df, omics_dict)
+    Xc, _ = C1FeaturePipeline(arm="M1").fit(coded, visit_store_df, omics_dict).transform(coded, visit_store_df, omics_dict)
+    np.testing.assert_array_equal(Xr, Xc)
+    assert Xr[0, names.index("abdominal_pain")] == 0.0
+    assert Xr[0, names.index("abdominal_pain_is_missing")] == 0.0
+    assert Xr[0, names.index("bowel_frequency")] == 2.0
+
+
+@pytest.mark.parametrize("col", ["Abdominal pain", "General wellbeing", "Bowel frequency during the day"])
+def test_fit_empty_training_categorical_column_raises(synthetic_pairs_and_visits, col):
+    pairs_df, visit_store_df, omics_dict = synthetic_pairs_and_visits
+    t = pairs_df.copy()
+    t[col] = np.nan
+    with pytest.raises(ValueError, match=col):
+        C1FeaturePipeline(arm="M1").fit(t, visit_store_df, omics_dict)

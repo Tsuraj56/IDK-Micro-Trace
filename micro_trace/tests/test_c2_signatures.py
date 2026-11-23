@@ -110,3 +110,39 @@ def test_lme_handles_constant_or_tiny_input_gracefully():
     res = fit_lme_single_feature(cohort_df, np.ones(len(cohort_df)))
     assert res["converged"] is False
     assert res["p_value"] == 1.0
+
+
+def test_build_c2_future_fc_cohort_sex_male_from_numeric_codes(tmp_path):
+    """T-2.2: cohort CSVs store sex as numeric codes (male=1.0); sex_male must follow them."""
+    from micro_trace.c2.lme_signatures import build_c2_future_fc_cohort
+
+    consec = pd.DataFrame({
+        "participant_id": ["A", "B", "C"],
+        "index_collection_event": ["A_1", "B_1", "C_1"],
+        "index_mgx_sample_id": ["S1", "S2", "S3"],
+        "index_date": ["2015-01-01"] * 3,
+        "index_visit_num": [1, 1, 1],
+        "future_log10_fc_plus_1": [1.0, 2.0, 3.0],
+        "is_zero_sum_mgx_sample": [False] * 3,
+        "partition": ["dev"] * 3,
+        "Antibiotics": [1.0, 0.0, np.nan],
+        "Immunosuppressants (e.g. oral corticosteroids)": [0.0, 1.0, 0.0],
+        "consent_age": [30.0, 40.0, 50.0],
+        "sex": [1.0, 0.0, 1.0],
+    })
+    store = pd.DataFrame({
+        "collection_event_id": ["A_1", "B_1", "C_1"],
+        "clean_mgx_sample_id": ["S1", "S2", "S3"],
+    })
+    cp, sp = tmp_path / "consec.csv", tmp_path / "store.csv"
+    consec.to_csv(cp, index=False)
+    store.to_csv(sp, index=False)
+    out = build_c2_future_fc_cohort(cp, sp, dev_only=True)
+    assert out.sort_values("participant_id")["sex_male"].tolist() == [1.0, 0.0, 1.0]
+    assert out.sort_values("participant_id")["antibiotics_flag"].tolist() == [1.0, 0.0, 0.0]
+
+    bad = consec.copy()
+    bad["sex"] = ["Male", "x", "Female"]
+    bad.to_csv(cp, index=False)
+    with pytest.raises(ValueError, match="sex"):
+        build_c2_future_fc_cohort(cp, sp, dev_only=True)

@@ -28,8 +28,13 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from functools import lru_cache
+
 from micro_trace.c1.cohort import (
     DEFAULT_ZERO_SUM_SAMPLES,
+    default_schema_mapping_path,
+    load_categorical_maps,
+    parse_categorical_series,
     resolve_existing_path,
 )
 
@@ -151,6 +156,18 @@ def _strip_sample_id_suffix(col: str) -> str:
         if c.endswith(sfx):
             c = c[:-len(sfx)]
     return c
+
+
+@lru_cache(maxsize=1)
+def _categorical_maps() -> dict[str, dict[str, float]]:
+    """Categorical maps from the packaged schema_mapping.yaml (shared parser, T-2.2)."""
+    with open(default_schema_mapping_path(), "r", encoding="utf-8") as f:
+        return load_categorical_maps(yaml.safe_load(f))
+
+
+def _parse_cat(df: pd.DataFrame, col: str) -> pd.Series:
+    """Parse a categorical clinical column with the shared parser (numeric codes pass through)."""
+    return parse_categorical_series(_get_series(df, col), _categorical_maps()[col], col)
 
 
 def _get_series(df: pd.DataFrame, col: str) -> pd.Series:
@@ -769,7 +786,6 @@ class C1FeaturePipeline:
             "Age at diagnosis",
             "hbi",
             "sccai",
-            "Bowel frequency during the day",
             "reads_filtered",
             "reads_human",
         ]
@@ -781,14 +797,12 @@ class C1FeaturePipeline:
             else:
                 medians[col] = 0.0
 
-        pain_map = {"None": 0.0, "Mild": 1.0, "Moderate": 2.0, "Severe": 3.0}
-        well_map = {"Generally well": 0.0, "Slightly below par": 1.0, "Poor": 2.0, "Very poor": 3.0, "Terrible": 4.0}
-
-        pain_s = _get_series(train_pairs_df, "Abdominal pain").map(pain_map).dropna()
-        medians["Abdominal pain"] = float(pain_s.median()) if len(pain_s) > 0 else 0.0
-
-        well_s = _get_series(train_pairs_df, "General wellbeing").map(well_map).dropna()
-        medians["General wellbeing"] = float(well_s.median()) if len(well_s) > 0 else 0.0
+        # Ordinal symptom columns: shared parser; an empty training column is an error.
+        for cat_col in ("Bowel frequency during the day", "Abdominal pain", "General wellbeing"):
+            cat_s = _parse_cat(train_pairs_df, cat_col).dropna()
+            if len(cat_s) == 0:
+                raise ValueError(f"Training pairs have no non-null values for '{cat_col}'")
+            medians[cat_col] = float(cat_s.median())
 
         # Trajectory & Sequence variable medians from training pairs and training visits
         train_pids = set(train_pairs_df["participant_id"].dropna().astype(str)) if "participant_id" in train_pairs_df.columns else set()
@@ -944,46 +958,48 @@ class C1FeaturePipeline:
         cols_out.extend([diag_age_imp, diag_age_miss])
         names_out.extend(["age_at_diagnosis", "age_at_diagnosis_is_missing"])
 
-        sex_s = _get_series(pairs_df, "sex").astype(str)
-        cols_out.append((sex_s == "Female").astype(np.float64).to_numpy()[:, None])
-        names_out.append("sex_Female")
-        cols_out.append((sex_s == "Male").astype(np.float64).to_numpy()[:, None])
-        names_out.append("sex_Male")
+        sex_code = _parse_cat(pairs_df, "sex")
+        cols_out.append(sex_code.eq(1.0).astype(np.float64).to_numpy()[:, None])
+        names_out.append("sex_male")
+        cols_out.append(sex_code.isna().astype(np.float64).to_numpy()[:, None])
+        names_out.append("sex_is_missing")
 
         # 3. Clinical Activity Scores
         for col_name, clean_name in [("hbi", "hbi"), ("sccai", "sccai"), ("Bowel frequency during the day", "bowel_frequency")]:
-            raw_s = pd.to_numeric(_get_series(pairs_df, col_name), errors="coerce")
+            if col_name == "Bowel frequency during the day":
+                raw_s = _parse_cat(pairs_df, col_name)
+                fill_val = self.train_medians_[col_name]
+            else:
+                raw_s = pd.to_numeric(_get_series(pairs_df, col_name), errors="coerce")
+                fill_val = self.train_medians_.get(col_name, 0.0)
             miss = raw_s.isna().astype(np.float64).to_numpy()[:, None]
-            imp = raw_s.fillna(self.train_medians_.get(col_name, 0.0)).to_numpy(dtype=np.float64)[:, None]
+            imp = raw_s.fillna(fill_val).to_numpy(dtype=np.float64)[:, None]
             cols_out.extend([imp, miss])
             names_out.extend([clean_name, f"{clean_name}_is_missing"])
 
-        pain_map = {"None": 0.0, "Mild": 1.0, "Moderate": 2.0, "Severe": 3.0}
-        well_map = {"Generally well": 0.0, "Slightly below par": 1.0, "Poor": 2.0, "Very poor": 3.0, "Terrible": 4.0}
-
-        pain_raw = _get_series(pairs_df, "Abdominal pain").map(pain_map)
+        pain_raw = _parse_cat(pairs_df, "Abdominal pain")
         pain_miss = pain_raw.isna().astype(np.float64).to_numpy()[:, None]
-        pain_imp = pain_raw.fillna(self.train_medians_.get("Abdominal pain", 0.0)).to_numpy(dtype=np.float64)[:, None]
+        pain_imp = pain_raw.fillna(self.train_medians_["Abdominal pain"]).to_numpy(dtype=np.float64)[:, None]
         cols_out.extend([pain_imp, pain_miss])
         names_out.extend(["abdominal_pain", "abdominal_pain_is_missing"])
 
-        well_raw = _get_series(pairs_df, "General wellbeing").map(well_map)
+        well_raw = _parse_cat(pairs_df, "General wellbeing")
         well_miss = well_raw.isna().astype(np.float64).to_numpy()[:, None]
-        well_imp = well_raw.fillna(self.train_medians_.get("General wellbeing", 0.0)).to_numpy(dtype=np.float64)[:, None]
+        well_imp = well_raw.fillna(self.train_medians_["General wellbeing"]).to_numpy(dtype=np.float64)[:, None]
         cols_out.extend([well_imp, well_miss])
         names_out.extend(["general_wellbeing", "general_wellbeing_is_missing"])
 
         # 4. Medications at index
-        abx_raw = _get_series(pairs_df, "Antibiotics").astype(str).str.strip().str.lower()
-        abx_is_yes = abx_raw.isin(["yes", "true", "1", "1.0"]).astype(np.float64).to_numpy()[:, None]
-        abx_miss = _get_series(pairs_df, "Antibiotics").isna().astype(np.float64).to_numpy()[:, None]
+        abx_code = _parse_cat(pairs_df, "Antibiotics")
+        abx_is_yes = abx_code.eq(1.0).astype(np.float64).to_numpy()[:, None]
+        abx_miss = abx_code.isna().astype(np.float64).to_numpy()[:, None]
         cols_out.extend([abx_is_yes, abx_miss])
         names_out.extend(["antibiotics_yes", "antibiotics_is_missing"])
 
         imm_col = "Immunosuppressants (e.g. oral corticosteroids)"
-        imm_raw = _get_series(pairs_df, imm_col).astype(str).str.strip().str.lower()
-        imm_is_yes = imm_raw.isin(["yes", "true", "1", "1.0"]).astype(np.float64).to_numpy()[:, None]
-        imm_miss = _get_series(pairs_df, imm_col).isna().astype(np.float64).to_numpy()[:, None]
+        imm_code = _parse_cat(pairs_df, imm_col)
+        imm_is_yes = imm_code.eq(1.0).astype(np.float64).to_numpy()[:, None]
+        imm_miss = imm_code.isna().astype(np.float64).to_numpy()[:, None]
         cols_out.extend([imm_is_yes, imm_miss])
         names_out.extend(["immunosuppressants_yes", "immunosuppressants_is_missing"])
 
