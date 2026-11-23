@@ -1,0 +1,2952 @@
+{
+  "families": {
+    "guild": {
+      "dev": {
+        "fguild_lps_enterobacterial_log": {
+          "beta_within": 0.013111337107494615,
+          "fdr_bh": 0.959992273895363,
+          "status": "ok"
+        },
+        "fguild_mucin_hexuronide_log": {
+          "beta_within": -0.001140907687266722,
+          "fdr_bh": 0.959992273895363,
+          "status": "ok"
+        },
+        "fguild_oxidative_stress_log": {
+          "beta_within": 0.02043467501796785,
+          "fdr_bh": 0.8690802809153407,
+          "status": "ok"
+        },
+        "fguild_scfa_butanoate_log": {
+          "beta_within": -0.003960031191107891,
+          "fdr_bh": 0.959992273895363,
+          "status": "ok"
+        },
+        "guild_pathobiont_log": {
+          "beta_within": 0.049699828999585416,
+          "fdr_bh": 0.18230719314325905,
+          "status": "ok"
+        },
+        "guild_protective_vs_pathobiont_logratio": {
+          "beta_within": -0.04349213415761764,
+          "fdr_bh": 0.18230719314325905,
+          "status": "ok"
+        },
+        "guild_scfa_butyrate_log": {
+          "beta_within": -0.005552718279826138,
+          "fdr_bh": 0.959992273895363,
+          "status": "ok"
+        }
+      },
+      "pseudocount": null,
+      "retained_features": [
+        "fguild_lps_enterobacterial_log",
+        "fguild_mucin_hexuronide_log",
+        "fguild_oxidative_stress_log",
+        "fguild_scfa_butanoate_log",
+        "guild_pathobiont_log",
+        "guild_protective_vs_pathobiont_logratio",
+        "guild_scfa_butyrate_log"
+      ]
+    },
+    "pathway": {
+      "dev": {
+        "1CMET2-PWY: N10-formyl-tetrahydrofolate biosynthesis": {
+          "beta_within": -0.04766138456954172,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "ALLANTOINDEG-PWY: superpathway of allantoin degradation in yeast": {
+          "beta_within": 0.024430224898594664,
+          "fdr_bh": 0.5349765496303592,
+          "status": "ok"
+        },
+        "ANAEROFRUCAT-PWY: homolactic fermentation": {
+          "beta_within": -0.021009857733943392,
+          "fdr_bh": 0.5606621598119325,
+          "status": "ok"
+        },
+        "ANAGLYCOLYSIS-PWY: glycolysis III (from glucose)": {
+          "beta_within": -0.039482522555901935,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "ARG+POLYAMINE-SYN: superpathway of arginine and polyamine biosynthesis": {
+          "beta_within": 0.00802281057643022,
+          "fdr_bh": 0.8611944010698539,
+          "status": "ok"
+        },
+        "ARGDEG-PWY: superpathway of L-arginine, putrescine, and 4-aminobutanoate degradation": {
+          "beta_within": 0.003674099671707344,
+          "fdr_bh": 0.9489945779540847,
+          "status": "ok"
+        },
+        "ARGININE-SYN4-PWY: L-ornithine de novo  biosynthesis": {
+          "beta_within": -0.005233747057912979,
+          "fdr_bh": 0.9183359489960189,
+          "status": "ok"
+        },
+        "ARGORNPROST-PWY: arginine, ornithine and proline interconversion": {
+          "beta_within": 0.05740412608038384,
+          "fdr_bh": 0.26199473795566364,
+          "status": "ok"
+        },
+        "ARGSYN-PWY: L-arginine biosynthesis I (via L-ornithine)": {
+          "beta_within": -0.0669943398824427,
+          "fdr_bh": 0.25082293957271196,
+          "status": "ok"
+        },
+        "ARGSYNBSUB-PWY: L-arginine biosynthesis II (acetyl cycle)": {
+          "beta_within": -0.05709529522811863,
+          "fdr_bh": 0.2787805354924537,
+          "status": "ok"
+        },
+        "ARO-PWY: chorismate biosynthesis I": {
+          "beta_within": -0.04849376140785207,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "ASPASN-PWY: superpathway of L-aspartate and L-asparagine biosynthesis": {
+          "beta_within": -0.039080867313698676,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "AST-PWY: L-arginine degradation II (AST pathway)": {
+          "beta_within": 0.026426976046069382,
+          "fdr_bh": 0.4955137859426201,
+          "status": "ok"
+        },
+        "BIOTIN-BIOSYNTHESIS-PWY: biotin biosynthesis I": {
+          "beta_within": -0.028211588745853652,
+          "fdr_bh": 0.4766557962314633,
+          "status": "ok"
+        },
+        "BRANCHED-CHAIN-AA-SYN-PWY: superpathway of branched amino acid biosynthesis": {
+          "beta_within": -0.04196396574727919,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "CALVIN-PWY: Calvin-Benson-Bassham cycle": {
+          "beta_within": -0.03935423364920197,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "CENTFERM-PWY: pyruvate fermentation to butanoate": {
+          "beta_within": 0.0019531001132060835,
+          "fdr_bh": 0.976733835912252,
+          "status": "ok"
+        },
+        "CITRULBIO-PWY: L-citrulline biosynthesis": {
+          "beta_within": -0.040362146732395444,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "COA-PWY-1: coenzyme A biosynthesis II (mammalian)": {
+          "beta_within": -0.04907017136385102,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "COA-PWY: coenzyme A biosynthesis I": {
+          "beta_within": -0.0415093249914454,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "COBALSYN-PWY: adenosylcobalamin salvage from cobinamide I": {
+          "beta_within": -0.04012678545389645,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "COLANSYN-PWY: colanic acid building blocks biosynthesis": {
+          "beta_within": -0.03046867493457783,
+          "fdr_bh": 0.432448919058947,
+          "status": "ok"
+        },
+        "COMPLETE-ARO-PWY: superpathway of aromatic amino acid biosynthesis": {
+          "beta_within": -0.0476716704124486,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "DAPLYSINESYN-PWY: L-lysine biosynthesis I": {
+          "beta_within": 0.05009328953653444,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "DENOVOPURINE2-PWY: superpathway of purine nucleotides de novo biosynthesis II": {
+          "beta_within": -0.027659673679202388,
+          "fdr_bh": 0.48104838416933454,
+          "status": "ok"
+        },
+        "DTDPRHAMSYN-PWY: dTDP-L-rhamnose biosynthesis I": {
+          "beta_within": -0.04941171190284984,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "ECASYN-PWY: enterobacterial common antigen biosynthesis": {
+          "beta_within": -0.021661862694616486,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "ENTBACSYN-PWY: enterobactin biosynthesis": {
+          "beta_within": 0.0232273934303922,
+          "fdr_bh": 0.5378181208507062,
+          "status": "ok"
+        },
+        "FAO-PWY: fatty acid &beta;-oxidation I": {
+          "beta_within": 0.02079770878076038,
+          "fdr_bh": 0.577612278415069,
+          "status": "ok"
+        },
+        "FASYN-ELONG-PWY: fatty acid elongation -- saturated": {
+          "beta_within": -0.015582753243850101,
+          "fdr_bh": 0.6997561496080267,
+          "status": "ok"
+        },
+        "FASYN-INITIAL-PWY: superpathway of fatty acid biosynthesis initiation (E. coli)": {
+          "beta_within": -0.014569922149951392,
+          "fdr_bh": 0.7221886068955717,
+          "status": "ok"
+        },
+        "FERMENTATION-PWY: mixed acid fermentation": {
+          "beta_within": 0.014370679662613867,
+          "fdr_bh": 0.7271585953246201,
+          "status": "ok"
+        },
+        "FOLSYN-PWY: superpathway of tetrahydrofolate biosynthesis and salvage": {
+          "beta_within": 0.023257968133478614,
+          "fdr_bh": 0.5378181208507062,
+          "status": "ok"
+        },
+        "FUC-RHAMCAT-PWY: superpathway of fucose and rhamnose degradation": {
+          "beta_within": -0.034436486356287904,
+          "fdr_bh": 0.37288579428399465,
+          "status": "ok"
+        },
+        "FUCCAT-PWY: fucose degradation": {
+          "beta_within": -0.033734010169956384,
+          "fdr_bh": 0.38959002789362007,
+          "status": "ok"
+        },
+        "GALACT-GLUCUROCAT-PWY: superpathway of hexuronide and hexuronate degradation": {
+          "beta_within": -0.032439857701626384,
+          "fdr_bh": 0.4008914079442991,
+          "status": "ok"
+        },
+        "GALACTARDEG-PWY: D-galactarate degradation I": {
+          "beta_within": 0.02960292945672312,
+          "fdr_bh": 0.4766557962314633,
+          "status": "ok"
+        },
+        "GALACTUROCAT-PWY: D-galacturonate degradation I": {
+          "beta_within": -0.03386050560163746,
+          "fdr_bh": 0.3740931851591167,
+          "status": "ok"
+        },
+        "GLCMANNANAUT-PWY: superpathway of N-acetylglucosamine, N-acetylmannosamine and N-acetylneuraminate degradation": {
+          "beta_within": -0.0006612959093862584,
+          "fdr_bh": 0.9979847969955705,
+          "status": "ok"
+        },
+        "GLUCARDEG-PWY: D-glucarate degradation I": {
+          "beta_within": 0.055417830130594536,
+          "fdr_bh": 0.26199473795566364,
+          "status": "ok"
+        },
+        "GLUCARGALACTSUPER-PWY: superpathway of D-glucarate and D-galactarate degradation": {
+          "beta_within": 0.02960292945672312,
+          "fdr_bh": 0.4766557962314633,
+          "status": "ok"
+        },
+        "GLUCONEO-PWY: gluconeogenesis I": {
+          "beta_within": -0.0034393118467786485,
+          "fdr_bh": 0.952608849932055,
+          "status": "ok"
+        },
+        "GLUCOSE1PMETAB-PWY: glucose and glucose-1-phosphate degradation": {
+          "beta_within": 0.020101657636985355,
+          "fdr_bh": 0.5797681110805353,
+          "status": "ok"
+        },
+        "GLUCUROCAT-PWY: superpathway of &beta;-D-glucuronide and D-glucuronate degradation": {
+          "beta_within": -0.03665170045884099,
+          "fdr_bh": 0.3308379553360361,
+          "status": "ok"
+        },
+        "GLUDEG-I-PWY: GABA shunt": {
+          "beta_within": 0.001162948385900055,
+          "fdr_bh": 0.9883132988001192,
+          "status": "ok"
+        },
+        "GLUTORN-PWY: L-ornithine biosynthesis": {
+          "beta_within": -0.06559382336079138,
+          "fdr_bh": 0.25082293957271196,
+          "status": "ok"
+        },
+        "GLYCOCAT-PWY: glycogen degradation I (bacterial)": {
+          "beta_within": 0.021209610309301602,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "GLYCOGENSYNTH-PWY: glycogen biosynthesis I (from ADP-D-Glucose)": {
+          "beta_within": -0.056831047985887964,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "GLYCOL-GLYOXDEG-PWY: superpathway of glycol metabolism and degradation": {
+          "beta_within": 0.04495080168178781,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "GLYCOLYSIS-E-D: superpathway of glycolysis and Entner-Doudoroff": {
+          "beta_within": 0.006227753503120804,
+          "fdr_bh": 0.9061723267979415,
+          "status": "ok"
+        },
+        "GLYCOLYSIS-TCA-GLYOX-BYPASS: superpathway of glycolysis, pyruvate dehydrogenase, TCA, and glyoxylate bypass": {
+          "beta_within": 0.03156761643509708,
+          "fdr_bh": 0.4106174855674289,
+          "status": "ok"
+        },
+        "GLYCOLYSIS: glycolysis I (from glucose 6-phosphate)": {
+          "beta_within": -0.006016366519052885,
+          "fdr_bh": 0.9061723267979415,
+          "status": "ok"
+        },
+        "GLYOXYLATE-BYPASS: glyoxylate cycle": {
+          "beta_within": 0.003071601787205758,
+          "fdr_bh": 0.9586842389122899,
+          "status": "ok"
+        },
+        "GOLPDLCAT-PWY: superpathway of glycerol degradation to 1,3-propanediol": {
+          "beta_within": -0.017973960220085003,
+          "fdr_bh": 0.6523670008453732,
+          "status": "ok"
+        },
+        "HCAMHPDEG-PWY: 3-phenylpropanoate and 3-(3-hydroxyphenyl)propanoate degradation to 2-oxopent-4-enoate": {
+          "beta_within": 0.004468598431926054,
+          "fdr_bh": 0.932279394309609,
+          "status": "ok"
+        },
+        "HEME-BIOSYNTHESIS-II: heme biosynthesis I (aerobic)": {
+          "beta_within": 0.016321378151557493,
+          "fdr_bh": 0.6866197713216754,
+          "status": "ok"
+        },
+        "HEMESYN2-PWY: heme biosynthesis II (anaerobic)": {
+          "beta_within": -0.0014627210045257577,
+          "fdr_bh": 0.9883132988001192,
+          "status": "ok"
+        },
+        "HEXITOLDEGSUPER-PWY: superpathway of hexitol degradation (bacteria)": {
+          "beta_within": -0.007344329921018396,
+          "fdr_bh": 0.8822959519246473,
+          "status": "ok"
+        },
+        "HISDEG-PWY: L-histidine degradation I": {
+          "beta_within": -0.04040536378438042,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "HISTSYN-PWY: L-histidine biosynthesis": {
+          "beta_within": -0.04389831914222716,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "HOMOSER-METSYN-PWY: L-methionine biosynthesis I": {
+          "beta_within": -0.0010536112265591225,
+          "fdr_bh": 0.9887493079368723,
+          "status": "ok"
+        },
+        "HSERMETANA-PWY: L-methionine biosynthesis III": {
+          "beta_within": -0.04041343781423469,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "ILEUSYN-PWY: L-isoleucine biosynthesis I (from threonine)": {
+          "beta_within": -0.04754318344801076,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "KDO-NAGLIPASYN-PWY: superpathway of (Kdo)2-lipid A biosynthesis": {
+          "beta_within": 0.007643534745126486,
+          "fdr_bh": 0.8768896331272231,
+          "status": "ok"
+        },
+        "KETOGLUCONMET-PWY: ketogluconate metabolism": {
+          "beta_within": 0.06837662956678843,
+          "fdr_bh": 0.10802724613068854,
+          "status": "ok"
+        },
+        "LACTOSECAT-PWY: lactose and galactose degradation I": {
+          "beta_within": -0.03334551232207738,
+          "fdr_bh": 0.3825609419884792,
+          "status": "ok"
+        },
+        "LPSSYN-PWY: superpathway of lipopolysaccharide biosynthesis": {
+          "beta_within": 0.005846496787109502,
+          "fdr_bh": 0.9081949059296732,
+          "status": "ok"
+        },
+        "MET-SAM-PWY: superpathway of S-adenosyl-L-methionine biosynthesis": {
+          "beta_within": -6.70498937388555e-05,
+          "fdr_bh": 0.9995211583011284,
+          "status": "ok"
+        },
+        "METH-ACETATE-PWY: methanogenesis from acetate": {
+          "beta_within": -0.01765935733288347,
+          "fdr_bh": 0.6569483131447525,
+          "status": "ok"
+        },
+        "METHGLYUT-PWY: superpathway of methylglyoxal degradation": {
+          "beta_within": 0.01502368980927802,
+          "fdr_bh": 0.7233451443152548,
+          "status": "ok"
+        },
+        "METSYN-PWY: L-homoserine and L-methionine biosynthesis": {
+          "beta_within": 0.00021702677741407557,
+          "fdr_bh": 0.9995211583011284,
+          "status": "ok"
+        },
+        "NAD-BIOSYNTHESIS-II: NAD salvage pathway II": {
+          "beta_within": 0.0030251531141301125,
+          "fdr_bh": 0.9586842389122899,
+          "status": "ok"
+        },
+        "NAGLIPASYN-PWY: lipid IVA biosynthesis": {
+          "beta_within": -0.010985567397285827,
+          "fdr_bh": 0.8141052537266888,
+          "status": "ok"
+        },
+        "NONMEVIPP-PWY: methylerythritol phosphate pathway I": {
+          "beta_within": 0.07386875198658661,
+          "fdr_bh": 0.06241610809433275,
+          "status": "ok"
+        },
+        "NONOXIPENT-PWY: pentose phosphate pathway (non-oxidative branch)": {
+          "beta_within": -0.03937077634765717,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "OANTIGEN-PWY: O-antigen building blocks biosynthesis (E. coli)": {
+          "beta_within": -0.028260365934679767,
+          "fdr_bh": 0.4766557962314633,
+          "status": "ok"
+        },
+        "ORNARGDEG-PWY: superpathway of L-arginine and L-ornithine degradation": {
+          "beta_within": 0.003674099671707344,
+          "fdr_bh": 0.9489945779540847,
+          "status": "ok"
+        },
+        "ORNDEG-PWY: superpathway of ornithine degradation": {
+          "beta_within": 0.008668617763207586,
+          "fdr_bh": 0.8598245981239594,
+          "status": "ok"
+        },
+        "P105-PWY: TCA cycle IV (2-oxoglutarate decarboxylase)": {
+          "beta_within": 0.08044800967761484,
+          "fdr_bh": 0.06241610809433275,
+          "status": "ok"
+        },
+        "P108-PWY: pyruvate fermentation to propanoate I": {
+          "beta_within": 0.009878812457014713,
+          "fdr_bh": 0.8408253587147073,
+          "status": "ok"
+        },
+        "P122-PWY: heterolactic fermentation": {
+          "beta_within": 0.020049096958175024,
+          "fdr_bh": 0.5797681110805353,
+          "status": "ok"
+        },
+        "P124-PWY: Bifidobacterium shunt": {
+          "beta_within": 0.02763901108065375,
+          "fdr_bh": 0.4779950476526253,
+          "status": "ok"
+        },
+        "P161-PWY: acetylene degradation": {
+          "beta_within": 0.021650175354200326,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "P162-PWY: L-glutamate degradation V (via hydroxyglutarate)": {
+          "beta_within": -0.030002480919239034,
+          "fdr_bh": 0.43583202612363553,
+          "status": "ok"
+        },
+        "P163-PWY: L-lysine fermentation to acetate and butanoate": {
+          "beta_within": 0.026639759048714517,
+          "fdr_bh": 0.4955137859426201,
+          "status": "ok"
+        },
+        "P164-PWY: purine nucleobases degradation I (anaerobic)": {
+          "beta_within": 0.008224547750632426,
+          "fdr_bh": 0.8611944010698539,
+          "status": "ok"
+        },
+        "P185-PWY: formaldehyde assimilation III (dihydroxyacetone cycle)": {
+          "beta_within": -0.031557677736661224,
+          "fdr_bh": 0.4133561434214084,
+          "status": "ok"
+        },
+        "P221-PWY: octane oxidation": {
+          "beta_within": 0.018848847126141707,
+          "fdr_bh": 0.6352010606752824,
+          "status": "ok"
+        },
+        "P23-PWY: reductive TCA cycle I": {
+          "beta_within": -0.009712561689250367,
+          "fdr_bh": 0.839767894159462,
+          "status": "ok"
+        },
+        "P4-PWY: superpathway of L-lysine, L-threonine and L-methionine biosynthesis I": {
+          "beta_within": 0.03695821543739161,
+          "fdr_bh": 0.33590126938236436,
+          "status": "ok"
+        },
+        "P42-PWY: incomplete reductive TCA cycle": {
+          "beta_within": -0.0023578523734007527,
+          "fdr_bh": 0.9695002102913074,
+          "status": "ok"
+        },
+        "P441-PWY: superpathway of N-acetylneuraminate degradation": {
+          "beta_within": 0.01768097906768522,
+          "fdr_bh": 0.6569483131447525,
+          "status": "ok"
+        },
+        "P461-PWY: hexitol fermentation to lactate, formate, ethanol and acetate": {
+          "beta_within": -0.0032440399182077314,
+          "fdr_bh": 0.9561640616437864,
+          "status": "ok"
+        },
+        "PANTO-PWY: phosphopantothenate biosynthesis I": {
+          "beta_within": -0.022456940080990324,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "PANTOSYN-PWY: pantothenate and coenzyme A biosynthesis I": {
+          "beta_within": -0.042083390584779654,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PENTOSE-P-PWY: pentose phosphate pathway": {
+          "beta_within": -0.03988319931018648,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PEPTIDOGLYCANSYN-PWY: peptidoglycan biosynthesis I (meso-diaminopimelate containing)": {
+          "beta_within": -0.029074740377038614,
+          "fdr_bh": 0.4955137859426201,
+          "status": "ok"
+        },
+        "PHOSLIPSYN-PWY: superpathway of phospholipid biosynthesis I (bacteria)": {
+          "beta_within": -0.01796495772545662,
+          "fdr_bh": 0.6404202452057214,
+          "status": "ok"
+        },
+        "POLYAMINSYN3-PWY: superpathway of polyamine biosynthesis II": {
+          "beta_within": 0.02012514885973532,
+          "fdr_bh": 0.5978685082015941,
+          "status": "ok"
+        },
+        "POLYAMSYN-PWY: superpathway of polyamine biosynthesis I": {
+          "beta_within": 0.00018394551171431898,
+          "fdr_bh": 0.9995211583011284,
+          "status": "ok"
+        },
+        "POLYISOPRENSYN-PWY: polyisoprenoid biosynthesis (E. coli)": {
+          "beta_within": -0.03924886117155784,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PPGPPMET-PWY: ppGpp biosynthesis": {
+          "beta_within": -0.021377786850099636,
+          "fdr_bh": 0.5606621598119325,
+          "status": "ok"
+        },
+        "PRPP-PWY: superpathway of histidine, purine, and pyrimidine biosynthesis": {
+          "beta_within": -0.040109411806672164,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-1042: glycolysis IV (plant cytosol)": {
+          "beta_within": -0.054300970752761565,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "PWY-1269: CMP-3-deoxy-D-manno-octulosonate biosynthesis I": {
+          "beta_within": -0.03263020840304804,
+          "fdr_bh": 0.4016742806668967,
+          "status": "ok"
+        },
+        "PWY-1861: formaldehyde assimilation II (RuMP Cycle)": {
+          "beta_within": -0.0023054298363220033,
+          "fdr_bh": 0.9695002102913074,
+          "status": "ok"
+        },
+        "PWY-241: C4 photosynthetic carbon assimilation cycle, NADP-ME type": {
+          "beta_within": 0.009619547565514502,
+          "fdr_bh": 0.839767894159462,
+          "status": "ok"
+        },
+        "PWY-2723: trehalose degradation V": {
+          "beta_within": 0.0196732318029085,
+          "fdr_bh": 0.5906372705009544,
+          "status": "ok"
+        },
+        "PWY-2941: L-lysine biosynthesis II": {
+          "beta_within": -0.00833071763199677,
+          "fdr_bh": 0.8611944010698539,
+          "status": "ok"
+        },
+        "PWY-2942: L-lysine biosynthesis III": {
+          "beta_within": -0.05244835886708192,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "PWY-3001: superpathway of L-isoleucine biosynthesis I": {
+          "beta_within": -0.03835216717856186,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-3781: aerobic respiration I (cytochrome c)": {
+          "beta_within": 0.0478866873665562,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "PWY-3841: folate transformations II": {
+          "beta_within": -0.046223158287427485,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-4041: &gamma;-glutamyl cycle": {
+          "beta_within": 0.003421507885646524,
+          "fdr_bh": 0.952608849932055,
+          "status": "ok"
+        },
+        "PWY-4242: pantothenate and coenzyme A biosynthesis III": {
+          "beta_within": -0.042257644552707946,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-4702: phytate degradation I": {
+          "beta_within": 0.006561550045898276,
+          "fdr_bh": 0.9029405148433275,
+          "status": "ok"
+        },
+        "PWY-4981: L-proline biosynthesis II (from arginine)": {
+          "beta_within": -0.03514811472163947,
+          "fdr_bh": 0.39896815171641614,
+          "status": "ok"
+        },
+        "PWY-4984: urea cycle": {
+          "beta_within": -0.05499078070164631,
+          "fdr_bh": 0.26199473795566364,
+          "status": "ok"
+        },
+        "PWY-5005: biotin biosynthesis II": {
+          "beta_within": 0.01914357218595896,
+          "fdr_bh": 0.6055412546807911,
+          "status": "ok"
+        },
+        "PWY-5022: 4-aminobutanoate degradation V": {
+          "beta_within": -0.01045391512759745,
+          "fdr_bh": 0.8331823247078304,
+          "status": "ok"
+        },
+        "PWY-5030: L-histidine degradation III": {
+          "beta_within": -0.03135261385900192,
+          "fdr_bh": 0.4133561434214084,
+          "status": "ok"
+        },
+        "PWY-5083: NAD/NADH phosphorylation and dephosphorylation": {
+          "beta_within": -0.010392593317170927,
+          "fdr_bh": 0.8331823247078304,
+          "status": "ok"
+        },
+        "PWY-5088: L-glutamate degradation VIII (to propanoate)": {
+          "beta_within": 0.00669169397142217,
+          "fdr_bh": 0.9029405148433275,
+          "status": "ok"
+        },
+        "PWY-5097: L-lysine biosynthesis VI": {
+          "beta_within": -0.04631311977732045,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "PWY-5100: pyruvate fermentation to acetate and lactate II": {
+          "beta_within": -0.03666302658123339,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-5103: L-isoleucine biosynthesis III": {
+          "beta_within": -0.04098424185846924,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-5104: L-isoleucine biosynthesis IV": {
+          "beta_within": -0.034880804546285456,
+          "fdr_bh": 0.3547472222236658,
+          "status": "ok"
+        },
+        "PWY-5121: superpathway of geranylgeranyl diphosphate biosynthesis II (via MEP)": {
+          "beta_within": 0.08196434602906072,
+          "fdr_bh": 0.06241610809433275,
+          "status": "ok"
+        },
+        "PWY-5136: fatty acid &beta;-oxidation II (peroxisome)": {
+          "beta_within": 0.02188105732701305,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "PWY-5138: unsaturated, even numbered fatty acid &beta;-oxidation": {
+          "beta_within": -0.03746877280352516,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-5154: L-arginine biosynthesis III (via N-acetyl-L-citrulline)": {
+          "beta_within": -0.04667757206498669,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "PWY-5173: superpathway of acetyl-CoA biosynthesis": {
+          "beta_within": 0.04693461984911662,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "PWY-5177: glutaryl-CoA degradation": {
+          "beta_within": -0.030233976000903898,
+          "fdr_bh": 0.4538248336568529,
+          "status": "ok"
+        },
+        "PWY-5188: tetrapyrrole biosynthesis I (from glutamate)": {
+          "beta_within": -0.02803326700168392,
+          "fdr_bh": 0.4766557962314633,
+          "status": "ok"
+        },
+        "PWY-5189: tetrapyrrole biosynthesis II (from glycine)": {
+          "beta_within": 0.03736743796964034,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-5304: superpathway of sulfur oxidation (Acidianus ambivalens)": {
+          "beta_within": -0.021499221101796955,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "PWY-5345: superpathway of L-methionine biosynthesis (by sulfhydrylation)": {
+          "beta_within": -0.01487650886378841,
+          "fdr_bh": 0.7155561602183186,
+          "status": "ok"
+        },
+        "PWY-5347: superpathway of L-methionine biosynthesis (transsulfuration)": {
+          "beta_within": -2.0247921818484448e-05,
+          "fdr_bh": 0.9995211583011284,
+          "status": "ok"
+        },
+        "PWY-5367: petroselinate biosynthesis": {
+          "beta_within": 0.03024419397864392,
+          "fdr_bh": 0.432448919058947,
+          "status": "ok"
+        },
+        "PWY-5384: sucrose degradation IV (sucrose phosphorylase)": {
+          "beta_within": 0.013364925889423786,
+          "fdr_bh": 0.7500026189447708,
+          "status": "ok"
+        },
+        "PWY-5464: superpathway of cytosolic glycolysis (plants), pyruvate dehydrogenase and TCA cycle": {
+          "beta_within": 0.02188066732324191,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "PWY-5484: glycolysis II (from fructose 6-phosphate)": {
+          "beta_within": -0.005788906807057,
+          "fdr_bh": 0.9061723267979415,
+          "status": "ok"
+        },
+        "PWY-5505: L-glutamate and L-glutamine biosynthesis": {
+          "beta_within": -0.020677587198976232,
+          "fdr_bh": 0.5789811864557016,
+          "status": "ok"
+        },
+        "PWY-561: superpathway of glyoxylate cycle and fatty acid degradation": {
+          "beta_within": 0.07363007862000784,
+          "fdr_bh": 0.06241610809433275,
+          "status": "ok"
+        },
+        "PWY-5656: mannosylglycerate biosynthesis I": {
+          "beta_within": 0.001165051557698347,
+          "fdr_bh": 0.9883132988001192,
+          "status": "ok"
+        },
+        "PWY-5659: GDP-mannose biosynthesis": {
+          "beta_within": -0.033245344737150614,
+          "fdr_bh": 0.40598957699490756,
+          "status": "ok"
+        },
+        "PWY-5667: CDP-diacylglycerol biosynthesis I": {
+          "beta_within": -0.03856779580366899,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-5675: nitrate reduction V (assimilatory)": {
+          "beta_within": 0.07419599731720514,
+          "fdr_bh": 0.06241610809433275,
+          "status": "ok"
+        },
+        "PWY-5676: acetyl-CoA fermentation to butanoate II": {
+          "beta_within": -0.04128693665029451,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-5677: succinate fermentation to butanoate": {
+          "beta_within": -0.03225831989331333,
+          "fdr_bh": 0.4008914079442991,
+          "status": "ok"
+        },
+        "PWY-5686: UMP biosynthesis": {
+          "beta_within": -0.026871643218245797,
+          "fdr_bh": 0.49729874095079385,
+          "status": "ok"
+        },
+        "PWY-5690: TCA cycle II (plants and fungi)": {
+          "beta_within": -0.021132409797924592,
+          "fdr_bh": 0.5606621598119325,
+          "status": "ok"
+        },
+        "PWY-5692: allantoin degradation to glyoxylate II": {
+          "beta_within": -0.013081640712311299,
+          "fdr_bh": 0.7719106777179985,
+          "status": "ok"
+        },
+        "PWY-5695: urate biosynthesis/inosine 5'-phosphate degradation": {
+          "beta_within": -0.024466442575074954,
+          "fdr_bh": 0.5585693337369648,
+          "status": "ok"
+        },
+        "PWY-5705: allantoin degradation to glyoxylate III": {
+          "beta_within": 0.023001153789714512,
+          "fdr_bh": 0.5585693337369648,
+          "status": "ok"
+        },
+        "PWY-5723: Rubisco shunt": {
+          "beta_within": 0.04760153712711258,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "PWY-5747: 2-methylcitrate cycle II": {
+          "beta_within": 0.01463100812602242,
+          "fdr_bh": 0.7251676308937087,
+          "status": "ok"
+        },
+        "PWY-5791: 1,4-dihydroxy-2-naphthoate biosynthesis II (plants)": {
+          "beta_within": 0.03837770054620705,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-5837: 1,4-dihydroxy-2-naphthoate biosynthesis I": {
+          "beta_within": 0.03837770054620705,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-5838: superpathway of menaquinol-8 biosynthesis I": {
+          "beta_within": 0.028612098754863594,
+          "fdr_bh": 0.4766557962314633,
+          "status": "ok"
+        },
+        "PWY-5840: superpathway of menaquinol-7 biosynthesis": {
+          "beta_within": 0.02136698874671904,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "PWY-5845: superpathway of menaquinol-9 biosynthesis": {
+          "beta_within": 0.018851385033938364,
+          "fdr_bh": 0.6153721824362467,
+          "status": "ok"
+        },
+        "PWY-5850: superpathway of menaquinol-6 biosynthesis I": {
+          "beta_within": 0.0012856605852848112,
+          "fdr_bh": 0.9883132988001192,
+          "status": "ok"
+        },
+        "PWY-5855: ubiquinol-7 biosynthesis (prokaryotic)": {
+          "beta_within": 0.02405308812368438,
+          "fdr_bh": 0.537543373440911,
+          "status": "ok"
+        },
+        "PWY-5856: ubiquinol-9 biosynthesis (prokaryotic)": {
+          "beta_within": 0.02405308812368438,
+          "fdr_bh": 0.537543373440911,
+          "status": "ok"
+        },
+        "PWY-5857: ubiquinol-10 biosynthesis (prokaryotic)": {
+          "beta_within": 0.02405308812368438,
+          "fdr_bh": 0.537543373440911,
+          "status": "ok"
+        },
+        "PWY-5860: superpathway of demethylmenaquinol-6 biosynthesis I": {
+          "beta_within": -1.3182187554499963e-05,
+          "fdr_bh": 0.9995211583011284,
+          "status": "ok"
+        },
+        "PWY-5861: superpathway of demethylmenaquinol-8 biosynthesis": {
+          "beta_within": 0.02810756520736405,
+          "fdr_bh": 0.4779950476526253,
+          "status": "ok"
+        },
+        "PWY-5862: superpathway of demethylmenaquinol-9 biosynthesis": {
+          "beta_within": 0.01823045626651402,
+          "fdr_bh": 0.6352010606752824,
+          "status": "ok"
+        },
+        "PWY-5863: superpathway of phylloquinol biosynthesis": {
+          "beta_within": 0.037277167099913265,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-5896: superpathway of menaquinol-10 biosynthesis": {
+          "beta_within": 0.0012856605852848112,
+          "fdr_bh": 0.9883132988001192,
+          "status": "ok"
+        },
+        "PWY-5897: superpathway of menaquinol-11 biosynthesis": {
+          "beta_within": 0.03525942686014327,
+          "fdr_bh": 0.3547472222236658,
+          "status": "ok"
+        },
+        "PWY-5898: superpathway of menaquinol-12 biosynthesis": {
+          "beta_within": 0.03525942686014327,
+          "fdr_bh": 0.3547472222236658,
+          "status": "ok"
+        },
+        "PWY-5899: superpathway of menaquinol-13 biosynthesis": {
+          "beta_within": 0.03525942686014327,
+          "fdr_bh": 0.3547472222236658,
+          "status": "ok"
+        },
+        "PWY-5913: TCA cycle VI (obligate autotrophs)": {
+          "beta_within": 0.016426576856783937,
+          "fdr_bh": 0.6863210200484365,
+          "status": "ok"
+        },
+        "PWY-5918: superpathay of heme biosynthesis from glutamate": {
+          "beta_within": 0.04315444269419054,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "PWY-5920: superpathway of heme biosynthesis from glycine": {
+          "beta_within": 0.0311368652923825,
+          "fdr_bh": 0.4133561434214084,
+          "status": "ok"
+        },
+        "PWY-5941: glycogen degradation II (eukaryotic)": {
+          "beta_within": -0.026385432284722978,
+          "fdr_bh": 0.4955137859426201,
+          "status": "ok"
+        },
+        "PWY-5971: palmitate biosynthesis II (bacteria and plants)": {
+          "beta_within": 0.04302874477942737,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "PWY-5973: cis-vaccenate biosynthesis": {
+          "beta_within": -0.02362024313346224,
+          "fdr_bh": 0.537543373440911,
+          "status": "ok"
+        },
+        "PWY-5989: stearate biosynthesis II (bacteria and plants)": {
+          "beta_within": -0.019531898195903563,
+          "fdr_bh": 0.5933438774271798,
+          "status": "ok"
+        },
+        "PWY-6113: superpathway of mycolate biosynthesis": {
+          "beta_within": 0.0410209781776364,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-6121: 5-aminoimidazole ribonucleotide biosynthesis I": {
+          "beta_within": -0.04887204702340889,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "PWY-6122: 5-aminoimidazole ribonucleotide biosynthesis II": {
+          "beta_within": -0.0519222772940308,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "PWY-6123: inosine-5'-phosphate biosynthesis I": {
+          "beta_within": -0.026967016598597838,
+          "fdr_bh": 0.49844312389178513,
+          "status": "ok"
+        },
+        "PWY-6124: inosine-5'-phosphate biosynthesis II": {
+          "beta_within": -0.025743593468173665,
+          "fdr_bh": 0.5268523564903623,
+          "status": "ok"
+        },
+        "PWY-6125: superpathway of guanosine nucleotides de novo biosynthesis II": {
+          "beta_within": -0.032124142508555754,
+          "fdr_bh": 0.4133561434214084,
+          "status": "ok"
+        },
+        "PWY-6126: superpathway of adenosine nucleotides de novo biosynthesis II": {
+          "beta_within": -0.022736348492964478,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "PWY-6143: CMP-pseudaminate biosynthesis": {
+          "beta_within": -0.03893490844028919,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-6147: 6-hydroxymethyl-dihydropterin diphosphate biosynthesis I": {
+          "beta_within": -0.009936004451127982,
+          "fdr_bh": 0.839767894159462,
+          "status": "ok"
+        },
+        "PWY-6151: S-adenosyl-L-methionine cycle I": {
+          "beta_within": -0.05720116233405179,
+          "fdr_bh": 0.26199473795566364,
+          "status": "ok"
+        },
+        "PWY-6163: chorismate biosynthesis from 3-dehydroquinate": {
+          "beta_within": -0.04498475785458589,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "PWY-6168: flavin biosynthesis III (fungi)": {
+          "beta_within": -0.04573112705580342,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-621: sucrose degradation III (sucrose invertase)": {
+          "beta_within": -0.03806317410287001,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-622: starch biosynthesis": {
+          "beta_within": -0.008107300318746511,
+          "fdr_bh": 0.8611944010698539,
+          "status": "ok"
+        },
+        "PWY-6263: superpathway of menaquinol-8 biosynthesis II": {
+          "beta_within": -0.03433620305062352,
+          "fdr_bh": 0.3613041923486685,
+          "status": "ok"
+        },
+        "PWY-6270: isoprene biosynthesis I": {
+          "beta_within": 0.07214056417768282,
+          "fdr_bh": 0.06743777480942952,
+          "status": "ok"
+        },
+        "PWY-6277: superpathway of 5-aminoimidazole ribonucleotide biosynthesis": {
+          "beta_within": -0.0519222772940308,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "PWY-6282: palmitoleate biosynthesis I (from (5Z)-dodec-5-enoate)": {
+          "beta_within": -0.01460074083226825,
+          "fdr_bh": 0.7221886068955717,
+          "status": "ok"
+        },
+        "PWY-6284: superpathway of unsaturated fatty acids biosynthesis (E. coli)": {
+          "beta_within": 0.037418759317500085,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-6285: superpathway of fatty acids biosynthesis (E. coli)": {
+          "beta_within": 0.03719548598080038,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-6305: putrescine biosynthesis IV": {
+          "beta_within": -0.044875954746862526,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "PWY-6317: galactose degradation I (Leloir pathway)": {
+          "beta_within": -0.05555073133615975,
+          "fdr_bh": 0.26199473795566364,
+          "status": "ok"
+        },
+        "PWY-6318: L-phenylalanine degradation IV (mammalian, via side chain)": {
+          "beta_within": 0.0008948925672464483,
+          "fdr_bh": 0.9921311456145122,
+          "status": "ok"
+        },
+        "PWY-6353: purine nucleotides degradation II (aerobic)": {
+          "beta_within": -0.002769209684966451,
+          "fdr_bh": 0.9599951287822581,
+          "status": "ok"
+        },
+        "PWY-6385: peptidoglycan biosynthesis III (mycobacteria)": {
+          "beta_within": -0.02812858150522137,
+          "fdr_bh": 0.5014164563786023,
+          "status": "ok"
+        },
+        "PWY-6386: UDP-N-acetylmuramoyl-pentapeptide biosynthesis II (lysine-containing)": {
+          "beta_within": -0.02652059566197865,
+          "fdr_bh": 0.49844312389178513,
+          "status": "ok"
+        },
+        "PWY-6387: UDP-N-acetylmuramoyl-pentapeptide biosynthesis I (meso-diaminopimelate containing)": {
+          "beta_within": -0.02934687807305177,
+          "fdr_bh": 0.4955137859426201,
+          "status": "ok"
+        },
+        "PWY-6470: peptidoglycan biosynthesis V (&beta;-lactam resistance)": {
+          "beta_within": -0.01064309225272563,
+          "fdr_bh": 0.8331823247078304,
+          "status": "ok"
+        },
+        "PWY-6471: peptidoglycan biosynthesis IV (Enterococcus faecium)": {
+          "beta_within": -0.0029510356039227133,
+          "fdr_bh": 0.9599951287822581,
+          "status": "ok"
+        },
+        "PWY-6478: GDP-D-glycero-&alpha;-D-manno-heptose biosynthesis": {
+          "beta_within": -0.02428653294028545,
+          "fdr_bh": 0.5320800757543497,
+          "status": "ok"
+        },
+        "PWY-6507: 4-deoxy-L-threo-hex-4-enopyranuronate degradation": {
+          "beta_within": -0.030338383034874055,
+          "fdr_bh": 0.432448919058947,
+          "status": "ok"
+        },
+        "PWY-6519: 8-amino-7-oxononanoate biosynthesis I": {
+          "beta_within": -0.02710357482419714,
+          "fdr_bh": 0.48104838416933454,
+          "status": "ok"
+        },
+        "PWY-6527: stachyose degradation": {
+          "beta_within": -0.05923690228174195,
+          "fdr_bh": 0.25082293957271196,
+          "status": "ok"
+        },
+        "PWY-6531: mannitol cycle": {
+          "beta_within": -0.03810171180510808,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-6545: pyrimidine deoxyribonucleotides de novo biosynthesis III": {
+          "beta_within": -0.021649308249550796,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "PWY-6549: L-glutamine biosynthesis III": {
+          "beta_within": 0.006162638266494653,
+          "fdr_bh": 0.9061723267979415,
+          "status": "ok"
+        },
+        "PWY-6572: chondroitin sulfate degradation I (bacterial)": {
+          "beta_within": -0.011383139730621312,
+          "fdr_bh": 0.8096784695918416,
+          "status": "ok"
+        },
+        "PWY-6588: pyruvate fermentation to acetone": {
+          "beta_within": -0.008154946560787472,
+          "fdr_bh": 0.8611944010698539,
+          "status": "ok"
+        },
+        "PWY-6590: superpathway of Clostridium acetobutylicum acidogenic fermentation": {
+          "beta_within": 0.00222203129857294,
+          "fdr_bh": 0.9697473587218153,
+          "status": "ok"
+        },
+        "PWY-6595: superpathway of guanosine nucleotides degradation (plants)": {
+          "beta_within": -0.0064924131357548395,
+          "fdr_bh": 0.9029405148433275,
+          "status": "ok"
+        },
+        "PWY-6606: guanosine nucleotides degradation II": {
+          "beta_within": 0.00045310856039986315,
+          "fdr_bh": 0.9995211583011284,
+          "status": "ok"
+        },
+        "PWY-6608: guanosine nucleotides degradation III": {
+          "beta_within": -0.040053928702043884,
+          "fdr_bh": 0.3424312093655489,
+          "status": "ok"
+        },
+        "PWY-6609: adenine and adenosine salvage III": {
+          "beta_within": -0.025497314717386643,
+          "fdr_bh": 0.5268523564903623,
+          "status": "ok"
+        },
+        "PWY-6612: superpathway of tetrahydrofolate biosynthesis": {
+          "beta_within": 0.022679598998150616,
+          "fdr_bh": 0.5543277146854871,
+          "status": "ok"
+        },
+        "PWY-6628: superpathway of L-phenylalanine biosynthesis": {
+          "beta_within": 0.0640319098736033,
+          "fdr_bh": 0.15371847905073033,
+          "status": "ok"
+        },
+        "PWY-6629: superpathway of L-tryptophan biosynthesis": {
+          "beta_within": 0.05278507501295062,
+          "fdr_bh": 0.27696680942650803,
+          "status": "ok"
+        },
+        "PWY-6630: superpathway of L-tyrosine biosynthesis": {
+          "beta_within": 0.02441912482206186,
+          "fdr_bh": 0.5268523564903623,
+          "status": "ok"
+        },
+        "PWY-6690: cinnamate and 3-hydroxycinnamate degradation to 2-oxopent-4-enoate": {
+          "beta_within": 0.004468598431926054,
+          "fdr_bh": 0.932279394309609,
+          "status": "ok"
+        },
+        "PWY-6700: queuosine biosynthesis": {
+          "beta_within": -0.028201441970045933,
+          "fdr_bh": 0.5014164563786023,
+          "status": "ok"
+        },
+        "PWY-6703: preQ0 biosynthesis": {
+          "beta_within": -0.036308722153683894,
+          "fdr_bh": 0.3498106614329393,
+          "status": "ok"
+        },
+        "PWY-6708: ubiquinol-8 biosynthesis (prokaryotic)": {
+          "beta_within": 0.02405308812368438,
+          "fdr_bh": 0.537543373440911,
+          "status": "ok"
+        },
+        "PWY-6731: starch degradation III": {
+          "beta_within": 0.02034793992768413,
+          "fdr_bh": 0.5789811864557016,
+          "status": "ok"
+        },
+        "PWY-6737: starch degradation V": {
+          "beta_within": -0.04343597266740401,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-6749: CMP-legionaminate biosynthesis I": {
+          "beta_within": 0.000321469403747832,
+          "fdr_bh": 0.9995211583011284,
+          "status": "ok"
+        },
+        "PWY-6803: phosphatidylcholine acyl editing": {
+          "beta_within": 0.04182646225988665,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-6823: molybdenum cofactor biosynthesis": {
+          "beta_within": 0.00884650042013814,
+          "fdr_bh": 0.8578313083051936,
+          "status": "ok"
+        },
+        "PWY-6837: fatty acid beta-oxidation V (unsaturated, odd number, di-isomerase-dependent)": {
+          "beta_within": 0.010836404613885135,
+          "fdr_bh": 0.8236040045068154,
+          "status": "ok"
+        },
+        "PWY-6859: all-trans-farnesol biosynthesis": {
+          "beta_within": -0.03599874313411105,
+          "fdr_bh": 0.3424312093655489,
+          "status": "ok"
+        },
+        "PWY-6876: isopropanol biosynthesis": {
+          "beta_within": 0.0047232602557262604,
+          "fdr_bh": 0.9258529266403893,
+          "status": "ok"
+        },
+        "PWY-6891: thiazole biosynthesis II (Bacillus)": {
+          "beta_within": 0.006805825840746499,
+          "fdr_bh": 0.8959781726842905,
+          "status": "ok"
+        },
+        "PWY-6892: thiazole biosynthesis I (E. coli)": {
+          "beta_within": -0.02962245745247067,
+          "fdr_bh": 0.4575686217401851,
+          "status": "ok"
+        },
+        "PWY-6895: superpathway of thiamin diphosphate biosynthesis II": {
+          "beta_within": 0.008704723088175045,
+          "fdr_bh": 0.8578313083051936,
+          "status": "ok"
+        },
+        "PWY-6897: thiamin salvage II": {
+          "beta_within": -0.04999652743338969,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "PWY-6901: superpathway of glucose and xylose degradation": {
+          "beta_within": -0.02542513377044853,
+          "fdr_bh": 0.5252993964657828,
+          "status": "ok"
+        },
+        "PWY-6936: seleno-amino acid biosynthesis": {
+          "beta_within": -0.008162991913420025,
+          "fdr_bh": 0.8829855405212718,
+          "status": "ok"
+        },
+        "PWY-6953: dTDP-3-acetamido-3,6-dideoxy-&alpha;-D-galactose biosynthesis": {
+          "beta_within": -0.01000044596662209,
+          "fdr_bh": 0.838494081225101,
+          "status": "ok"
+        },
+        "PWY-6969: TCA cycle V (2-oxoglutarate:ferredoxin oxidoreductase)": {
+          "beta_within": 0.017476502191581568,
+          "fdr_bh": 0.660909773860811,
+          "status": "ok"
+        },
+        "PWY-7003: glycerol degradation to butanol": {
+          "beta_within": -0.011706408863551981,
+          "fdr_bh": 0.8021322748905096,
+          "status": "ok"
+        },
+        "PWY-7013: L-1,2-propanediol degradation": {
+          "beta_within": 0.023333859453291906,
+          "fdr_bh": 0.5378181208507062,
+          "status": "ok"
+        },
+        "PWY-7046: 4-coumarate degradation (anaerobic)": {
+          "beta_within": 0.013350477823005325,
+          "fdr_bh": 0.7504086261700778,
+          "status": "ok"
+        },
+        "PWY-7094: fatty acid salvage": {
+          "beta_within": 0.01302424287051359,
+          "fdr_bh": 0.7600030934992895,
+          "status": "ok"
+        },
+        "PWY-7111: pyruvate fermentation to isobutanol (engineered)": {
+          "beta_within": -0.054296169077401424,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "PWY-7115: C4 photosynthetic carbon assimilation cycle, NAD-ME type": {
+          "beta_within": 0.011166835061063463,
+          "fdr_bh": 0.8127120548935687,
+          "status": "ok"
+        },
+        "PWY-7117: C4 photosynthetic carbon assimilation cycle, PEPCK type": {
+          "beta_within": 0.016073801863908173,
+          "fdr_bh": 0.6962914716319764,
+          "status": "ok"
+        },
+        "PWY-7184: pyrimidine deoxyribonucleotides de novo biosynthesis I": {
+          "beta_within": -0.037817397171729425,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-7187: pyrimidine deoxyribonucleotides de novo biosynthesis II": {
+          "beta_within": -0.02763428614200067,
+          "fdr_bh": 0.48064317572853055,
+          "status": "ok"
+        },
+        "PWY-7196: superpathway of pyrimidine ribonucleosides salvage": {
+          "beta_within": -0.037303689657356795,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-7197: pyrimidine deoxyribonucleotide phosphorylation": {
+          "beta_within": -0.027224136189293858,
+          "fdr_bh": 0.48104838416933454,
+          "status": "ok"
+        },
+        "PWY-7198: pyrimidine deoxyribonucleotides de novo biosynthesis IV": {
+          "beta_within": -0.0053938994875466755,
+          "fdr_bh": 0.9183359489960189,
+          "status": "ok"
+        },
+        "PWY-7199: pyrimidine deoxyribonucleosides salvage": {
+          "beta_within": -0.03966852186378957,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-7204: pyridoxal 5'-phosphate salvage II (plants)": {
+          "beta_within": 0.004745827812308262,
+          "fdr_bh": 0.9258529266403893,
+          "status": "ok"
+        },
+        "PWY-7208: superpathway of pyrimidine nucleobases salvage": {
+          "beta_within": -0.045850762628077316,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "PWY-7209: superpathway of pyrimidine ribonucleosides degradation": {
+          "beta_within": -0.006031894420787359,
+          "fdr_bh": 0.9061723267979415,
+          "status": "ok"
+        },
+        "PWY-7210: pyrimidine deoxyribonucleotides biosynthesis from CTP": {
+          "beta_within": 0.001341232114930317,
+          "fdr_bh": 0.9883132988001192,
+          "status": "ok"
+        },
+        "PWY-7211: superpathway of pyrimidine deoxyribonucleotides de novo biosynthesis": {
+          "beta_within": -0.04615621557903382,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "PWY-7219: adenosine ribonucleotides de novo biosynthesis": {
+          "beta_within": -0.03980850891661379,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-7220: adenosine deoxyribonucleotides de novo biosynthesis II": {
+          "beta_within": -0.016376606625588895,
+          "fdr_bh": 0.7269175383043557,
+          "status": "ok"
+        },
+        "PWY-7221: guanosine ribonucleotides de novo biosynthesis": {
+          "beta_within": -0.04677559373841018,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "PWY-7222: guanosine deoxyribonucleotides de novo biosynthesis II": {
+          "beta_within": -0.016376606625588895,
+          "fdr_bh": 0.7269175383043557,
+          "status": "ok"
+        },
+        "PWY-7228: superpathway of guanosine nucleotides de novo biosynthesis I": {
+          "beta_within": -0.030815722071564633,
+          "fdr_bh": 0.43583202612363553,
+          "status": "ok"
+        },
+        "PWY-7229: superpathway of adenosine nucleotides de novo biosynthesis I": {
+          "beta_within": -0.02256305658054859,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "PWY-7234: inosine-5'-phosphate biosynthesis III": {
+          "beta_within": -0.012153811373798527,
+          "fdr_bh": 0.7864434410881177,
+          "status": "ok"
+        },
+        "PWY-7237: myo-, chiro- and scillo-inositol degradation": {
+          "beta_within": -0.022822323191144238,
+          "fdr_bh": 0.5585693337369648,
+          "status": "ok"
+        },
+        "PWY-7242: D-fructuronate degradation": {
+          "beta_within": -0.035783278688926716,
+          "fdr_bh": 0.3459862788195019,
+          "status": "ok"
+        },
+        "PWY-724: superpathway of L-lysine, L-threonine and L-methionine biosynthesis II": {
+          "beta_within": -0.0423911752356183,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-7254: TCA cycle VII (acetate-producers)": {
+          "beta_within": 0.04822104953045265,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "PWY-7269: NAD/NADP-NADH/NADPH mitochondrial interconversion (yeast)": {
+          "beta_within": 0.015224314038320311,
+          "fdr_bh": 0.7155561602183186,
+          "status": "ok"
+        },
+        "PWY-7279: aerobic respiration II (cytochrome c) (yeast)": {
+          "beta_within": 0.0026186997307140257,
+          "fdr_bh": 0.9640886704894567,
+          "status": "ok"
+        },
+        "PWY-7282: 4-amino-2-methyl-5-phosphomethylpyrimidine biosynthesis (yeast)": {
+          "beta_within": -0.02368634674883767,
+          "fdr_bh": 0.5378181208507062,
+          "status": "ok"
+        },
+        "PWY-7288: fatty acid &beta;-oxidation (peroxisome, yeast)": {
+          "beta_within": -0.011594318856662277,
+          "fdr_bh": 0.8036391767349753,
+          "status": "ok"
+        },
+        "PWY-7312: dTDP-D-&beta;-fucofuranose biosynthesis": {
+          "beta_within": -0.015783841632237863,
+          "fdr_bh": 0.6997561496080267,
+          "status": "ok"
+        },
+        "PWY-7315: dTDP-N-acetylthomosamine biosynthesis": {
+          "beta_within": -0.008208290962816592,
+          "fdr_bh": 0.8611944010698539,
+          "status": "ok"
+        },
+        "PWY-7316: dTDP-N-acetylviosamine biosynthesis": {
+          "beta_within": -0.015313231628456724,
+          "fdr_bh": 0.7081345782680771,
+          "status": "ok"
+        },
+        "PWY-7323: superpathway of GDP-mannose-derived O-antigen building blocks biosynthesis": {
+          "beta_within": -0.04062295479131484,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY-7328: superpathway of UDP-glucose-derived O-antigen building blocks biosynthesis": {
+          "beta_within": 0.0022048671132962,
+          "fdr_bh": 0.9697473587218153,
+          "status": "ok"
+        },
+        "PWY-7332: superpathway of UDP-N-acetylglucosamine-derived O-antigen building blocks biosynthesis": {
+          "beta_within": -0.014070466349892386,
+          "fdr_bh": 0.7373718015758413,
+          "status": "ok"
+        },
+        "PWY-7357: thiamin formation from pyrithiamine and oxythiamine (yeast)": {
+          "beta_within": -0.05144815070229471,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "PWY-7371: 1,4-dihydroxy-6-naphthoate biosynthesis II": {
+          "beta_within": -0.027256352217834408,
+          "fdr_bh": 0.48104838416933454,
+          "status": "ok"
+        },
+        "PWY-7383: anaerobic energy metabolism (invertebrates, cytosol)": {
+          "beta_within": 0.01668900627180554,
+          "fdr_bh": 0.6902034193566466,
+          "status": "ok"
+        },
+        "PWY-7385: 1,3-propanediol biosynthesis (engineered)": {
+          "beta_within": 0.009772291448497936,
+          "fdr_bh": 0.839767894159462,
+          "status": "ok"
+        },
+        "PWY-7388: octanoyl-[acyl-carrier protein] biosynthesis (mitochondria, yeast)": {
+          "beta_within": -0.017128496130159,
+          "fdr_bh": 0.6569483131447525,
+          "status": "ok"
+        },
+        "PWY-7392: taxadiene biosynthesis (engineered)": {
+          "beta_within": 0.07798886231268613,
+          "fdr_bh": 0.06241610809433275,
+          "status": "ok"
+        },
+        "PWY-7400: L-arginine biosynthesis IV (archaebacteria)": {
+          "beta_within": -0.05835439712464836,
+          "fdr_bh": 0.26199473795566364,
+          "status": "ok"
+        },
+        "PWY-7446: sulfoglycolysis": {
+          "beta_within": 0.0039057864611386317,
+          "fdr_bh": 0.9489945779540847,
+          "status": "ok"
+        },
+        "PWY-7456: mannan degradation": {
+          "beta_within": -0.035035006171781104,
+          "fdr_bh": 0.3547472222236658,
+          "status": "ok"
+        },
+        "PWY-7539: 6-hydroxymethyl-dihydropterin diphosphate biosynthesis III (Chlamydia)": {
+          "beta_within": -0.00896779556446448,
+          "fdr_bh": 0.8502561152497076,
+          "status": "ok"
+        },
+        "PWY-7560: methylerythritol phosphate pathway II": {
+          "beta_within": 0.07484452382880467,
+          "fdr_bh": 0.06241610809433275,
+          "status": "ok"
+        },
+        "PWY-7663: gondoate biosynthesis (anaerobic)": {
+          "beta_within": -0.02217313780185299,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "PWY-7664: oleate biosynthesis IV (anaerobic)": {
+          "beta_within": -0.015113442704438788,
+          "fdr_bh": 0.7108394603281193,
+          "status": "ok"
+        },
+        "PWY-821: superpathway of sulfur amino acid biosynthesis (Saccharomyces cerevisiae)": {
+          "beta_within": 0.04335219004776886,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "PWY-841: superpathway of purine nucleotides de novo biosynthesis I": {
+          "beta_within": -0.0269137218033096,
+          "fdr_bh": 0.4955137859426201,
+          "status": "ok"
+        },
+        "PWY0-1061: superpathway of L-alanine biosynthesis": {
+          "beta_within": 0.02029258994401117,
+          "fdr_bh": 0.5793804956599241,
+          "status": "ok"
+        },
+        "PWY0-1241: ADP-L-glycero-&beta;-D-manno-heptose biosynthesis": {
+          "beta_within": 0.005027560187872404,
+          "fdr_bh": 0.9258529266403893,
+          "status": "ok"
+        },
+        "PWY0-1261: anhydromuropeptides recycling": {
+          "beta_within": -0.0039021012561705547,
+          "fdr_bh": 0.9489945779540847,
+          "status": "ok"
+        },
+        "PWY0-1277: 3-phenylpropanoate and 3-(3-hydroxyphenyl)propanoate degradation": {
+          "beta_within": 0.00027805951583339904,
+          "fdr_bh": 0.9995211583011284,
+          "status": "ok"
+        },
+        "PWY0-1296: purine ribonucleosides degradation": {
+          "beta_within": -0.015787199201195763,
+          "fdr_bh": 0.7081345782680771,
+          "status": "ok"
+        },
+        "PWY0-1297: superpathway of purine deoxyribonucleosides degradation": {
+          "beta_within": 0.02671031310926019,
+          "fdr_bh": 0.4955137859426201,
+          "status": "ok"
+        },
+        "PWY0-1298: superpathway of pyrimidine deoxyribonucleosides degradation": {
+          "beta_within": -0.005824417170626684,
+          "fdr_bh": 0.9061723267979415,
+          "status": "ok"
+        },
+        "PWY0-1319: CDP-diacylglycerol biosynthesis II": {
+          "beta_within": -0.03856779580366899,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "PWY0-1338: polymyxin resistance": {
+          "beta_within": -0.005984301383905714,
+          "fdr_bh": 0.9061723267979415,
+          "status": "ok"
+        },
+        "PWY0-1415: superpathway of heme biosynthesis from uroporphyrinogen-III": {
+          "beta_within": 0.025998152113190055,
+          "fdr_bh": 0.4955137859426201,
+          "status": "ok"
+        },
+        "PWY0-1479: tRNA processing": {
+          "beta_within": 0.024591313855921806,
+          "fdr_bh": 0.5372862223252631,
+          "status": "ok"
+        },
+        "PWY0-1533: methylphosphonate degradation I": {
+          "beta_within": -0.014065117230463471,
+          "fdr_bh": 0.7495145941829381,
+          "status": "ok"
+        },
+        "PWY0-1586: peptidoglycan maturation (meso-diaminopimelate containing)": {
+          "beta_within": -0.057653533578372156,
+          "fdr_bh": 0.27696680942650803,
+          "status": "ok"
+        },
+        "PWY0-162: superpathway of pyrimidine ribonucleotides de novo biosynthesis": {
+          "beta_within": -0.03539613192553065,
+          "fdr_bh": 0.34909078380222497,
+          "status": "ok"
+        },
+        "PWY0-166: superpathway of pyrimidine deoxyribonucleotides de novo biosynthesis (E. coli)": {
+          "beta_within": -0.023408872482934634,
+          "fdr_bh": 0.537543373440911,
+          "status": "ok"
+        },
+        "PWY0-41: allantoin degradation IV (anaerobic)": {
+          "beta_within": -0.013302382638540994,
+          "fdr_bh": 0.7607854353431563,
+          "status": "ok"
+        },
+        "PWY0-42: 2-methylcitrate cycle I": {
+          "beta_within": 0.011624007344116467,
+          "fdr_bh": 0.8036391767349753,
+          "status": "ok"
+        },
+        "PWY0-781: aspartate superpathway": {
+          "beta_within": 0.031890848617539255,
+          "fdr_bh": 0.4133561434214084,
+          "status": "ok"
+        },
+        "PWY0-845: superpathway of pyridoxal 5'-phosphate biosynthesis and salvage": {
+          "beta_within": -0.009375611649376541,
+          "fdr_bh": 0.8408253587147073,
+          "status": "ok"
+        },
+        "PWY0-862: (5Z)-dodec-5-enoate biosynthesis": {
+          "beta_within": -0.009523038918914492,
+          "fdr_bh": 0.839767894159462,
+          "status": "ok"
+        },
+        "PWY0-881: superpathway of fatty acid biosynthesis I (E. coli)": {
+          "beta_within": -0.005851254608631804,
+          "fdr_bh": 0.9061723267979415,
+          "status": "ok"
+        },
+        "PWY3O-355: stearate biosynthesis III (fungi)": {
+          "beta_within": 0.013251513391752371,
+          "fdr_bh": 0.7531403122293262,
+          "status": "ok"
+        },
+        "PWY490-3: nitrate reduction VI (assimilatory)": {
+          "beta_within": -0.009594728402546618,
+          "fdr_bh": 0.839767894159462,
+          "status": "ok"
+        },
+        "PWY4FS-7: phosphatidylglycerol biosynthesis I (plastidic)": {
+          "beta_within": -0.027860401894521672,
+          "fdr_bh": 0.4766557962314633,
+          "status": "ok"
+        },
+        "PWY4FS-8: phosphatidylglycerol biosynthesis II (non-plastidic)": {
+          "beta_within": -0.027860401894521672,
+          "fdr_bh": 0.4766557962314633,
+          "status": "ok"
+        },
+        "PWY4LZ-257: superpathway of fermentation (Chlamydomonas reinhardtii)": {
+          "beta_within": 0.021965426973376598,
+          "fdr_bh": 0.5594236806966167,
+          "status": "ok"
+        },
+        "PWY66-367: ketogenesis": {
+          "beta_within": 0.009243710835167611,
+          "fdr_bh": 0.8502291530225013,
+          "status": "ok"
+        },
+        "PWY66-389: phytol degradation": {
+          "beta_within": 0.03195229630207952,
+          "fdr_bh": 0.40598957699490756,
+          "status": "ok"
+        },
+        "PWY66-391: fatty acid &beta;-oxidation VI (peroxisome)": {
+          "beta_within": -0.012552458207796517,
+          "fdr_bh": 0.7770447604110473,
+          "status": "ok"
+        },
+        "PWY66-398: TCA cycle III (animals)": {
+          "beta_within": 0.01028949139995092,
+          "fdr_bh": 0.8331823247078304,
+          "status": "ok"
+        },
+        "PWY66-399: gluconeogenesis III": {
+          "beta_within": 0.02806550929217333,
+          "fdr_bh": 0.4955137859426201,
+          "status": "ok"
+        },
+        "PWY66-400: glycolysis VI (metazoan)": {
+          "beta_within": 0.008568594282238816,
+          "fdr_bh": 0.8598245981239594,
+          "status": "ok"
+        },
+        "PWY66-409: superpathway of purine nucleotide salvage": {
+          "beta_within": 0.02847888030823802,
+          "fdr_bh": 0.4766557962314633,
+          "status": "ok"
+        },
+        "PWY66-422: D-galactose degradation V (Leloir pathway)": {
+          "beta_within": -0.05504963365607613,
+          "fdr_bh": 0.26199473795566364,
+          "status": "ok"
+        },
+        "PWYG-321: mycolate biosynthesis": {
+          "beta_within": -0.025868438084239196,
+          "fdr_bh": 0.49630801387277157,
+          "status": "ok"
+        },
+        "PYRIDNUCSAL-PWY: NAD salvage pathway I": {
+          "beta_within": 0.02379389037054472,
+          "fdr_bh": 0.537543373440911,
+          "status": "ok"
+        },
+        "PYRIDNUCSYN-PWY: NAD biosynthesis I (from aspartate)": {
+          "beta_within": -0.044577855478595774,
+          "fdr_bh": 0.32371256575137414,
+          "status": "ok"
+        },
+        "PYRIDOXSYN-PWY: pyridoxal 5'-phosphate biosynthesis I": {
+          "beta_within": -0.007979886394576962,
+          "fdr_bh": 0.8611944010698539,
+          "status": "ok"
+        },
+        "REDCITCYC: TCA cycle VIII (helicobacter)": {
+          "beta_within": 0.020164497799700858,
+          "fdr_bh": 0.5797681110805353,
+          "status": "ok"
+        },
+        "RHAMCAT-PWY: L-rhamnose degradation I": {
+          "beta_within": -0.03298894689819737,
+          "fdr_bh": 0.38959002789362007,
+          "status": "ok"
+        },
+        "RIBOSYN2-PWY: flavin biosynthesis I (bacteria and plants)": {
+          "beta_within": -0.025738917793466837,
+          "fdr_bh": 0.537543373440911,
+          "status": "ok"
+        },
+        "RUMP-PWY: formaldehyde oxidation I": {
+          "beta_within": 0.005406592560027371,
+          "fdr_bh": 0.9148250308076177,
+          "status": "ok"
+        },
+        "SALVADEHYPOX-PWY: adenosine nucleotides degradation II": {
+          "beta_within": -0.003743806345888632,
+          "fdr_bh": 0.9489945779540847,
+          "status": "ok"
+        },
+        "SER-GLYSYN-PWY: superpathway of L-serine and glycine biosynthesis I": {
+          "beta_within": -0.04293492271380494,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "SO4ASSIM-PWY: sulfate reduction I (assimilatory)": {
+          "beta_within": -0.017545574531174973,
+          "fdr_bh": 0.6560675580824417,
+          "status": "ok"
+        },
+        "SULFATE-CYS-PWY: superpathway of sulfate assimilation and cysteine biosynthesis": {
+          "beta_within": -0.017496038754972125,
+          "fdr_bh": 0.6523670008453732,
+          "status": "ok"
+        },
+        "TCA-GLYOX-BYPASS: superpathway of glyoxylate bypass and TCA": {
+          "beta_within": 0.03178173208140466,
+          "fdr_bh": 0.40598957699490756,
+          "status": "ok"
+        },
+        "TCA: TCA cycle I (prokaryotic)": {
+          "beta_within": -0.0028615788545221454,
+          "fdr_bh": 0.9599951287822581,
+          "status": "ok"
+        },
+        "TEICHOICACID-PWY: teichoic acid (poly-glycerol) biosynthesis": {
+          "beta_within": -0.042587795531537485,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "THISYN-PWY: superpathway of thiamin diphosphate biosynthesis I": {
+          "beta_within": -0.03056696704529101,
+          "fdr_bh": 0.432448919058947,
+          "status": "ok"
+        },
+        "THISYNARA-PWY: superpathway of thiamin diphosphate biosynthesis III (eukaryotes)": {
+          "beta_within": -0.034643614011943234,
+          "fdr_bh": 0.3825609419884792,
+          "status": "ok"
+        },
+        "THREOCAT-PWY: superpathway of L-threonine metabolism": {
+          "beta_within": -0.005200356502208505,
+          "fdr_bh": 0.9183359489960189,
+          "status": "ok"
+        },
+        "THRESYN-PWY: superpathway of L-threonine biosynthesis": {
+          "beta_within": -0.04346798571474195,
+          "fdr_bh": 0.32844606313205016,
+          "status": "ok"
+        },
+        "TRNA-CHARGING-PWY: tRNA charging": {
+          "beta_within": -0.05323341379547547,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        },
+        "TRPSYN-PWY: L-tryptophan biosynthesis": {
+          "beta_within": -0.053816572218805286,
+          "fdr_bh": 0.2728237001135296,
+          "status": "ok"
+        },
+        "UBISYN-PWY: superpathway of ubiquinol-8 biosynthesis (prokaryotic)": {
+          "beta_within": 0.02347263799138858,
+          "fdr_bh": 0.537543373440911,
+          "status": "ok"
+        },
+        "UDPNAGSYN-PWY: UDP-N-acetyl-D-glucosamine biosynthesis I": {
+          "beta_within": -0.02752345438589533,
+          "fdr_bh": 0.48104838416933454,
+          "status": "ok"
+        },
+        "URDEGR-PWY: superpathway of allantoin degradation in plants": {
+          "beta_within": -0.013081640712311299,
+          "fdr_bh": 0.7719106777179985,
+          "status": "ok"
+        },
+        "VALSYN-PWY: L-valine biosynthesis": {
+          "beta_within": -0.05380994312695641,
+          "fdr_bh": 0.3167577878295361,
+          "status": "ok"
+        }
+      },
+      "pseudocount": 5.845815014450065e-07,
+      "retained_features": [
+        "1CMET2-PWY: N10-formyl-tetrahydrofolate biosynthesis",
+        "ALLANTOINDEG-PWY: superpathway of allantoin degradation in yeast",
+        "ANAEROFRUCAT-PWY: homolactic fermentation",
+        "ANAGLYCOLYSIS-PWY: glycolysis III (from glucose)",
+        "ARG+POLYAMINE-SYN: superpathway of arginine and polyamine biosynthesis",
+        "ARGDEG-PWY: superpathway of L-arginine, putrescine, and 4-aminobutanoate degradation",
+        "ARGININE-SYN4-PWY: L-ornithine de novo  biosynthesis",
+        "ARGORNPROST-PWY: arginine, ornithine and proline interconversion",
+        "ARGSYN-PWY: L-arginine biosynthesis I (via L-ornithine)",
+        "ARGSYNBSUB-PWY: L-arginine biosynthesis II (acetyl cycle)",
+        "ARO-PWY: chorismate biosynthesis I",
+        "ASPASN-PWY: superpathway of L-aspartate and L-asparagine biosynthesis",
+        "AST-PWY: L-arginine degradation II (AST pathway)",
+        "BIOTIN-BIOSYNTHESIS-PWY: biotin biosynthesis I",
+        "BRANCHED-CHAIN-AA-SYN-PWY: superpathway of branched amino acid biosynthesis",
+        "CALVIN-PWY: Calvin-Benson-Bassham cycle",
+        "CENTFERM-PWY: pyruvate fermentation to butanoate",
+        "CITRULBIO-PWY: L-citrulline biosynthesis",
+        "COA-PWY-1: coenzyme A biosynthesis II (mammalian)",
+        "COA-PWY: coenzyme A biosynthesis I",
+        "COBALSYN-PWY: adenosylcobalamin salvage from cobinamide I",
+        "COLANSYN-PWY: colanic acid building blocks biosynthesis",
+        "COMPLETE-ARO-PWY: superpathway of aromatic amino acid biosynthesis",
+        "DAPLYSINESYN-PWY: L-lysine biosynthesis I",
+        "DENOVOPURINE2-PWY: superpathway of purine nucleotides de novo biosynthesis II",
+        "DTDPRHAMSYN-PWY: dTDP-L-rhamnose biosynthesis I",
+        "ECASYN-PWY: enterobacterial common antigen biosynthesis",
+        "ENTBACSYN-PWY: enterobactin biosynthesis",
+        "FAO-PWY: fatty acid &beta;-oxidation I",
+        "FASYN-ELONG-PWY: fatty acid elongation -- saturated",
+        "FASYN-INITIAL-PWY: superpathway of fatty acid biosynthesis initiation (E. coli)",
+        "FERMENTATION-PWY: mixed acid fermentation",
+        "FOLSYN-PWY: superpathway of tetrahydrofolate biosynthesis and salvage",
+        "FUC-RHAMCAT-PWY: superpathway of fucose and rhamnose degradation",
+        "FUCCAT-PWY: fucose degradation",
+        "GALACT-GLUCUROCAT-PWY: superpathway of hexuronide and hexuronate degradation",
+        "GALACTARDEG-PWY: D-galactarate degradation I",
+        "GALACTUROCAT-PWY: D-galacturonate degradation I",
+        "GLCMANNANAUT-PWY: superpathway of N-acetylglucosamine, N-acetylmannosamine and N-acetylneuraminate degradation",
+        "GLUCARDEG-PWY: D-glucarate degradation I",
+        "GLUCARGALACTSUPER-PWY: superpathway of D-glucarate and D-galactarate degradation",
+        "GLUCONEO-PWY: gluconeogenesis I",
+        "GLUCOSE1PMETAB-PWY: glucose and glucose-1-phosphate degradation",
+        "GLUCUROCAT-PWY: superpathway of &beta;-D-glucuronide and D-glucuronate degradation",
+        "GLUDEG-I-PWY: GABA shunt",
+        "GLUTORN-PWY: L-ornithine biosynthesis",
+        "GLYCOCAT-PWY: glycogen degradation I (bacterial)",
+        "GLYCOGENSYNTH-PWY: glycogen biosynthesis I (from ADP-D-Glucose)",
+        "GLYCOL-GLYOXDEG-PWY: superpathway of glycol metabolism and degradation",
+        "GLYCOLYSIS-E-D: superpathway of glycolysis and Entner-Doudoroff",
+        "GLYCOLYSIS-TCA-GLYOX-BYPASS: superpathway of glycolysis, pyruvate dehydrogenase, TCA, and glyoxylate bypass",
+        "GLYCOLYSIS: glycolysis I (from glucose 6-phosphate)",
+        "GLYOXYLATE-BYPASS: glyoxylate cycle",
+        "GOLPDLCAT-PWY: superpathway of glycerol degradation to 1,3-propanediol",
+        "HCAMHPDEG-PWY: 3-phenylpropanoate and 3-(3-hydroxyphenyl)propanoate degradation to 2-oxopent-4-enoate",
+        "HEME-BIOSYNTHESIS-II: heme biosynthesis I (aerobic)",
+        "HEMESYN2-PWY: heme biosynthesis II (anaerobic)",
+        "HEXITOLDEGSUPER-PWY: superpathway of hexitol degradation (bacteria)",
+        "HISDEG-PWY: L-histidine degradation I",
+        "HISTSYN-PWY: L-histidine biosynthesis",
+        "HOMOSER-METSYN-PWY: L-methionine biosynthesis I",
+        "HSERMETANA-PWY: L-methionine biosynthesis III",
+        "ILEUSYN-PWY: L-isoleucine biosynthesis I (from threonine)",
+        "KDO-NAGLIPASYN-PWY: superpathway of (Kdo)2-lipid A biosynthesis",
+        "KETOGLUCONMET-PWY: ketogluconate metabolism",
+        "LACTOSECAT-PWY: lactose and galactose degradation I",
+        "LPSSYN-PWY: superpathway of lipopolysaccharide biosynthesis",
+        "MET-SAM-PWY: superpathway of S-adenosyl-L-methionine biosynthesis",
+        "METH-ACETATE-PWY: methanogenesis from acetate",
+        "METHGLYUT-PWY: superpathway of methylglyoxal degradation",
+        "METSYN-PWY: L-homoserine and L-methionine biosynthesis",
+        "NAD-BIOSYNTHESIS-II: NAD salvage pathway II",
+        "NAGLIPASYN-PWY: lipid IVA biosynthesis",
+        "NONMEVIPP-PWY: methylerythritol phosphate pathway I",
+        "NONOXIPENT-PWY: pentose phosphate pathway (non-oxidative branch)",
+        "OANTIGEN-PWY: O-antigen building blocks biosynthesis (E. coli)",
+        "ORNARGDEG-PWY: superpathway of L-arginine and L-ornithine degradation",
+        "ORNDEG-PWY: superpathway of ornithine degradation",
+        "P105-PWY: TCA cycle IV (2-oxoglutarate decarboxylase)",
+        "P108-PWY: pyruvate fermentation to propanoate I",
+        "P122-PWY: heterolactic fermentation",
+        "P124-PWY: Bifidobacterium shunt",
+        "P161-PWY: acetylene degradation",
+        "P162-PWY: L-glutamate degradation V (via hydroxyglutarate)",
+        "P163-PWY: L-lysine fermentation to acetate and butanoate",
+        "P164-PWY: purine nucleobases degradation I (anaerobic)",
+        "P185-PWY: formaldehyde assimilation III (dihydroxyacetone cycle)",
+        "P221-PWY: octane oxidation",
+        "P23-PWY: reductive TCA cycle I",
+        "P4-PWY: superpathway of L-lysine, L-threonine and L-methionine biosynthesis I",
+        "P42-PWY: incomplete reductive TCA cycle",
+        "P441-PWY: superpathway of N-acetylneuraminate degradation",
+        "P461-PWY: hexitol fermentation to lactate, formate, ethanol and acetate",
+        "PANTO-PWY: phosphopantothenate biosynthesis I",
+        "PANTOSYN-PWY: pantothenate and coenzyme A biosynthesis I",
+        "PENTOSE-P-PWY: pentose phosphate pathway",
+        "PEPTIDOGLYCANSYN-PWY: peptidoglycan biosynthesis I (meso-diaminopimelate containing)",
+        "PHOSLIPSYN-PWY: superpathway of phospholipid biosynthesis I (bacteria)",
+        "POLYAMINSYN3-PWY: superpathway of polyamine biosynthesis II",
+        "POLYAMSYN-PWY: superpathway of polyamine biosynthesis I",
+        "POLYISOPRENSYN-PWY: polyisoprenoid biosynthesis (E. coli)",
+        "PPGPPMET-PWY: ppGpp biosynthesis",
+        "PRPP-PWY: superpathway of histidine, purine, and pyrimidine biosynthesis",
+        "PWY-1042: glycolysis IV (plant cytosol)",
+        "PWY-1269: CMP-3-deoxy-D-manno-octulosonate biosynthesis I",
+        "PWY-1861: formaldehyde assimilation II (RuMP Cycle)",
+        "PWY-241: C4 photosynthetic carbon assimilation cycle, NADP-ME type",
+        "PWY-2723: trehalose degradation V",
+        "PWY-2941: L-lysine biosynthesis II",
+        "PWY-2942: L-lysine biosynthesis III",
+        "PWY-3001: superpathway of L-isoleucine biosynthesis I",
+        "PWY-3781: aerobic respiration I (cytochrome c)",
+        "PWY-3841: folate transformations II",
+        "PWY-4041: &gamma;-glutamyl cycle",
+        "PWY-4242: pantothenate and coenzyme A biosynthesis III",
+        "PWY-4702: phytate degradation I",
+        "PWY-4981: L-proline biosynthesis II (from arginine)",
+        "PWY-4984: urea cycle",
+        "PWY-5005: biotin biosynthesis II",
+        "PWY-5022: 4-aminobutanoate degradation V",
+        "PWY-5030: L-histidine degradation III",
+        "PWY-5083: NAD/NADH phosphorylation and dephosphorylation",
+        "PWY-5088: L-glutamate degradation VIII (to propanoate)",
+        "PWY-5097: L-lysine biosynthesis VI",
+        "PWY-5100: pyruvate fermentation to acetate and lactate II",
+        "PWY-5103: L-isoleucine biosynthesis III",
+        "PWY-5104: L-isoleucine biosynthesis IV",
+        "PWY-5121: superpathway of geranylgeranyl diphosphate biosynthesis II (via MEP)",
+        "PWY-5136: fatty acid &beta;-oxidation II (peroxisome)",
+        "PWY-5138: unsaturated, even numbered fatty acid &beta;-oxidation",
+        "PWY-5154: L-arginine biosynthesis III (via N-acetyl-L-citrulline)",
+        "PWY-5173: superpathway of acetyl-CoA biosynthesis",
+        "PWY-5177: glutaryl-CoA degradation",
+        "PWY-5188: tetrapyrrole biosynthesis I (from glutamate)",
+        "PWY-5189: tetrapyrrole biosynthesis II (from glycine)",
+        "PWY-5304: superpathway of sulfur oxidation (Acidianus ambivalens)",
+        "PWY-5345: superpathway of L-methionine biosynthesis (by sulfhydrylation)",
+        "PWY-5347: superpathway of L-methionine biosynthesis (transsulfuration)",
+        "PWY-5367: petroselinate biosynthesis",
+        "PWY-5384: sucrose degradation IV (sucrose phosphorylase)",
+        "PWY-5464: superpathway of cytosolic glycolysis (plants), pyruvate dehydrogenase and TCA cycle",
+        "PWY-5484: glycolysis II (from fructose 6-phosphate)",
+        "PWY-5505: L-glutamate and L-glutamine biosynthesis",
+        "PWY-561: superpathway of glyoxylate cycle and fatty acid degradation",
+        "PWY-5656: mannosylglycerate biosynthesis I",
+        "PWY-5659: GDP-mannose biosynthesis",
+        "PWY-5667: CDP-diacylglycerol biosynthesis I",
+        "PWY-5675: nitrate reduction V (assimilatory)",
+        "PWY-5676: acetyl-CoA fermentation to butanoate II",
+        "PWY-5677: succinate fermentation to butanoate",
+        "PWY-5686: UMP biosynthesis",
+        "PWY-5690: TCA cycle II (plants and fungi)",
+        "PWY-5692: allantoin degradation to glyoxylate II",
+        "PWY-5695: urate biosynthesis/inosine 5'-phosphate degradation",
+        "PWY-5705: allantoin degradation to glyoxylate III",
+        "PWY-5723: Rubisco shunt",
+        "PWY-5747: 2-methylcitrate cycle II",
+        "PWY-5791: 1,4-dihydroxy-2-naphthoate biosynthesis II (plants)",
+        "PWY-5837: 1,4-dihydroxy-2-naphthoate biosynthesis I",
+        "PWY-5838: superpathway of menaquinol-8 biosynthesis I",
+        "PWY-5840: superpathway of menaquinol-7 biosynthesis",
+        "PWY-5845: superpathway of menaquinol-9 biosynthesis",
+        "PWY-5850: superpathway of menaquinol-6 biosynthesis I",
+        "PWY-5855: ubiquinol-7 biosynthesis (prokaryotic)",
+        "PWY-5856: ubiquinol-9 biosynthesis (prokaryotic)",
+        "PWY-5857: ubiquinol-10 biosynthesis (prokaryotic)",
+        "PWY-5860: superpathway of demethylmenaquinol-6 biosynthesis I",
+        "PWY-5861: superpathway of demethylmenaquinol-8 biosynthesis",
+        "PWY-5862: superpathway of demethylmenaquinol-9 biosynthesis",
+        "PWY-5863: superpathway of phylloquinol biosynthesis",
+        "PWY-5896: superpathway of menaquinol-10 biosynthesis",
+        "PWY-5897: superpathway of menaquinol-11 biosynthesis",
+        "PWY-5898: superpathway of menaquinol-12 biosynthesis",
+        "PWY-5899: superpathway of menaquinol-13 biosynthesis",
+        "PWY-5913: TCA cycle VI (obligate autotrophs)",
+        "PWY-5918: superpathay of heme biosynthesis from glutamate",
+        "PWY-5920: superpathway of heme biosynthesis from glycine",
+        "PWY-5941: glycogen degradation II (eukaryotic)",
+        "PWY-5971: palmitate biosynthesis II (bacteria and plants)",
+        "PWY-5973: cis-vaccenate biosynthesis",
+        "PWY-5989: stearate biosynthesis II (bacteria and plants)",
+        "PWY-6113: superpathway of mycolate biosynthesis",
+        "PWY-6121: 5-aminoimidazole ribonucleotide biosynthesis I",
+        "PWY-6122: 5-aminoimidazole ribonucleotide biosynthesis II",
+        "PWY-6123: inosine-5'-phosphate biosynthesis I",
+        "PWY-6124: inosine-5'-phosphate biosynthesis II",
+        "PWY-6125: superpathway of guanosine nucleotides de novo biosynthesis II",
+        "PWY-6126: superpathway of adenosine nucleotides de novo biosynthesis II",
+        "PWY-6143: CMP-pseudaminate biosynthesis",
+        "PWY-6147: 6-hydroxymethyl-dihydropterin diphosphate biosynthesis I",
+        "PWY-6151: S-adenosyl-L-methionine cycle I",
+        "PWY-6163: chorismate biosynthesis from 3-dehydroquinate",
+        "PWY-6168: flavin biosynthesis III (fungi)",
+        "PWY-621: sucrose degradation III (sucrose invertase)",
+        "PWY-622: starch biosynthesis",
+        "PWY-6263: superpathway of menaquinol-8 biosynthesis II",
+        "PWY-6270: isoprene biosynthesis I",
+        "PWY-6277: superpathway of 5-aminoimidazole ribonucleotide biosynthesis",
+        "PWY-6282: palmitoleate biosynthesis I (from (5Z)-dodec-5-enoate)",
+        "PWY-6284: superpathway of unsaturated fatty acids biosynthesis (E. coli)",
+        "PWY-6285: superpathway of fatty acids biosynthesis (E. coli)",
+        "PWY-6305: putrescine biosynthesis IV",
+        "PWY-6317: galactose degradation I (Leloir pathway)",
+        "PWY-6318: L-phenylalanine degradation IV (mammalian, via side chain)",
+        "PWY-6353: purine nucleotides degradation II (aerobic)",
+        "PWY-6385: peptidoglycan biosynthesis III (mycobacteria)",
+        "PWY-6386: UDP-N-acetylmuramoyl-pentapeptide biosynthesis II (lysine-containing)",
+        "PWY-6387: UDP-N-acetylmuramoyl-pentapeptide biosynthesis I (meso-diaminopimelate containing)",
+        "PWY-6470: peptidoglycan biosynthesis V (&beta;-lactam resistance)",
+        "PWY-6471: peptidoglycan biosynthesis IV (Enterococcus faecium)",
+        "PWY-6478: GDP-D-glycero-&alpha;-D-manno-heptose biosynthesis",
+        "PWY-6507: 4-deoxy-L-threo-hex-4-enopyranuronate degradation",
+        "PWY-6519: 8-amino-7-oxononanoate biosynthesis I",
+        "PWY-6527: stachyose degradation",
+        "PWY-6531: mannitol cycle",
+        "PWY-6545: pyrimidine deoxyribonucleotides de novo biosynthesis III",
+        "PWY-6549: L-glutamine biosynthesis III",
+        "PWY-6572: chondroitin sulfate degradation I (bacterial)",
+        "PWY-6588: pyruvate fermentation to acetone",
+        "PWY-6590: superpathway of Clostridium acetobutylicum acidogenic fermentation",
+        "PWY-6595: superpathway of guanosine nucleotides degradation (plants)",
+        "PWY-6606: guanosine nucleotides degradation II",
+        "PWY-6608: guanosine nucleotides degradation III",
+        "PWY-6609: adenine and adenosine salvage III",
+        "PWY-6612: superpathway of tetrahydrofolate biosynthesis",
+        "PWY-6628: superpathway of L-phenylalanine biosynthesis",
+        "PWY-6629: superpathway of L-tryptophan biosynthesis",
+        "PWY-6630: superpathway of L-tyrosine biosynthesis",
+        "PWY-6690: cinnamate and 3-hydroxycinnamate degradation to 2-oxopent-4-enoate",
+        "PWY-6700: queuosine biosynthesis",
+        "PWY-6703: preQ0 biosynthesis",
+        "PWY-6708: ubiquinol-8 biosynthesis (prokaryotic)",
+        "PWY-6731: starch degradation III",
+        "PWY-6737: starch degradation V",
+        "PWY-6749: CMP-legionaminate biosynthesis I",
+        "PWY-6803: phosphatidylcholine acyl editing",
+        "PWY-6823: molybdenum cofactor biosynthesis",
+        "PWY-6837: fatty acid beta-oxidation V (unsaturated, odd number, di-isomerase-dependent)",
+        "PWY-6859: all-trans-farnesol biosynthesis",
+        "PWY-6876: isopropanol biosynthesis",
+        "PWY-6891: thiazole biosynthesis II (Bacillus)",
+        "PWY-6892: thiazole biosynthesis I (E. coli)",
+        "PWY-6895: superpathway of thiamin diphosphate biosynthesis II",
+        "PWY-6897: thiamin salvage II",
+        "PWY-6901: superpathway of glucose and xylose degradation",
+        "PWY-6936: seleno-amino acid biosynthesis",
+        "PWY-6953: dTDP-3-acetamido-3,6-dideoxy-&alpha;-D-galactose biosynthesis",
+        "PWY-6969: TCA cycle V (2-oxoglutarate:ferredoxin oxidoreductase)",
+        "PWY-7003: glycerol degradation to butanol",
+        "PWY-7013: L-1,2-propanediol degradation",
+        "PWY-7046: 4-coumarate degradation (anaerobic)",
+        "PWY-7094: fatty acid salvage",
+        "PWY-7111: pyruvate fermentation to isobutanol (engineered)",
+        "PWY-7115: C4 photosynthetic carbon assimilation cycle, NAD-ME type",
+        "PWY-7117: C4 photosynthetic carbon assimilation cycle, PEPCK type",
+        "PWY-7184: pyrimidine deoxyribonucleotides de novo biosynthesis I",
+        "PWY-7187: pyrimidine deoxyribonucleotides de novo biosynthesis II",
+        "PWY-7196: superpathway of pyrimidine ribonucleosides salvage",
+        "PWY-7197: pyrimidine deoxyribonucleotide phosphorylation",
+        "PWY-7198: pyrimidine deoxyribonucleotides de novo biosynthesis IV",
+        "PWY-7199: pyrimidine deoxyribonucleosides salvage",
+        "PWY-7204: pyridoxal 5'-phosphate salvage II (plants)",
+        "PWY-7208: superpathway of pyrimidine nucleobases salvage",
+        "PWY-7209: superpathway of pyrimidine ribonucleosides degradation",
+        "PWY-7210: pyrimidine deoxyribonucleotides biosynthesis from CTP",
+        "PWY-7211: superpathway of pyrimidine deoxyribonucleotides de novo biosynthesis",
+        "PWY-7219: adenosine ribonucleotides de novo biosynthesis",
+        "PWY-7220: adenosine deoxyribonucleotides de novo biosynthesis II",
+        "PWY-7221: guanosine ribonucleotides de novo biosynthesis",
+        "PWY-7222: guanosine deoxyribonucleotides de novo biosynthesis II",
+        "PWY-7228: superpathway of guanosine nucleotides de novo biosynthesis I",
+        "PWY-7229: superpathway of adenosine nucleotides de novo biosynthesis I",
+        "PWY-7234: inosine-5'-phosphate biosynthesis III",
+        "PWY-7237: myo-, chiro- and scillo-inositol degradation",
+        "PWY-7242: D-fructuronate degradation",
+        "PWY-724: superpathway of L-lysine, L-threonine and L-methionine biosynthesis II",
+        "PWY-7254: TCA cycle VII (acetate-producers)",
+        "PWY-7269: NAD/NADP-NADH/NADPH mitochondrial interconversion (yeast)",
+        "PWY-7279: aerobic respiration II (cytochrome c) (yeast)",
+        "PWY-7282: 4-amino-2-methyl-5-phosphomethylpyrimidine biosynthesis (yeast)",
+        "PWY-7288: fatty acid &beta;-oxidation (peroxisome, yeast)",
+        "PWY-7312: dTDP-D-&beta;-fucofuranose biosynthesis",
+        "PWY-7315: dTDP-N-acetylthomosamine biosynthesis",
+        "PWY-7316: dTDP-N-acetylviosamine biosynthesis",
+        "PWY-7323: superpathway of GDP-mannose-derived O-antigen building blocks biosynthesis",
+        "PWY-7328: superpathway of UDP-glucose-derived O-antigen building blocks biosynthesis",
+        "PWY-7332: superpathway of UDP-N-acetylglucosamine-derived O-antigen building blocks biosynthesis",
+        "PWY-7357: thiamin formation from pyrithiamine and oxythiamine (yeast)",
+        "PWY-7371: 1,4-dihydroxy-6-naphthoate biosynthesis II",
+        "PWY-7383: anaerobic energy metabolism (invertebrates, cytosol)",
+        "PWY-7385: 1,3-propanediol biosynthesis (engineered)",
+        "PWY-7388: octanoyl-[acyl-carrier protein] biosynthesis (mitochondria, yeast)",
+        "PWY-7392: taxadiene biosynthesis (engineered)",
+        "PWY-7400: L-arginine biosynthesis IV (archaebacteria)",
+        "PWY-7446: sulfoglycolysis",
+        "PWY-7456: mannan degradation",
+        "PWY-7539: 6-hydroxymethyl-dihydropterin diphosphate biosynthesis III (Chlamydia)",
+        "PWY-7560: methylerythritol phosphate pathway II",
+        "PWY-7663: gondoate biosynthesis (anaerobic)",
+        "PWY-7664: oleate biosynthesis IV (anaerobic)",
+        "PWY-821: superpathway of sulfur amino acid biosynthesis (Saccharomyces cerevisiae)",
+        "PWY-841: superpathway of purine nucleotides de novo biosynthesis I",
+        "PWY0-1061: superpathway of L-alanine biosynthesis",
+        "PWY0-1241: ADP-L-glycero-&beta;-D-manno-heptose biosynthesis",
+        "PWY0-1261: anhydromuropeptides recycling",
+        "PWY0-1277: 3-phenylpropanoate and 3-(3-hydroxyphenyl)propanoate degradation",
+        "PWY0-1296: purine ribonucleosides degradation",
+        "PWY0-1297: superpathway of purine deoxyribonucleosides degradation",
+        "PWY0-1298: superpathway of pyrimidine deoxyribonucleosides degradation",
+        "PWY0-1319: CDP-diacylglycerol biosynthesis II",
+        "PWY0-1338: polymyxin resistance",
+        "PWY0-1415: superpathway of heme biosynthesis from uroporphyrinogen-III",
+        "PWY0-1479: tRNA processing",
+        "PWY0-1533: methylphosphonate degradation I",
+        "PWY0-1586: peptidoglycan maturation (meso-diaminopimelate containing)",
+        "PWY0-162: superpathway of pyrimidine ribonucleotides de novo biosynthesis",
+        "PWY0-166: superpathway of pyrimidine deoxyribonucleotides de novo biosynthesis (E. coli)",
+        "PWY0-41: allantoin degradation IV (anaerobic)",
+        "PWY0-42: 2-methylcitrate cycle I",
+        "PWY0-781: aspartate superpathway",
+        "PWY0-845: superpathway of pyridoxal 5'-phosphate biosynthesis and salvage",
+        "PWY0-862: (5Z)-dodec-5-enoate biosynthesis",
+        "PWY0-881: superpathway of fatty acid biosynthesis I (E. coli)",
+        "PWY3O-355: stearate biosynthesis III (fungi)",
+        "PWY490-3: nitrate reduction VI (assimilatory)",
+        "PWY4FS-7: phosphatidylglycerol biosynthesis I (plastidic)",
+        "PWY4FS-8: phosphatidylglycerol biosynthesis II (non-plastidic)",
+        "PWY4LZ-257: superpathway of fermentation (Chlamydomonas reinhardtii)",
+        "PWY66-367: ketogenesis",
+        "PWY66-389: phytol degradation",
+        "PWY66-391: fatty acid &beta;-oxidation VI (peroxisome)",
+        "PWY66-398: TCA cycle III (animals)",
+        "PWY66-399: gluconeogenesis III",
+        "PWY66-400: glycolysis VI (metazoan)",
+        "PWY66-409: superpathway of purine nucleotide salvage",
+        "PWY66-422: D-galactose degradation V (Leloir pathway)",
+        "PWYG-321: mycolate biosynthesis",
+        "PYRIDNUCSAL-PWY: NAD salvage pathway I",
+        "PYRIDNUCSYN-PWY: NAD biosynthesis I (from aspartate)",
+        "PYRIDOXSYN-PWY: pyridoxal 5'-phosphate biosynthesis I",
+        "REDCITCYC: TCA cycle VIII (helicobacter)",
+        "RHAMCAT-PWY: L-rhamnose degradation I",
+        "RIBOSYN2-PWY: flavin biosynthesis I (bacteria and plants)",
+        "RUMP-PWY: formaldehyde oxidation I",
+        "SALVADEHYPOX-PWY: adenosine nucleotides degradation II",
+        "SER-GLYSYN-PWY: superpathway of L-serine and glycine biosynthesis I",
+        "SO4ASSIM-PWY: sulfate reduction I (assimilatory)",
+        "SULFATE-CYS-PWY: superpathway of sulfate assimilation and cysteine biosynthesis",
+        "TCA-GLYOX-BYPASS: superpathway of glyoxylate bypass and TCA",
+        "TCA: TCA cycle I (prokaryotic)",
+        "TEICHOICACID-PWY: teichoic acid (poly-glycerol) biosynthesis",
+        "THISYN-PWY: superpathway of thiamin diphosphate biosynthesis I",
+        "THISYNARA-PWY: superpathway of thiamin diphosphate biosynthesis III (eukaryotes)",
+        "THREOCAT-PWY: superpathway of L-threonine metabolism",
+        "THRESYN-PWY: superpathway of L-threonine biosynthesis",
+        "TRNA-CHARGING-PWY: tRNA charging",
+        "TRPSYN-PWY: L-tryptophan biosynthesis",
+        "UBISYN-PWY: superpathway of ubiquinol-8 biosynthesis (prokaryotic)",
+        "UDPNAGSYN-PWY: UDP-N-acetyl-D-glucosamine biosynthesis I",
+        "URDEGR-PWY: superpathway of allantoin degradation in plants",
+        "VALSYN-PWY: L-valine biosynthesis"
+      ]
+    },
+    "species": {
+      "dev": {
+        "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_adolescentis": {
+          "beta_within": 0.0021936052534216543,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_bifidum": {
+          "beta_within": 0.015059957732616114,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_longum": {
+          "beta_within": 0.03960640477908741,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_pseudocatenulatum": {
+          "beta_within": 0.05070037558939867,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Coriobacteriaceae|g__Collinsella|s__Collinsella_aerofaciens": {
+          "beta_within": 0.04815561352186046,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Coriobacteriaceae|g__Collinsella|s__Collinsella_stercoris": {
+          "beta_within": 0.03210920156638916,
+          "fdr_bh": 0.5825225842047549,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Eggerthellales|f__Eggerthellaceae|g__Eggerthella|s__Eggerthella_lenta": {
+          "beta_within": -0.040430129893084234,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_caccae": {
+          "beta_within": 0.03226447969358958,
+          "fdr_bh": 0.5825225842047549,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_cellulosilyticus": {
+          "beta_within": -0.010844545139594493,
+          "fdr_bh": 0.8993578078372576,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_dorei": {
+          "beta_within": -0.011858350060399075,
+          "fdr_bh": 0.8743021022501238,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_faecis": {
+          "beta_within": -0.0015953338265668117,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_finegoldii": {
+          "beta_within": -0.004647405239587667,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_fragilis": {
+          "beta_within": 0.028492374308654214,
+          "fdr_bh": 0.6132629938684746,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_intestinalis": {
+          "beta_within": 0.03465707961667725,
+          "fdr_bh": 0.5442669256761853,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_massiliensis": {
+          "beta_within": 0.04008196910506507,
+          "fdr_bh": 0.41989926340927447,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_ovatus": {
+          "beta_within": 0.006896725205870932,
+          "fdr_bh": 0.9486073016818667,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_salyersiae": {
+          "beta_within": -0.031774342360295645,
+          "fdr_bh": 0.5825225842047549,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_stercoris": {
+          "beta_within": 0.020472809195732578,
+          "fdr_bh": 0.8127953733056505,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_thetaiotaomicron": {
+          "beta_within": 0.010766143133127444,
+          "fdr_bh": 0.8995804043614462,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_uniformis": {
+          "beta_within": 0.0014387536682314934,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_vulgatus": {
+          "beta_within": 0.009392543033472943,
+          "fdr_bh": 0.8995804043614462,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_xylanisolvens": {
+          "beta_within": -0.018876897582314627,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Barnesiellaceae|g__Barnesiella|s__Barnesiella_intestinihominis": {
+          "beta_within": -0.025316908768071352,
+          "fdr_bh": 0.6739180460446647,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Odoribacteraceae|g__Butyricimonas|s__Butyricimonas_synergistica": {
+          "beta_within": 0.012325254582181925,
+          "fdr_bh": 0.8743021022501238,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Odoribacteraceae|g__Butyricimonas|s__Butyricimonas_virosa": {
+          "beta_within": -0.017954414374015407,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Odoribacteraceae|g__Odoribacter|s__Odoribacter_splanchnicus": {
+          "beta_within": -0.013873305767916897,
+          "fdr_bh": 0.8621948331248127,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_copri": {
+          "beta_within": 0.02250807429225766,
+          "fdr_bh": 0.7277828861327527,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_finegoldii": {
+          "beta_within": -0.054570191400212464,
+          "fdr_bh": 0.29043078518609533,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_indistinctus": {
+          "beta_within": -0.047906456942696,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_putredinis": {
+          "beta_within": -0.006853394990338508,
+          "fdr_bh": 0.9486073016818667,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_shahii": {
+          "beta_within": -0.011896926785519752,
+          "fdr_bh": 0.8743021022501238,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Tannerellaceae|g__Parabacteroides|s__Parabacteroides_distasonis": {
+          "beta_within": -0.009030701286946,
+          "fdr_bh": 0.8995804043614462,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Tannerellaceae|g__Parabacteroides|s__Parabacteroides_johnsonii": {
+          "beta_within": 0.0017331489486055252,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Tannerellaceae|g__Parabacteroides|s__Parabacteroides_merdae": {
+          "beta_within": -0.009353809801279579,
+          "fdr_bh": 0.8995804043614462,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_rogosae": {
+          "beta_within": -0.026475347697907107,
+          "fdr_bh": 0.6404728387676212,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_parasanguinis": {
+          "beta_within": 0.04126617071939031,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_salivarius": {
+          "beta_within": 0.043109219181593106,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_bolteae_CAG_59": {
+          "beta_within": 0.005224385072911989,
+          "fdr_bh": 0.9799686803267883,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_242": {
+          "beta_within": -0.030548079254334528,
+          "fdr_bh": 0.6037300295353533,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_58": {
+          "beta_within": -0.01657692915666941,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Hungatella|s__Hungatella_hathewayi": {
+          "beta_within": -0.016376550202271616,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_unclassified|g__Intestinimonas|s__Intestinimonas_butyriciproducens": {
+          "beta_within": 0.004105110399816131,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_unclassified|g__Lawsonibacter|s__Lawsonibacter_asaccharolyticus": {
+          "beta_within": -0.009833460355736548,
+          "fdr_bh": 0.8995804043614462,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_unclassified|g__Monoglobus|s__Monoglobus_pectinilyticus": {
+          "beta_within": 0.00896377510370562,
+          "fdr_bh": 0.8995804043614462,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_eligens": {
+          "beta_within": -0.015061737534538615,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_hallii": {
+          "beta_within": -0.020299456082985414,
+          "fdr_bh": 0.8135574970549092,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_ramulus": {
+          "beta_within": 0.03817712948286979,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_sp_CAG_38": {
+          "beta_within": -0.03552208032251469,
+          "fdr_bh": 0.4990290277602675,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_ventriosum": {
+          "beta_within": 0.0011777151554581973,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Anaerostipes|s__Anaerostipes_hadrus": {
+          "beta_within": -0.040111627827608624,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Anaerotignum|s__Anaerotignum_lactatifermentans": {
+          "beta_within": -0.01245765288247351,
+          "fdr_bh": 0.8743021022501238,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_obeum": {
+          "beta_within": 0.0015196171248040315,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_sp_CAG_257": {
+          "beta_within": 0.018112624744387452,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_wexlerae": {
+          "beta_within": -0.029677838110229834,
+          "fdr_bh": 0.6037300295353533,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Ruminococcus_gnavus": {
+          "beta_within": 0.009278961244598958,
+          "fdr_bh": 0.8995804043614462,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Ruminococcus_torques": {
+          "beta_within": -0.018791683696334476,
+          "fdr_bh": 0.8326932068108835,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Coprococcus|s__Coprococcus_catus": {
+          "beta_within": 0.03851996515283285,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Coprococcus|s__Coprococcus_comes": {
+          "beta_within": 0.004295536848083687,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Dorea|s__Dorea_formicigenerans": {
+          "beta_within": 0.019123218434269163,
+          "fdr_bh": 0.8309322322929257,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Dorea|s__Dorea_longicatena": {
+          "beta_within": 0.013120674220573017,
+          "fdr_bh": 0.8743021022501238,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Eisenbergiella|s__Eisenbergiella_massiliensis": {
+          "beta_within": 0.00034777893106822916,
+          "fdr_bh": 0.9960043818626659,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Eisenbergiella|s__Eisenbergiella_tayi": {
+          "beta_within": 0.015496130515939115,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Fusicatenibacter|s__Fusicatenibacter_saccharivorans": {
+          "beta_within": -0.01175856054003222,
+          "fdr_bh": 0.8743021022501238,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_aldenense": {
+          "beta_within": -0.002545393443704767,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_asparagiforme": {
+          "beta_within": -0.03183423100243434,
+          "fdr_bh": 0.5861539058522787,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_bolteae": {
+          "beta_within": 0.04017382642484421,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_citroniae": {
+          "beta_within": 0.027089624738849974,
+          "fdr_bh": 0.6346026857048825,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_clostridioforme": {
+          "beta_within": -0.0014552792877567137,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_lavalense": {
+          "beta_within": -0.04642402401883883,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_saccharolyticum": {
+          "beta_within": -0.0014636483657110544,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_symbiosum": {
+          "beta_within": -0.01606081256270395,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnospiraceae_unclassified|s__Eubacterium_rectale": {
+          "beta_within": 0.0003439496642303137,
+          "fdr_bh": 0.9960043818626659,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnospira|s__Lachnospira_pectinoschiza": {
+          "beta_within": -0.005579486440630449,
+          "fdr_bh": 0.9799686803267883,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_faecis": {
+          "beta_within": -0.01530786859758841,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_hominis": {
+          "beta_within": -0.0038817836328798273,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_intestinalis": {
+          "beta_within": -0.06196243905511534,
+          "fdr_bh": 0.19993546589678307,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_inulinivorans": {
+          "beta_within": -0.005244838227203183,
+          "fdr_bh": 0.9799686803267883,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_sp_CAG_471": {
+          "beta_within": -0.0012242695548013015,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Oscillospiraceae|g__Oscillibacter|s__Oscillibacter_sp_57_20": {
+          "beta_within": 7.956663126868326e-05,
+          "fdr_bh": 0.9971099759318471,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Oscillospiraceae|g__Oscillibacter|s__Oscillibacter_sp_CAG_241": {
+          "beta_within": -0.010324513588734523,
+          "fdr_bh": 0.8995804043614462,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Peptostreptococcaceae|g__Intestinibacter|s__Intestinibacter_bartlettii": {
+          "beta_within": -0.04074538809725228,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Agathobaculum|s__Agathobaculum_butyriciproducens": {
+          "beta_within": 0.030178799456213067,
+          "fdr_bh": 0.6037300295353533,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Anaeromassilibacillus|s__Anaeromassilibacillus_sp_An250": {
+          "beta_within": 0.011057096765695829,
+          "fdr_bh": 0.8927371436133145,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Anaerotruncus|s__Anaerotruncus_colihominis": {
+          "beta_within": -0.02831178985829303,
+          "fdr_bh": 0.6132629938684746,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Faecalibacterium|s__Faecalibacterium_prausnitzii": {
+          "beta_within": 0.005426637919813478,
+          "fdr_bh": 0.9799686803267883,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Flavonifractor|s__Flavonifractor_plautii": {
+          "beta_within": -0.016033328717421934,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Gemmiger|s__Gemmiger_formicilis": {
+          "beta_within": -0.008378159717529794,
+          "fdr_bh": 0.9079178784085283,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcaceae_unclassified|s__Clostridium_leptum": {
+          "beta_within": -0.013017132037443917,
+          "fdr_bh": 0.8743021022501238,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcaceae_unclassified|s__Eubacterium_siraeum": {
+          "beta_within": -0.014781571394682756,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcaceae_unclassified|s__Ruminococcaceae_bacterium_D16": {
+          "beta_within": 0.01624122131947432,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans": {
+          "beta_within": -0.08632321279510019,
+          "fdr_bh": 0.035499302009066855,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bromii": {
+          "beta_within": -0.027259441808607725,
+          "fdr_bh": 0.6271912626491654,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_lactaris": {
+          "beta_within": -0.01589782270733673,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruthenibacterium|s__Ruthenibacterium_lactatiformans": {
+          "beta_within": -0.001055155321172929,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Dielma|s__Dielma_fastidiosa": {
+          "beta_within": 0.01922288562151516,
+          "fdr_bh": 0.8309322322929257,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Erysipelatoclostridium|s__Clostridium_innocuum": {
+          "beta_within": -0.023688878557826573,
+          "fdr_bh": 0.7063178813012599,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Erysipelatoclostridium|s__Clostridium_spiroforme": {
+          "beta_within": -0.0620702144535424,
+          "fdr_bh": 0.19993546589678307,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Erysipelatoclostridium|s__Erysipelatoclostridium_ramosum": {
+          "beta_within": -0.007129435115604468,
+          "fdr_bh": 0.9486073016818667,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Holdemania|s__Holdemania_filiformis": {
+          "beta_within": 0.003691927535482324,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_83": {
+          "beta_within": -0.002335053920839649,
+          "fdr_bh": 0.9864836030431665,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_94": {
+          "beta_within": 0.02922708400700392,
+          "fdr_bh": 0.6132629938684746,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Acidaminococcales|f__Acidaminococcaceae|g__Phascolarctobacterium|s__Phascolarctobacterium_faecium": {
+          "beta_within": 0.026801609577586837,
+          "fdr_bh": 0.6404728387676212,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Dialister|s__Dialister_invisus": {
+          "beta_within": -0.012990184002534993,
+          "fdr_bh": 0.8743021022501238,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_atypica": {
+          "beta_within": 0.03821778797944749,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_dispar": {
+          "beta_within": 0.06371295059862847,
+          "fdr_bh": 0.19993546589678307,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_infantium": {
+          "beta_within": 0.05535029464142238,
+          "fdr_bh": 0.29043078518609533,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_parvula": {
+          "beta_within": 0.03144569983393211,
+          "fdr_bh": 0.5825225842047549,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_sp_T11011_6": {
+          "beta_within": 0.023602634539810787,
+          "fdr_bh": 0.7063178813012599,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Burkholderiales|f__Sutterellaceae|g__Parasutterella|s__Parasutterella_excrementihominis": {
+          "beta_within": -0.03827186706133107,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Burkholderiales|f__Sutterellaceae|g__Sutterella|s__Sutterella_parvirubra": {
+          "beta_within": -0.021422917238911418,
+          "fdr_bh": 0.7783793177327185,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Burkholderiales|f__Sutterellaceae|g__Turicimonas|s__Turicimonas_muris": {
+          "beta_within": -0.02848260655288049,
+          "fdr_bh": 0.6132629938684746,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Proteobacteria|c__Deltaproteobacteria|o__Desulfovibrionales|f__Desulfovibrionaceae|g__Bilophila|s__Bilophila_wadsworthia": {
+          "beta_within": 0.04276446118308494,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Escherichia|s__Escherichia_coli": {
+          "beta_within": 0.044832526577640704,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Klebsiella|s__Klebsiella_pneumoniae": {
+          "beta_within": 0.0252302004036612,
+          "fdr_bh": 0.6739180460446647,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Haemophilus|s__Haemophilus_parainfluenzae": {
+          "beta_within": 0.04260938602362644,
+          "fdr_bh": 0.40893859844152464,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Haemophilus|s__Haemophilus_sp_HMSC71H05": {
+          "beta_within": 0.02294936991465175,
+          "fdr_bh": 0.7277828861327527,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Proteobacteria|c__Proteobacteria_unclassified|o__Proteobacteria_unclassified|f__Proteobacteria_unclassified|g__Proteobacteria_unclassified|s__Proteobacteria_bacterium_CAG_139": {
+          "beta_within": -0.014299094609331549,
+          "fdr_bh": 0.8567155016293331,
+          "status": "ok"
+        },
+        "k__Bacteria|p__Verrucomicrobia|c__Verrucomicrobiae|o__Verrucomicrobiales|f__Akkermansiaceae|g__Akkermansia|s__Akkermansia_muciniphila": {
+          "beta_within": -0.015693402712531807,
+          "fdr_bh": 0.8377591863772054,
+          "status": "ok"
+        }
+      },
+      "pseudocount": 7.499999999999998e-07,
+      "retained_features": [
+        "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_adolescentis",
+        "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_bifidum",
+        "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_longum",
+        "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_pseudocatenulatum",
+        "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Coriobacteriaceae|g__Collinsella|s__Collinsella_aerofaciens",
+        "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Coriobacteriaceae|g__Collinsella|s__Collinsella_stercoris",
+        "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Eggerthellales|f__Eggerthellaceae|g__Eggerthella|s__Eggerthella_lenta",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_caccae",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_cellulosilyticus",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_dorei",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_faecis",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_finegoldii",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_fragilis",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_intestinalis",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_massiliensis",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_ovatus",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_salyersiae",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_stercoris",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_thetaiotaomicron",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_uniformis",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_vulgatus",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_xylanisolvens",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Barnesiellaceae|g__Barnesiella|s__Barnesiella_intestinihominis",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Odoribacteraceae|g__Butyricimonas|s__Butyricimonas_synergistica",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Odoribacteraceae|g__Butyricimonas|s__Butyricimonas_virosa",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Odoribacteraceae|g__Odoribacter|s__Odoribacter_splanchnicus",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_copri",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_finegoldii",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_indistinctus",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_putredinis",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_shahii",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Tannerellaceae|g__Parabacteroides|s__Parabacteroides_distasonis",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Tannerellaceae|g__Parabacteroides|s__Parabacteroides_johnsonii",
+        "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Tannerellaceae|g__Parabacteroides|s__Parabacteroides_merdae",
+        "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_rogosae",
+        "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_parasanguinis",
+        "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_salivarius",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_bolteae_CAG_59",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_242",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_58",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Hungatella|s__Hungatella_hathewayi",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_unclassified|g__Intestinimonas|s__Intestinimonas_butyriciproducens",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_unclassified|g__Lawsonibacter|s__Lawsonibacter_asaccharolyticus",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_unclassified|g__Monoglobus|s__Monoglobus_pectinilyticus",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_eligens",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_hallii",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_ramulus",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_sp_CAG_38",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_ventriosum",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Anaerostipes|s__Anaerostipes_hadrus",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Anaerotignum|s__Anaerotignum_lactatifermentans",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_obeum",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_sp_CAG_257",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_wexlerae",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Ruminococcus_gnavus",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Ruminococcus_torques",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Coprococcus|s__Coprococcus_catus",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Coprococcus|s__Coprococcus_comes",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Dorea|s__Dorea_formicigenerans",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Dorea|s__Dorea_longicatena",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Eisenbergiella|s__Eisenbergiella_massiliensis",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Eisenbergiella|s__Eisenbergiella_tayi",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Fusicatenibacter|s__Fusicatenibacter_saccharivorans",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_aldenense",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_asparagiforme",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_bolteae",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_citroniae",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_clostridioforme",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_lavalense",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_saccharolyticum",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_symbiosum",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnospiraceae_unclassified|s__Eubacterium_rectale",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnospira|s__Lachnospira_pectinoschiza",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_faecis",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_hominis",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_intestinalis",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_inulinivorans",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_sp_CAG_471",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Oscillospiraceae|g__Oscillibacter|s__Oscillibacter_sp_57_20",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Oscillospiraceae|g__Oscillibacter|s__Oscillibacter_sp_CAG_241",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Peptostreptococcaceae|g__Intestinibacter|s__Intestinibacter_bartlettii",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Agathobaculum|s__Agathobaculum_butyriciproducens",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Anaeromassilibacillus|s__Anaeromassilibacillus_sp_An250",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Anaerotruncus|s__Anaerotruncus_colihominis",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Faecalibacterium|s__Faecalibacterium_prausnitzii",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Flavonifractor|s__Flavonifractor_plautii",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Gemmiger|s__Gemmiger_formicilis",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcaceae_unclassified|s__Clostridium_leptum",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcaceae_unclassified|s__Eubacterium_siraeum",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcaceae_unclassified|s__Ruminococcaceae_bacterium_D16",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bromii",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_lactaris",
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruthenibacterium|s__Ruthenibacterium_lactatiformans",
+        "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Dielma|s__Dielma_fastidiosa",
+        "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Erysipelatoclostridium|s__Clostridium_innocuum",
+        "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Erysipelatoclostridium|s__Clostridium_spiroforme",
+        "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Erysipelatoclostridium|s__Erysipelatoclostridium_ramosum",
+        "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Holdemania|s__Holdemania_filiformis",
+        "k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_83",
+        "k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_94",
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Acidaminococcales|f__Acidaminococcaceae|g__Phascolarctobacterium|s__Phascolarctobacterium_faecium",
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Dialister|s__Dialister_invisus",
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_atypica",
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_dispar",
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_infantium",
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_parvula",
+        "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_sp_T11011_6",
+        "k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Burkholderiales|f__Sutterellaceae|g__Parasutterella|s__Parasutterella_excrementihominis",
+        "k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Burkholderiales|f__Sutterellaceae|g__Sutterella|s__Sutterella_parvirubra",
+        "k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Burkholderiales|f__Sutterellaceae|g__Turicimonas|s__Turicimonas_muris",
+        "k__Bacteria|p__Proteobacteria|c__Deltaproteobacteria|o__Desulfovibrionales|f__Desulfovibrionaceae|g__Bilophila|s__Bilophila_wadsworthia",
+        "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Escherichia|s__Escherichia_coli",
+        "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Klebsiella|s__Klebsiella_pneumoniae",
+        "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Haemophilus|s__Haemophilus_parainfluenzae",
+        "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Haemophilus|s__Haemophilus_sp_HMSC71H05",
+        "k__Bacteria|p__Proteobacteria|c__Proteobacteria_unclassified|o__Proteobacteria_unclassified|f__Proteobacteria_unclassified|g__Proteobacteria_unclassified|s__Proteobacteria_bacterium_CAG_139",
+        "k__Bacteria|p__Verrucomicrobia|c__Verrucomicrobiae|o__Verrucomicrobiales|f__Akkermansiaceae|g__Akkermansia|s__Akkermansia_muciniphila"
+      ]
+    }
+  },
+  "hits": [
+    {
+      "beta_within": -0.08632321279510019,
+      "family": "species",
+      "fdr_bh": 0.035499302009066855,
+      "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans"
+    }
+  ],
+  "n_dev_participants": 56,
+  "population": "ibd",
+  "transform": "half_min_positive_clr"
+}

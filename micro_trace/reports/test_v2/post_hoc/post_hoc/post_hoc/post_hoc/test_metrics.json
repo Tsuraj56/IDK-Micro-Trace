@@ -1,0 +1,708 @@
+{
+  "blocks": {
+    "primary_ibd": {
+      "models": {
+        "LAD_AR1": {
+          "agreement_3class": {
+            "accuracy": 0.7636363636363637,
+            "confusion_true_by_pred": [
+              [
+                15,
+                4,
+                0
+              ],
+              [
+                4,
+                24,
+                1
+              ],
+              [
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "agreement_4class_descriptive": {
+            "accuracy": 0.6545454545454545,
+            "confusion_true_by_pred": [
+              [
+                15,
+                3,
+                1,
+                0
+              ],
+              [
+                3,
+                9,
+                3,
+                0
+              ],
+              [
+                1,
+                3,
+                9,
+                1
+              ],
+              [
+                0,
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "ci_reported": true,
+          "mae": 0.19804259316793546,
+          "mae_ci": {
+            "ci_high": 0.2682100307834358,
+            "ci_low": 0.13206111513649865,
+            "value": 0.19804259316793546
+          },
+          "mae_participant_weighted_ci": {
+            "ci_high": 0.2588592416001255,
+            "ci_low": 0.11931734883854807,
+            "value": 0.18437663232728063
+          },
+          "mae_weighted_1_over_mp": 0.1843766323272807,
+          "median_ae_ugg": 20.78831660010161,
+          "n_pairs": 55,
+          "n_participants": 13,
+          "r2": 0.6186413171425879,
+          "rmse": 0.3060854139856716
+        },
+        "LAD_AR1_horizon": {
+          "agreement_3class": {
+            "accuracy": 0.7818181818181819,
+            "confusion_true_by_pred": [
+              [
+                15,
+                4,
+                0
+              ],
+              [
+                3,
+                25,
+                1
+              ],
+              [
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "agreement_4class_descriptive": {
+            "accuracy": 0.6363636363636364,
+            "confusion_true_by_pred": [
+              [
+                15,
+                4,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                5,
+                0
+              ],
+              [
+                1,
+                3,
+                9,
+                1
+              ],
+              [
+                0,
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "ci_reported": true,
+          "mae": 0.1961787247448922,
+          "mae_ci": {
+            "ci_high": 0.2647891617892929,
+            "ci_low": 0.12921252328288185,
+            "value": 0.19617872474489223
+          },
+          "mae_participant_weighted_ci": {
+            "ci_high": 0.25539498194934995,
+            "ci_low": 0.11711784834927166,
+            "value": 0.18260986899458914
+          },
+          "mae_weighted_1_over_mp": 0.18260986899458917,
+          "median_ae_ugg": 21.681108531977173,
+          "n_pairs": 55,
+          "n_participants": 13,
+          "r2": 0.6081297481656991,
+          "rmse": 0.31027512768036397
+        },
+        "M1": {
+          "agreement_3class": {
+            "accuracy": 0.7636363636363637,
+            "confusion_true_by_pred": [
+              [
+                15,
+                4,
+                0
+              ],
+              [
+                4,
+                24,
+                1
+              ],
+              [
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "agreement_4class_descriptive": {
+            "accuracy": 0.6545454545454545,
+            "confusion_true_by_pred": [
+              [
+                15,
+                4,
+                0,
+                0
+              ],
+              [
+                3,
+                9,
+                3,
+                0
+              ],
+              [
+                1,
+                3,
+                9,
+                1
+              ],
+              [
+                0,
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "ci_reported": true,
+          "mae": 0.19426994278019394,
+          "mae_ci": {
+            "ci_high": 0.26708518610603316,
+            "ci_low": 0.12534536688465947,
+            "value": 0.1942699427801939
+          },
+          "mae_participant_weighted_ci": {
+            "ci_high": 0.25833661948041664,
+            "ci_low": 0.11449183993291638,
+            "value": 0.1814564038042284
+          },
+          "mae_weighted_1_over_mp": 0.18145640380422845,
+          "median_ae_ugg": 23.684639976318493,
+          "n_pairs": 55,
+          "n_participants": 13,
+          "r2": 0.6143026519262897,
+          "rmse": 0.30782163556443987
+        },
+        "M2": {
+          "agreement_3class": {
+            "accuracy": 0.7454545454545455,
+            "confusion_true_by_pred": [
+              [
+                15,
+                4,
+                0
+              ],
+              [
+                4,
+                23,
+                2
+              ],
+              [
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "agreement_4class_descriptive": {
+            "accuracy": 0.6,
+            "confusion_true_by_pred": [
+              [
+                15,
+                4,
+                0,
+                0
+              ],
+              [
+                3,
+                7,
+                5,
+                0
+              ],
+              [
+                1,
+                3,
+                8,
+                2
+              ],
+              [
+                0,
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "ci_reported": true,
+          "mae": 0.1970072693987449,
+          "mae_ci": {
+            "ci_high": 0.27085935478883055,
+            "ci_low": 0.12703543975165263,
+            "value": 0.19700726939874497
+          },
+          "mae_participant_weighted_ci": {
+            "ci_high": 0.2615728504985512,
+            "ci_low": 0.11600627171387713,
+            "value": 0.18445000753433194
+          },
+          "mae_weighted_1_over_mp": 0.184450007534332,
+          "median_ae_ugg": 21.979416370493936,
+          "n_pairs": 55,
+          "n_participants": 13,
+          "r2": 0.6071617987505873,
+          "rmse": 0.31065809295492036
+        },
+        "Persistence": {
+          "agreement_3class": {
+            "accuracy": 0.7454545454545455,
+            "confusion_true_by_pred": [
+              [
+                15,
+                4,
+                0
+              ],
+              [
+                4,
+                22,
+                3
+              ],
+              [
+                0,
+                3,
+                4
+              ]
+            ]
+          },
+          "agreement_4class_descriptive": {
+            "accuracy": 0.6181818181818182,
+            "confusion_true_by_pred": [
+              [
+                15,
+                3,
+                1,
+                0
+              ],
+              [
+                3,
+                7,
+                4,
+                1
+              ],
+              [
+                1,
+                3,
+                8,
+                2
+              ],
+              [
+                0,
+                0,
+                3,
+                4
+              ]
+            ]
+          },
+          "ci_reported": true,
+          "mae": 0.19655433335466174,
+          "mae_ci": {
+            "ci_high": 0.2734383017520874,
+            "ci_low": 0.12547446506086923,
+            "value": 0.19655433335466174
+          },
+          "mae_participant_weighted_ci": {
+            "ci_high": 0.2620985692501012,
+            "ci_low": 0.11569602945938345,
+            "value": 0.18305094914417694
+          },
+          "mae_weighted_1_over_mp": 0.18305094914417708,
+          "median_ae_ugg": 26.75819999999993,
+          "n_pairs": 55,
+          "n_participants": 13,
+          "r2": 0.5945154839950398,
+          "rmse": 0.31561886400747274
+        }
+      },
+      "n_test_pairs": 55,
+      "n_test_participants": 13
+    },
+    "sensitivity_all": {
+      "models": {
+        "LAD_AR1": {
+          "agreement_3class": {
+            "accuracy": 0.8108108108108109,
+            "confusion_true_by_pred": [
+              [
+                33,
+                5,
+                0
+              ],
+              [
+                4,
+                24,
+                1
+              ],
+              [
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "agreement_4class_descriptive": {
+            "accuracy": 0.7297297297297297,
+            "confusion_true_by_pred": [
+              [
+                33,
+                5,
+                0,
+                0
+              ],
+              [
+                3,
+                9,
+                3,
+                0
+              ],
+              [
+                1,
+                3,
+                9,
+                1
+              ],
+              [
+                0,
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "ci_reported": true,
+          "mae": 0.17651387738699792,
+          "mae_ci": {
+            "ci_high": 0.2310834671673601,
+            "ci_low": 0.12164856214852694,
+            "value": 0.17651387738699792
+          },
+          "mae_participant_weighted_ci": {
+            "ci_high": 0.22794252672835114,
+            "ci_low": 0.11675708039156746,
+            "value": 0.1677590660468556
+          },
+          "mae_weighted_1_over_mp": 0.1677590660468556,
+          "median_ae_ugg": 12.299869502984876,
+          "n_pairs": 74,
+          "n_participants": 18,
+          "r2": 0.6903881112961452,
+          "rmse": 0.2799501539887334
+        },
+        "LAD_AR1_horizon": {
+          "agreement_3class": {
+            "accuracy": 0.8243243243243243,
+            "confusion_true_by_pred": [
+              [
+                33,
+                5,
+                0
+              ],
+              [
+                3,
+                25,
+                1
+              ],
+              [
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "agreement_4class_descriptive": {
+            "accuracy": 0.7162162162162162,
+            "confusion_true_by_pred": [
+              [
+                33,
+                5,
+                0,
+                0
+              ],
+              [
+                2,
+                8,
+                5,
+                0
+              ],
+              [
+                1,
+                3,
+                9,
+                1
+              ],
+              [
+                0,
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "ci_reported": true,
+          "mae": 0.17539130894218077,
+          "mae_ci": {
+            "ci_high": 0.228837895152319,
+            "ci_low": 0.1209477602427435,
+            "value": 0.17539130894218077
+          },
+          "mae_participant_weighted_ci": {
+            "ci_high": 0.2252321415773917,
+            "ci_low": 0.117908334247108,
+            "value": 0.16715008897254108
+          },
+          "mae_weighted_1_over_mp": 0.16715008897254113,
+          "median_ae_ugg": 10.791271909574984,
+          "n_pairs": 74,
+          "n_participants": 18,
+          "r2": 0.6831597410868708,
+          "rmse": 0.2831992351699651
+        },
+        "M1": {
+          "agreement_3class": {
+            "accuracy": 0.8108108108108109,
+            "confusion_true_by_pred": [
+              [
+                33,
+                5,
+                0
+              ],
+              [
+                4,
+                24,
+                1
+              ],
+              [
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "agreement_4class_descriptive": {
+            "accuracy": 0.7297297297297297,
+            "confusion_true_by_pred": [
+              [
+                33,
+                5,
+                0,
+                0
+              ],
+              [
+                3,
+                9,
+                3,
+                0
+              ],
+              [
+                1,
+                3,
+                9,
+                1
+              ],
+              [
+                0,
+                0,
+                4,
+                3
+              ]
+            ]
+          },
+          "ci_reported": true,
+          "mae": 0.17298211495580276,
+          "mae_ci": {
+            "ci_high": 0.2296810935535036,
+            "ci_low": 0.1163696671522456,
+            "value": 0.1729821149558028
+          },
+          "mae_participant_weighted_ci": {
+            "ci_high": 0.22616532125683322,
+            "ci_low": 0.11168335094962785,
+            "value": 0.1645819240931526
+          },
+          "mae_weighted_1_over_mp": 0.16458192409315256,
+          "median_ae_ugg": 12.477081259104338,
+          "n_pairs": 74,
+          "n_participants": 18,
+          "r2": 0.6865601573830272,
+          "rmse": 0.2816754499059283
+        },
+        "M2": {
+          "agreement_3class": {
+            "accuracy": 0.8243243243243243,
+            "confusion_true_by_pred": [
+              [
+                33,
+                5,
+                0
+              ],
+              [
+                4,
+                24,
+                1
+              ],
+              [
+                0,
+                3,
+                4
+              ]
+            ]
+          },
+          "agreement_4class_descriptive": {
+            "accuracy": 0.7432432432432432,
+            "confusion_true_by_pred": [
+              [
+                33,
+                4,
+                1,
+                0
+              ],
+              [
+                3,
+                9,
+                3,
+                0
+              ],
+              [
+                1,
+                3,
+                9,
+                1
+              ],
+              [
+                0,
+                0,
+                3,
+                4
+              ]
+            ]
+          },
+          "ci_reported": true,
+          "mae": 0.17387831649159038,
+          "mae_ci": {
+            "ci_high": 0.23179787395263446,
+            "ci_low": 0.1166068780860958,
+            "value": 0.1738783164915904
+          },
+          "mae_participant_weighted_ci": {
+            "ci_high": 0.22812531859791008,
+            "ci_low": 0.11181723048162726,
+            "value": 0.16533704275646516
+          },
+          "mae_weighted_1_over_mp": 0.16533704275646513,
+          "median_ae_ugg": 11.218704412735924,
+          "n_pairs": 74,
+          "n_participants": 18,
+          "r2": 0.679032571431089,
+          "rmse": 0.28503774780450397
+        },
+        "Persistence": {
+          "agreement_3class": {
+            "accuracy": 0.7972972972972973,
+            "confusion_true_by_pred": [
+              [
+                33,
+                5,
+                0
+              ],
+              [
+                4,
+                22,
+                3
+              ],
+              [
+                0,
+                3,
+                4
+              ]
+            ]
+          },
+          "agreement_4class_descriptive": {
+            "accuracy": 0.7027027027027027,
+            "confusion_true_by_pred": [
+              [
+                33,
+                4,
+                1,
+                0
+              ],
+              [
+                3,
+                7,
+                4,
+                1
+              ],
+              [
+                1,
+                3,
+                8,
+                2
+              ],
+              [
+                0,
+                0,
+                3,
+                4
+              ]
+            ]
+          },
+          "ci_reported": true,
+          "mae": 0.1754680722472934,
+          "mae_ci": {
+            "ci_high": 0.2350459520811068,
+            "ci_low": 0.11799355005966632,
+            "value": 0.17546807224729338
+          },
+          "mae_participant_weighted_ci": {
+            "ci_high": 0.2296354331089648,
+            "ci_low": 0.11264879206056666,
+            "value": 0.16674019805572135
+          },
+          "mae_weighted_1_over_mp": 0.16674019805572132,
+          "median_ae_ugg": 9.001709999999996,
+          "n_pairs": 74,
+          "n_participants": 18,
+          "r2": 0.6706236893278716,
+          "rmse": 0.2887473962673526
+        }
+      },
+      "n_test_pairs": 74,
+      "n_test_participants": 18
+    }
+  },
+  "manifest_sha256": "72d203eb2dae593ce07962070c754e775b4bc64cc41e890ea0dcdedb192e6074",
+  "post_hoc": true
+}

@@ -1,11 +1,11 @@
 {
-  "manifest_sha256": "c29dd559403bf524e67110ddcbdbb16d2e9d8b81e556b2ff452786e8b7c40ec9",
-  "freeze_git_commit": "21c72050afbcbf94d53e53cdfcd73f99cb5c776a",
-  "approved_by": "project owner (AskUserQuestion answer: 'Fix and rerun C2 only (Recommended)')",
-  "approved_at_utc": "2026-11-23T16:15:38+00:00",
+  "manifest_sha256": "72d203eb2dae593ce07962070c754e775b4bc64cc41e890ea0dcdedb192e6074",
+  "freeze_git_commit": "50b32976727546c35dd9ede7230d21446f0a804b",
+  "approved_by": "project owner ('okay! proceed with option 2': within-participant estimator, one more run, after a development equivalence safeguard)",
+  "approved_at_utc": "2026-11-23T16:38:50+00:00",
   "written_by": "orchestrator",
   "post_hoc": true,
-  "post_hoc_sequence": 2,
-  "reason": "C2 one-shot replication returned insufficient_data for all features (df = G - p_between < 1 at N = 13); beta-only estimation fix (ledger I-044)",
-  "scope": "single post-hoc locked evaluation into reports/test_v2/post_hoc/post_hoc/; C1/C3 must reproduce post-hoc run 1 exactly"
+  "post_hoc_sequence": 3,
+  "safeguard": "FE vs REML beta_within on 486 development features: max |diff| 1.4e-15 (evidence/fe_dev_safeguard.txt)",
+  "scope": "single post-hoc locked evaluation; C1/C3 must reproduce post-hoc run 1 exactly"
 }

@@ -1,0 +1,718 @@
+{
+  "blocks": {
+    "primary_ibd": {
+      "LAD_AR1": {
+        "fc_ge_250": {
+          "index_fc_lt_250": {
+            "at_20pct_threshold": {
+              "n_flagged": 10,
+              "sensitivity": 1.0,
+              "specificity": 0.8444444444444444
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.048777158847913345
+            },
+            "brier_constant_prevalence": 0.05859375,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06712573396481983
+            },
+            "ci_reported": false,
+            "n_events": 3,
+            "n_pairs": 48,
+            "n_participants": 11,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          },
+          "overall": {
+            "at_20pct_threshold": {
+              "n_flagged": 17,
+              "sensitivity": 1.0,
+              "specificity": 0.7916666666666666
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.0747130890660494
+            },
+            "brier_constant_prevalence": 0.11107438016528925,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.09379734358318595
+            },
+            "ci_reported": false,
+            "n_events": 7,
+            "n_pairs": 55,
+            "n_participants": 13,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          }
+        },
+        "rise_0.30": {
+          "index_fc_lt_250": {
+            "at_20pct_threshold": {
+              "n_flagged": 5,
+              "sensitivity": 0.0,
+              "specificity": 0.8863636363636364
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.07827620805631687
+            },
+            "brier_constant_prevalence": 0.07638888888888887,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06260126007572518
+            },
+            "ci_reported": false,
+            "n_events": 4,
+            "n_pairs": 48,
+            "n_participants": 11,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          },
+          "overall": {
+            "at_20pct_threshold": {
+              "n_flagged": 5,
+              "sensitivity": 0.0,
+              "specificity": 0.9019607843137255
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06874043388399861
+            },
+            "brier_constant_prevalence": 0.06743801652892563,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.053444777558844095
+            },
+            "ci_reported": false,
+            "n_events": 4,
+            "n_pairs": 55,
+            "n_participants": 13,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          }
+        }
+      },
+      "LAD_AR1_horizon": {
+        "fc_ge_250": {
+          "index_fc_lt_250": {
+            "at_20pct_threshold": {
+              "n_flagged": 8,
+              "sensitivity": 1.0,
+              "specificity": 0.8888888888888888
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.04737566267900706
+            },
+            "brier_constant_prevalence": 0.05859375,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.0639890305447392
+            },
+            "ci_reported": false,
+            "n_events": 3,
+            "n_pairs": 48,
+            "n_participants": 11,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          },
+          "overall": {
+            "at_20pct_threshold": {
+              "n_flagged": 15,
+              "sensitivity": 1.0,
+              "specificity": 0.8333333333333334
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.074082899278481
+            },
+            "brier_constant_prevalence": 0.11107438016528925,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.09142864915316226
+            },
+            "ci_reported": false,
+            "n_events": 7,
+            "n_pairs": 55,
+            "n_participants": 13,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          }
+        },
+        "rise_0.30": {
+          "index_fc_lt_250": {
+            "at_20pct_threshold": {
+              "n_flagged": 1,
+              "sensitivity": 0.0,
+              "specificity": 0.9772727272727273
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.07714465721006557
+            },
+            "brier_constant_prevalence": 0.07638888888888887,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06475244717872981
+            },
+            "ci_reported": false,
+            "n_events": 4,
+            "n_pairs": 48,
+            "n_participants": 11,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          },
+          "overall": {
+            "at_20pct_threshold": {
+              "n_flagged": 1,
+              "sensitivity": 0.0,
+              "specificity": 0.9803921568627451
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06795794207515488
+            },
+            "brier_constant_prevalence": 0.06743801652892563,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.05549621159745698
+            },
+            "ci_reported": false,
+            "n_events": 4,
+            "n_pairs": 55,
+            "n_participants": 13,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          }
+        }
+      },
+      "Persistence": {
+        "fc_ge_250": {
+          "index_fc_lt_250": {
+            "at_20pct_threshold": {
+              "n_flagged": 9,
+              "sensitivity": 1.0,
+              "specificity": 0.8666666666666667
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.048069788215996945
+            },
+            "brier_constant_prevalence": 0.05859375,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06666145402763458
+            },
+            "ci_reported": false,
+            "n_events": 3,
+            "n_pairs": 48,
+            "n_participants": 11,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          },
+          "overall": {
+            "at_20pct_threshold": {
+              "n_flagged": 16,
+              "sensitivity": 1.0,
+              "specificity": 0.8125
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.07277448302342429
+            },
+            "brier_constant_prevalence": 0.11107438016528925,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.09052298209168524
+            },
+            "ci_reported": false,
+            "n_events": 7,
+            "n_pairs": 55,
+            "n_participants": 13,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          }
+        },
+        "rise_0.30": {
+          "index_fc_lt_250": {
+            "at_20pct_threshold": {
+              "n_flagged": 0,
+              "sensitivity": 0.0,
+              "specificity": 1.0
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.0769604405699558
+            },
+            "brier_constant_prevalence": 0.07638888888888887,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06267827622101677
+            },
+            "ci_reported": false,
+            "n_events": 4,
+            "n_pairs": 48,
+            "n_participants": 11,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          },
+          "overall": {
+            "at_20pct_threshold": {
+              "n_flagged": 0,
+              "sensitivity": 0.0,
+              "specificity": 1.0
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.0686291780330747
+            },
+            "brier_constant_prevalence": 0.06743801652892563,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.054804775361986274
+            },
+            "ci_reported": false,
+            "n_events": 4,
+            "n_pairs": 55,
+            "n_participants": 13,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          }
+        }
+      }
+    },
+    "sensitivity_all": {
+      "LAD_AR1": {
+        "fc_ge_250": {
+          "index_fc_lt_250": {
+            "at_20pct_threshold": {
+              "n_flagged": 9,
+              "sensitivity": 1.0,
+              "specificity": 0.90625
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.03490983672709541
+            },
+            "brier_constant_prevalence": 0.042771218534194695,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.04602436837177355
+            },
+            "ci_reported": false,
+            "n_events": 3,
+            "n_pairs": 67,
+            "n_participants": 16,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          },
+          "overall": {
+            "at_20pct_threshold": {
+              "n_flagged": 16,
+              "sensitivity": 1.0,
+              "specificity": 0.8656716417910447
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.05568012294218846
+            },
+            "brier_constant_prevalence": 0.08564645726807887,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06656036546059416
+            },
+            "ci_reported": false,
+            "n_events": 7,
+            "n_pairs": 74,
+            "n_participants": 18,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          }
+        },
+        "rise_0.30": {
+          "index_fc_lt_250": {
+            "at_20pct_threshold": {
+              "n_flagged": 0,
+              "sensitivity": 0.0,
+              "specificity": 1.0
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.07249289851516727
+            },
+            "brier_constant_prevalence": 0.06905769659166855,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.07105671612962905
+            },
+            "ci_reported": false,
+            "n_events": 5,
+            "n_pairs": 67,
+            "n_participants": 16,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          },
+          "overall": {
+            "at_20pct_threshold": {
+              "n_flagged": 0,
+              "sensitivity": 0.0,
+              "specificity": 1.0
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06600785438570744
+            },
+            "brier_constant_prevalence": 0.06300219138056976,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06356852684759148
+            },
+            "ci_reported": false,
+            "n_events": 5,
+            "n_pairs": 74,
+            "n_participants": 18,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          }
+        }
+      },
+      "LAD_AR1_horizon": {
+        "fc_ge_250": {
+          "index_fc_lt_250": {
+            "at_20pct_threshold": {
+              "n_flagged": 8,
+              "sensitivity": 1.0,
+              "specificity": 0.921875
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.03321056497641493
+            },
+            "brier_constant_prevalence": 0.042771218534194695,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.04265184973489569
+            },
+            "ci_reported": false,
+            "n_events": 3,
+            "n_pairs": 67,
+            "n_participants": 16,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          },
+          "overall": {
+            "at_20pct_threshold": {
+              "n_flagged": 15,
+              "sensitivity": 1.0,
+              "specificity": 0.8805970149253731
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.05505957931397712
+            },
+            "brier_constant_prevalence": 0.08564645726807887,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06693844430521959
+            },
+            "ci_reported": false,
+            "n_events": 7,
+            "n_pairs": 74,
+            "n_participants": 18,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          }
+        },
+        "rise_0.30": {
+          "index_fc_lt_250": {
+            "at_20pct_threshold": {
+              "n_flagged": 3,
+              "sensitivity": 0.0,
+              "specificity": 0.9516129032258065
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.07200373282605378
+            },
+            "brier_constant_prevalence": 0.06905769659166855,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.07471567337771726
+            },
+            "ci_reported": false,
+            "n_events": 5,
+            "n_pairs": 67,
+            "n_participants": 16,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          },
+          "overall": {
+            "at_20pct_threshold": {
+              "n_flagged": 3,
+              "sensitivity": 0.0,
+              "specificity": 0.9565217391304348
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.0658236517266847
+            },
+            "brier_constant_prevalence": 0.06300219138056976,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06710007349379989
+            },
+            "ci_reported": false,
+            "n_events": 5,
+            "n_pairs": 74,
+            "n_participants": 18,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          }
+        }
+      },
+      "Persistence": {
+        "fc_ge_250": {
+          "index_fc_lt_250": {
+            "at_20pct_threshold": {
+              "n_flagged": 8,
+              "sensitivity": 1.0,
+              "specificity": 0.921875
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.03411623855245472
+            },
+            "brier_constant_prevalence": 0.042771218534194695,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.045406869117382745
+            },
+            "ci_reported": false,
+            "n_events": 3,
+            "n_pairs": 67,
+            "n_participants": 16,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          },
+          "overall": {
+            "at_20pct_threshold": {
+              "n_flagged": 15,
+              "sensitivity": 1.0,
+              "specificity": 0.8805970149253731
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.053883355610991925
+            },
+            "brier_constant_prevalence": 0.08564645726807887,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06571360745188823
+            },
+            "ci_reported": false,
+            "n_events": 7,
+            "n_pairs": 74,
+            "n_participants": 18,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          }
+        },
+        "rise_0.30": {
+          "index_fc_lt_250": {
+            "at_20pct_threshold": {
+              "n_flagged": 0,
+              "sensitivity": 0.0,
+              "specificity": 1.0
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.07083118205108978
+            },
+            "brier_constant_prevalence": 0.06905769659166855,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.07191565633860589
+            },
+            "ci_reported": false,
+            "n_events": 5,
+            "n_pairs": 67,
+            "n_participants": 16,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          },
+          "overall": {
+            "at_20pct_threshold": {
+              "n_flagged": 0,
+              "sensitivity": 0.0,
+              "specificity": 1.0
+            },
+            "auroc": null,
+            "auroc_ci": [
+              null,
+              null
+            ],
+            "brier": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06542008373500119
+            },
+            "brier_constant_prevalence": 0.06300219138056976,
+            "brier_participant_weighted": {
+              "ci_high": null,
+              "ci_low": null,
+              "value": 0.06543926593538099
+            },
+            "ci_reported": false,
+            "n_events": 5,
+            "n_pairs": 74,
+            "n_participants": 18,
+            "note": "<10 rule: counts and point metrics only; no model-comparison claim"
+          }
+        }
+      }
+    }
+  },
+  "manifest_sha256": "72d203eb2dae593ce07962070c754e775b4bc64cc41e890ea0dcdedb192e6074",
+  "post_hoc": true
+}
