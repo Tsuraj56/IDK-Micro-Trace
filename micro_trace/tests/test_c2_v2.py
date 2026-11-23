@@ -542,3 +542,56 @@ def test_rq2b_records_scope_and_raises_on_pathway_hits(tmp_path, monkeypatch):
     lme[lme["family"] == "species"].to_csv(src, index=False)
     with pytest.raises(ValueError, match="no pathway rows"):
         r2.run_rq2b(None, tmp_path / "rq2b3", src)
+
+
+# ---------------------------------------------------------------------------------------------
+# T-4.5a: supplementary subgroup RQ2a (Amendment 1 section 5.5, P-5(c))
+# ---------------------------------------------------------------------------------------------
+
+
+def _three_group_cohort():
+    cohort, species, pathways, labels = _synthetic()
+    pids = sorted(cohort["participant_id"].unique())
+    dx = {p: ("CD" if i % 3 == 0 else "UC" if i % 3 == 1 else "nonIBD") for i, p in enumerate(pids)}
+    cohort["diagnosis"] = cohort["participant_id"].map(dx)
+    nonibd = [p for p in pids if dx[p] == "nonIBD"]
+    cohort["participant_id"] = cohort["participant_id"].replace({nonibd[0]: "H4009"})
+    return cohort, species, pathways, labels
+
+
+def test_subgroup_filter_and_h4009_exclusion():
+    cohort, *_ = _three_group_cohort()
+    cd = r2.subgroup_cohort(cohort, "CD")
+    assert set(cd["diagnosis"]) == {"CD"} and len(cd) == int((cohort["diagnosis"] == "CD").sum())
+    full = r2.subgroup_cohort(cohort, "nonIBD")
+    sub = r2.subgroup_cohort(cohort, "nonIBD", ("H4009",))
+    assert "H4009" in set(full["participant_id"]) and "H4009" not in set(sub["participant_id"])
+    assert len(full) - len(sub) == int((full["participant_id"] == "H4009").sum())
+    with pytest.raises(ValueError):
+        r2.subgroup_cohort(cohort, "CD", ("H4009",))  # not a CD participant
+    with pytest.raises(ValueError):
+        r2.subgroup_cohort(cohort, "other")
+
+
+def test_constant_diagnosis_dropped_and_supplement_outputs(tmp_path):
+    cohort, species, pathways, labels = _three_group_cohort()
+    prim = pd.DataFrame({"family": ["species"], "feature": [SP[0]]})
+    out = tmp_path / "supp"
+    s = r2.run_supplement_tables(cohort, species, pathways, labels, GUILDS, prim, out, n_jobs=1)
+    assert s["status"] == "supplementary, no FDR-based claims" and s["seed"] == 42
+    for stem in ("cd", "uc", "nonibd", "nonibd_minus_H4009"):
+        assert (out / f"c2_lme_{stem}.csv").exists()
+        assert "constant" in s["subgroups"][stem]["diagnosis_covariate"]
+        res = pd.read_csv(out / f"c2_lme_{stem}.csv")
+        assert not res["dropped_columns"].astype(str).str.contains("diagnosis").any()
+        assert (res["population"] == stem).all()
+    a, b = s["subgroups"]["nonibd"]["cohort"], s["subgroups"]["nonibd_minus_H4009"]["cohort"]
+    assert a["participants"] - b["participants"] == 1 and a["visits"] - b["visits"] == N_V
+    assert s["subgroups"]["cd"]["cohort"]["participants"] == 10
+    assert s["subgroups"]["cd"]["primary_hits"][SP[0]]["retained"] is True
+    again = r2.run_supplement_tables(cohort, species, pathways, labels, GUILDS, prim, tmp_path / "supp2", n_jobs=1)
+    for stem in ("cd", "uc", "nonibd", "nonibd_minus_H4009"):
+        assert (out / f"c2_lme_{stem}.csv").read_bytes() == (tmp_path / "supp2" / f"c2_lme_{stem}.csv").read_bytes()
+    assert again["created_at"]
+    with pytest.raises(ValueError):
+        r2.run_supplement_tables(cohort, species, pathways, labels, GUILDS, prim, out, n_jobs=3)

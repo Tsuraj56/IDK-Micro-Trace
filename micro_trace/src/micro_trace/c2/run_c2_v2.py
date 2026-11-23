@@ -1244,9 +1244,106 @@ def run_rq2b(
     return summary
 
 
+# ---------------------------------------------------------------------------------------------
+# Supplement (Amendment 1 section 5.5, P-5(c)): subtype and nonIBD RQ2a, descriptive only
+# ---------------------------------------------------------------------------------------------
+
+SUPPLEMENT_RELDIR = Path("supplement")
+MAX_SUPPLEMENT_JOBS = 2
+INFLUENTIAL_PARTICIPANT = "H4009"
+# (output stem, diagnosis, excluded participants)
+SUPPLEMENT_PLAN = (
+    ("cd", "CD", ()),
+    ("uc", "UC", ()),
+    ("nonibd", "nonIBD", ()),
+    ("nonibd_minus_H4009", "nonIBD", (INFLUENTIAL_PARTICIPANT,)),
+)
+SUPPLEMENT_STATUS = "supplementary, no FDR-based claims"
+
+
+def subgroup_cohort(cohort: pd.DataFrame, diagnosis: str, exclude: tuple[str, ...] = ()) -> pd.DataFrame:
+    """Visits of one diagnosis, minus `exclude` participants (each must be present in that diagnosis)."""
+    sub = cohort[cohort["diagnosis"].astype(str) == diagnosis]
+    if sub.empty:
+        raise ValueError(f"no visits with diagnosis {diagnosis!r}")
+    absent = sorted(set(exclude) - set(sub["participant_id"].astype(str)))
+    if absent:
+        raise ValueError(f"excluded participants {absent} are not in diagnosis {diagnosis!r}")
+    return sub[~sub["participant_id"].astype(str).isin(exclude)].reset_index(drop=True)
+
+
+def run_supplement_tables(
+    cohort: pd.DataFrame,
+    species: pd.DataFrame,
+    pathways: pd.DataFrame,
+    labels: pd.DataFrame,
+    guilds_cfg: dict[str, Any],
+    primary_hits: pd.DataFrame,
+    out_dir: Path,
+    n_jobs: int = MAX_SUPPLEMENT_JOBS,
+) -> dict[str, Any]:
+    """Refit RQ2a (retention/CLR on each subgroup's own visits) per `SUPPLEMENT_PLAN` entry and write outputs."""
+    if not 1 <= n_jobs <= MAX_SUPPLEMENT_JOBS:
+        raise ValueError(f"n_jobs must be in [1, {MAX_SUPPLEMENT_JOBS}], got {n_jobs}")
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    species, pathways = _restrict_tables(cohort, species, pathways)
+    subgroups: dict[str, Any] = {}
+    for stem, dx, exclude in SUPPLEMENT_PLAN:
+        sub = subgroup_cohort(cohort, dx, exclude)
+        res, fam_sum, dropped, _ = fit_rq2a(sub, species, pathways, labels, guilds_cfg, stem, n_jobs=n_jobs)
+        _write_csv(res, out_dir / f"c2_lme_{stem}.csv")
+        diag_levels = int(sub["diagnosis"].nunique())
+        hits = {}
+        for _, h in primary_hits.iterrows():
+            row = res[(res["family"] == h["family"]) & (res["feature"] == h["feature"])]
+            if row.empty:
+                hits[h["feature"]] = {"family": h["family"], "retained": False}
+            else:
+                r = row.iloc[0]
+                hits[h["feature"]] = {
+                    "family": h["family"], "retained": True, "beta_within": float(r["beta_within"]),
+                    "ci_low": float(r["ci_low"]), "ci_high": float(r["ci_high"]),
+                    "p_within": float(r["p_within"]), "fdr_bh": float(r["fdr_bh"]),
+                    "status": str(r["status"]), "n_obs": int(r["n_obs"]),
+                }
+        subgroups[stem] = {
+            "diagnosis": dx, "excluded_participants": list(exclude),
+            "cohort": {"visits": int(len(sub)), "participants": int(sub["participant_id"].nunique())},
+            "diagnosis_covariate": (
+                "constant in the subgroup: no diagnosis column is created" if diag_levels == 1 else "kept"
+            ),
+            "dropped_columns_counts": {
+                str(k): int(v) for k, v in res["dropped_columns"].astype(object).where(res["dropped_columns"].notna(), "").value_counts().sort_index().items()
+            },
+            "families": fam_sum, "dropped_features": {k: len(v) for k, v in dropped.items()},
+            "primary_hits": hits,
+        }
+    summary = {
+        "stage": "supplement", "status": SUPPLEMENT_STATUS,
+        "fdr_note": "BH-FDR is computed per family per subgroup and is descriptive only (P-5(c))",
+        "seed": SEED, "primary_hits_source": [f"{r.family}|{r.feature}" for r in primary_hits.itertuples()],
+        "subgroups": subgroups, "environment": _versions(),
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    safe_json_dump(summary, out_dir / "c2_supplement_summary.json")
+    return summary
+
+
+def run_supplement(
+    cfg_path: str | Path | None = None, out_dir: str | Path | None = None, n_jobs: int = MAX_SUPPLEMENT_JOBS
+) -> dict[str, Any]:
+    """Supplementary subgroup RQ2a on development visits (CD, UC, nonIBD, nonIBD without H4009)."""
+    paths, cohort, species, pathways, labels, guilds_cfg = _load_inputs(cfg_path, "all")
+    primary = pd.read_csv(paths.repo_root / DEFAULT_OUT_RELPATH / "c2_lme_all.csv", usecols=["family", "feature", "fdr_bh"])
+    primary_hits = primary[primary["fdr_bh"] < FDR_ALPHA][["family", "feature"]].reset_index(drop=True)
+    target = Path(out_dir) if out_dir is not None else paths.repo_root / DEFAULT_OUT_RELPATH / SUPPLEMENT_RELDIR
+    return run_supplement_tables(cohort, species, pathways, labels, guilds_cfg, primary_hits, target, n_jobs)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="MICRO-TRACE C2 v2 runner")
-    parser.add_argument("--stage", required=True, choices=["rq2a", "robustness", "rq2b", "rq2c"])
+    parser.add_argument("--stage", required=True, choices=["rq2a", "robustness", "rq2b", "rq2c", "supplement"])
     parser.add_argument("--population", default="ibd", choices=["ibd", "all"])
     parser.add_argument("--out-dir", default=None)
     parser.add_argument("--config", default=None)
@@ -1254,6 +1351,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--parts", nargs="+", default=list(ROBUSTNESS_PARTS), choices=list(ROBUSTNESS_PARTS))
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if args.stage == "supplement":
+        summary = run_supplement(args.config, args.out_dir, MAX_SUPPLEMENT_JOBS if args.n_jobs is None else args.n_jobs)
+        for stem, sg in summary["subgroups"].items():
+            print(stem, sg["cohort"])
+            for fam, counts in sg["families"].items():
+                print("  ", fam, {k: v for k, v in counts.items() if k in ("n_retained", "n_tested", "hits_fdr_0.05", "hits_fdr_0.10")})
+        return 0
     if args.stage == "rq2b":
         summary = run_rq2b(args.config, args.out_dir)
         print("rq2b", summary["status"], "n_rq2a_pathway_hits", summary["n_rq2a_pathway_hits"])

@@ -1,0 +1,370 @@
+{
+  "created_at": "2026-11-23T13:45:21+00:00",
+  "environment": {
+    "PyYAML": "6.0.3",
+    "joblib": "1.6.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0"
+  },
+  "fdr_note": "BH-FDR is computed per family per subgroup and is descriptive only (P-5(c))",
+  "primary_hits_source": [
+    "species|k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans"
+  ],
+  "seed": 42,
+  "stage": "supplement",
+  "status": "supplementary, no FDR-based claims",
+  "subgroups": {
+    "cd": {
+      "cohort": {
+        "participants": 34,
+        "visits": 197
+      },
+      "diagnosis": "CD",
+      "diagnosis_covariate": "constant in the subgroup: no diagnosis column is created",
+      "dropped_columns_counts": {
+        "": 488
+      },
+      "dropped_features": {
+        "guild": 1,
+        "pathway": 112,
+        "species": 461
+      },
+      "excluded_participants": [],
+      "families": {
+        "guild": {
+          "excluded_failed_profile_samples": {
+            "pathway": [
+              "HSM6XRS8",
+              "HSM7J4QJ"
+            ],
+            "species": []
+          },
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 8,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs_by_basis": {
+            "pathway": 195,
+            "species": 197
+          },
+          "n_retained": 7,
+          "n_tested": 7
+        },
+        "pathway": {
+          "excluded_failed_profile_samples": [
+            "HSM6XRS8",
+            "HSM7J4QJ"
+          ],
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 476,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 195,
+          "n_participants": 34,
+          "n_retained": 364,
+          "n_tested": 364
+        },
+        "species": {
+          "excluded_failed_profile_samples": [],
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 1,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 578,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 197,
+          "n_participants": 34,
+          "n_retained": 117,
+          "n_tested": 117
+        }
+      },
+      "primary_hits": {
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans": {
+          "beta_within": -0.07767233951599001,
+          "ci_high": -0.02919296072337487,
+          "ci_low": -0.12615171830860514,
+          "family": "species",
+          "fdr_bh": 0.17689811106381823,
+          "n_obs": 197,
+          "p_within": 0.003023899334424243,
+          "retained": true,
+          "status": "ok"
+        }
+      }
+    },
+    "nonibd": {
+      "cohort": {
+        "participants": 19,
+        "visits": 98
+      },
+      "diagnosis": "nonIBD",
+      "diagnosis_covariate": "constant in the subgroup: no diagnosis column is created",
+      "dropped_columns_counts": {
+        "immunosuppressants_within:zero_variance;immunosuppressants_between:zero_variance": 506
+      },
+      "dropped_features": {
+        "guild": 1,
+        "pathway": 115,
+        "species": 440
+      },
+      "excluded_participants": [],
+      "families": {
+        "guild": {
+          "excluded_failed_profile_samples": {
+            "pathway": [],
+            "species": []
+          },
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 2,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 8,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs_by_basis": {
+            "pathway": 98,
+            "species": 98
+          },
+          "n_retained": 7,
+          "n_tested": 7
+        },
+        "pathway": {
+          "excluded_failed_profile_samples": [],
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 1,
+          "n_candidates": 476,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 98,
+          "n_participants": 19,
+          "n_retained": 361,
+          "n_tested": 361
+        },
+        "species": {
+          "excluded_failed_profile_samples": [],
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 578,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 98,
+          "n_participants": 19,
+          "n_retained": 138,
+          "n_tested": 138
+        }
+      },
+      "primary_hits": {
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans": {
+          "beta_within": -0.006507168750404183,
+          "ci_high": 0.08225237398275353,
+          "ci_low": -0.09526671148356189,
+          "family": "species",
+          "fdr_bh": 0.9622671296652588,
+          "n_obs": 98,
+          "p_within": 0.873496904012382,
+          "retained": true,
+          "status": "ok"
+        }
+      }
+    },
+    "nonibd_minus_H4009": {
+      "cohort": {
+        "participants": 18,
+        "visits": 91
+      },
+      "diagnosis": "nonIBD",
+      "diagnosis_covariate": "constant in the subgroup: no diagnosis column is created",
+      "dropped_columns_counts": {
+        "immunosuppressants_within:zero_variance;immunosuppressants_between:zero_variance": 501
+      },
+      "dropped_features": {
+        "guild": 1,
+        "pathway": 117,
+        "species": 443
+      },
+      "excluded_participants": [
+        "H4009"
+      ],
+      "families": {
+        "guild": {
+          "excluded_failed_profile_samples": {
+            "pathway": [],
+            "species": []
+          },
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 8,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs_by_basis": {
+            "pathway": 91,
+            "species": 91
+          },
+          "n_retained": 7,
+          "n_tested": 7
+        },
+        "pathway": {
+          "excluded_failed_profile_samples": [],
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 2,
+          "n_candidates": 476,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 91,
+          "n_participants": 18,
+          "n_retained": 359,
+          "n_tested": 359
+        },
+        "species": {
+          "excluded_failed_profile_samples": [],
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 1,
+          "n_candidates": 578,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 91,
+          "n_participants": 18,
+          "n_retained": 135,
+          "n_tested": 135
+        }
+      },
+      "primary_hits": {
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans": {
+          "beta_within": -0.001676513077449511,
+          "ci_high": 0.08864691215744669,
+          "ci_low": -0.09199993831234571,
+          "family": "species",
+          "fdr_bh": 0.9915556392854927,
+          "n_obs": 91,
+          "p_within": 0.9674247055283914,
+          "retained": true,
+          "status": "ok"
+        }
+      }
+    },
+    "uc": {
+      "cohort": {
+        "participants": 22,
+        "visits": 121
+      },
+      "diagnosis": "UC",
+      "diagnosis_covariate": "constant in the subgroup: no diagnosis column is created",
+      "dropped_columns_counts": {
+        "": 481
+      },
+      "dropped_features": {
+        "guild": 1,
+        "pathway": 124,
+        "species": 456
+      },
+      "excluded_participants": [],
+      "families": {
+        "guild": {
+          "excluded_failed_profile_samples": {
+            "pathway": [
+              "HSMA33IO",
+              "PSM7J1AW"
+            ],
+            "species": [
+              "HSMA33IO",
+              "PSM7J1AW"
+            ]
+          },
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 8,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs_by_basis": {
+            "pathway": 119,
+            "species": 119
+          },
+          "n_retained": 7,
+          "n_tested": 7
+        },
+        "pathway": {
+          "excluded_failed_profile_samples": [
+            "HSMA33IO",
+            "PSM7J1AW"
+          ],
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 476,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 119,
+          "n_participants": 22,
+          "n_retained": 352,
+          "n_tested": 352
+        },
+        "species": {
+          "excluded_failed_profile_samples": [
+            "HSMA33IO",
+            "PSM7J1AW"
+          ],
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 578,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 119,
+          "n_participants": 22,
+          "n_retained": 122,
+          "n_tested": 122
+        }
+      },
+      "primary_hits": {
+        "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans": {
+          "beta_within": -0.10420340516691466,
+          "ci_high": -0.009670282552953421,
+          "ci_low": -0.19873652778087592,
+          "family": "species",
+          "fdr_bh": 0.8147892510474548,
+          "n_obs": 119,
+          "p_within": 0.03363926921798474,
+          "retained": true,
+          "status": "ok"
+        }
+      }
+    }
+  }
+}
