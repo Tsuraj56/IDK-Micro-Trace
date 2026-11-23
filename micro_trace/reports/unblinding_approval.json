@@ -1,0 +1,10 @@
+{
+  "manifest_sha256": "18cd920fee9d2f34ea1c05099585464fadf0c733eaf323e41d38b03a67074d56",
+  "freeze_git_commit": "c8fa81c9b78f1365e7dd09b1af75feb10624ea05",
+  "approved_by": "project owner (AskUserQuestion answer: 'New post-hoc manifest (Recommended)')",
+  "approved_at_utc": "2026-11-23T16:04:41+00:00",
+  "written_by": "orchestrator",
+  "post_hoc": true,
+  "reason": "frozen run (manifest 43c5c743..., commit 5ec0089) crashed before producing results: missing consent_age in the C3 subgroup audit (ledger I-043); Amendment 9.1 post-hoc rerun",
+  "scope": "single post-hoc locked evaluation into reports/test_v2/post_hoc/"
+}
