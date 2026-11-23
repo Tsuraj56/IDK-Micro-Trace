@@ -388,3 +388,108 @@ def test_combine_fc_columns_agreement_check():
     assert combine_fc_columns(a, b).tolist() == [1.0, 2.0, 3.0, 4.0]
     with pytest.raises(ValueError, match="both FC columns"):
         combine_fc_columns(pd.Series([1.0]), pd.Series([1.01]))
+
+
+# ---------------------------------------------------------------- (k) P-1 FC floor (Amendment 1 s.11.2)
+def _fc_pairs() -> pd.DataFrame:
+    idx = np.array([5.0, 20.0, 15.6, 300.0])
+    nxt = np.array([10.0, 3.0, 40.0, 15.0])
+    return pd.DataFrame({
+        "index_fc_same_day": idx, "future_fc": nxt,
+        "index_log10_fc_same_day": np.log10(idx + 1.0), "future_log10_fc_plus_1": np.log10(nxt + 1.0),
+    })
+
+
+def test_floor_applied_to_index_and_next_fc_and_target_stays_log10_plus_1():
+    out = r.apply_fc_floor_to_pairs(_fc_pairs(), 15.6)
+    np.testing.assert_allclose(out["index_fc_same_day"], [15.6, 20.0, 15.6, 300.0])
+    np.testing.assert_allclose(out["future_fc"], [15.6, 15.6, 40.0, 15.6])
+    np.testing.assert_allclose(out["index_log10_fc_same_day"], np.log10(out["index_fc_same_day"] + 1.0))
+    np.testing.assert_allclose(out["future_log10_fc_plus_1"], np.log10(out["future_fc"] + 1.0))
+
+
+def test_floor_none_leaves_pairs_unchanged_and_input_not_mutated():
+    src = _fc_pairs()
+    pd.testing.assert_frame_equal(r.apply_fc_floor_to_pairs(src, None), src, check_exact=True)
+    before = src.copy()
+    r.apply_fc_floor_to_pairs(src, 15.6)
+    pd.testing.assert_frame_equal(src, before, check_exact=True)
+
+
+def test_floor_pairs_missing_or_invalid_raises():
+    bad = _fc_pairs()
+    bad.loc[1, "future_fc"] = np.nan
+    with pytest.raises(ValueError):
+        r.apply_fc_floor_to_pairs(bad, 15.6)
+    with pytest.raises(ValueError):
+        r.apply_fc_floor_to_pairs(_fc_pairs().drop(columns=["future_fc"]), 15.6)
+    with pytest.raises(ValueError):
+        r.apply_fc_floor_to_pairs(_fc_pairs(), -1.0)
+
+
+def _fc_store() -> pd.DataFrame:
+    from micro_trace.c1.features import compute_causal_variable_trajectory
+    rows = []
+    for pid, fcs in (("A", [4.0, 30.0, np.nan, 10.0]), ("B", [100.0, 2.0, 50.0, 60.0])):
+        lg = np.log10(np.array(fcs) + 1.0)
+        st = compute_causal_variable_trajectory(pd.date_range("2020-01-01", periods=4, freq="10D"), lg, False)
+        for k in range(4):
+            row = {"collection_event_id": f"{pid}{k}", "participant_id": pid,
+                   "event_date": str(pd.Timestamp("2020-01-01") + pd.Timedelta(days=10 * k))[:10],
+                   "fc_value": fcs[k], "fc_log10": lg[k]}
+            row.update({f"fc_log10_{key}": v[k] for key, v in st.items()})
+            rows.append(row)
+    return pd.DataFrame(rows)
+
+
+def test_floor_applied_to_trajectory_fc_history():
+    from micro_trace.c1.features import compute_causal_variable_trajectory
+    store = _fc_store()
+    out = r.apply_fc_floor_to_store(store, 15.6)
+    a = out[out["participant_id"] == "A"]
+    np.testing.assert_allclose(a["fc_value"].to_numpy(), [15.6, 30.0, np.nan, 15.6])
+    exp_log = np.log10(np.array([15.6, 30.0, np.nan, 15.6]) + 1.0)
+    np.testing.assert_allclose(a["fc_log10"].to_numpy(), exp_log)
+    exp = compute_causal_variable_trajectory(pd.date_range("2020-01-01", periods=4, freq="10D"), exp_log, False)
+    for key, v in exp.items():
+        np.testing.assert_allclose(a[f"fc_log10_{key}"].to_numpy(), v, err_msg=key)
+    # previous value at visit 1 is the floored first value, not the raw 4.0
+    assert a["fc_log10_prev"].iloc[1] == pytest.approx(np.log10(16.6))
+    assert a["fc_log10_roll_min"].iloc[3] == pytest.approx(np.log10(16.6))
+
+
+def test_floor_none_leaves_store_unchanged():
+    store = _fc_store()
+    pd.testing.assert_frame_equal(r.apply_fc_floor_to_store(store, None), store, check_exact=True)
+
+
+def test_floor_store_does_not_change_other_rows():
+    store = _fc_store()
+    out = r.apply_fc_floor_to_store(store, 15.6)
+    np.testing.assert_array_equal(out["collection_event_id"].to_numpy(), store["collection_event_id"].to_numpy())
+    assert out.loc[store["fc_value"] >= 15.6, "fc_value"].equals(store.loc[store["fc_value"] >= 15.6, "fc_value"])
+
+
+def test_load_dev_pairs_floor_real_cohort_counts_and_target():
+    base = r.load_dev_pairs(None, "ibd")
+    fl = r.load_dev_pairs(None, "ibd", fc_floor=15.6)
+    assert (len(fl), fl["participant_id"].nunique()) == (286, 56)
+    assert (fl["index_fc_same_day"] >= 15.6).all() and (fl["future_fc"] >= 15.6).all()
+    assert (fl["index_log10_fc_same_day"] >= np.log10(16.6) - 1e-12).all()
+    low = base["index_fc_same_day"] < 15.6
+    assert low.any() and (fl.loc[low, "index_fc_same_day"] == 15.6).all()
+    np.testing.assert_array_equal(fl.loc[~low, "index_log10_fc_same_day"], base.loc[~low, "index_log10_fc_same_day"])
+    np.testing.assert_allclose(fl["future_log10_fc_plus_1"], np.log10(fl["future_fc"] + 1.0))
+    assert base["pair_id"].tolist() == fl["pair_id"].tolist()
+
+
+def test_feature_context_floor_only_dev_participants_and_runlog_field(tmp_path):
+    dev = r.load_dev_pairs(None, "ibd")
+    ctx = r.load_feature_context(None, dev, fc_floor=15.6)
+    assert set(ctx.visit_store_df["participant_id"]) <= set(dev["participant_id"])
+    fc = ctx.visit_store_df["fc_value"].dropna()
+    assert (fc >= 15.6).all()
+    assert ctx.visit_store_df["fc_log10_roll_min"].dropna().min() >= np.log10(16.6) - 1e-12
+    log = r.run_c1_v2(None, ["ibd"], arms=[], max_outer_folds=1, out_dir=tmp_path, fc_floor=15.6, tag="t")
+    assert log["fc_floor"] == 15.6 and log["tag"] == "t"
+    assert r.run_c1_v2(None, ["ibd"], arms=[], max_outer_folds=1, out_dir=tmp_path)["fc_floor"] is None

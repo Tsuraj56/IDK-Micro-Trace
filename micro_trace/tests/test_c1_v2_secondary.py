@@ -267,3 +267,20 @@ def test_probability_oof_nested_arm_runs_on_matrix_features():
     dev = prob_dev(n_part=15)
     tab, recs = r.probability_oof("MX", dev, make_transformer=matrix_factory(dev), outer_folds=[0])
     assert set(tab["model_id"]) == {"MX__nested"} and len(recs) == 1
+
+
+def test_attn_requested_with_mixed_arms_runs_only_on_trajectory_arms(monkeypatch):
+    calls = []
+
+    def fake_attn(arm, dev, fold, ctx, ibd_only=True):
+        calls.append(arm)
+        return pd.DataFrame(columns=r.OOF_COLUMNS), {"arm": arm, "outer_fold": fold, "model": "MicroTrace-Attn"}
+
+    monkeypatch.setattr(r, "run_attn_fold", fake_attn)
+    monkeypatch.setattr(r, "run_outer_fold", lambda arm, dev, fold, make: (pd.DataFrame(columns=r.OOF_COLUMNS), {"arm": arm, "outer_fold": fold}))
+    dev = make_dev("linear", n_part=10)
+    for arm in ("M1", "M1_traj", "M5"):
+        r._task(arm, "ibd", 0, dev, None, ("attn",))
+    assert calls == ["M1_traj", "M5"]
+    with pytest.raises(ValueError, match="none of them"):
+        r.run_c1_v2(None, ["ibd"], arms=["M1"], secondary=["attn"], out_dir="unused")

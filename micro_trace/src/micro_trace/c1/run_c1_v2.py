@@ -38,6 +38,7 @@ from sklearn.preprocessing import StandardScaler
 
 from micro_trace.c1.features import (
     C1FeaturePipeline,
+    compute_causal_variable_trajectory,
     default_guilds_cfg,
     load_and_align_omics_tables,
 )
@@ -119,11 +120,69 @@ def _validate_dev_frame(dev: pd.DataFrame, test_ids: set[str], population: str) 
         raise AssertionError("pair_id is not unique")
 
 
-def load_dev_pairs(cfg_path: str | Path | None = None, population: str = "ibd") -> pd.DataFrame:
+def _check_fc_floor(fc_floor: float) -> float:
+    floor = float(fc_floor)
+    if not np.isfinite(floor) or floor <= 0.0:
+        raise ValueError(f"fc_floor must be a finite positive ug/g value, got {fc_floor!r}")
+    return floor
+
+
+def apply_fc_floor_to_pairs(df: pd.DataFrame, fc_floor: float | None) -> pd.DataFrame:
+    """P-1 (Amendment 1 s.11.2): index and next-visit FC (ug/g) below `fc_floor` are set to it before log10(FC+1).
+
+    Returns a copy; `None` returns the input unchanged. Missing or non-finite FC raises. Call only on
+    development rows.
+    """
+    if fc_floor is None:
+        return df
+    floor = _check_fc_floor(fc_floor)
+    out = df.copy()
+    for raw_col, log_col in (("index_fc_same_day", "index_log10_fc_same_day"),
+                             ("future_fc", "future_log10_fc_plus_1")):
+        vals = _finite(out, raw_col)
+        floored = np.maximum(vals, floor)
+        out[raw_col] = floored
+        changed = vals < floor  # rows already at or above the floor keep their original log value
+        out.loc[changed, log_col] = np.log10(floored[changed] + 1.0)
+    return out
+
+
+def apply_fc_floor_to_store(store: pd.DataFrame, fc_floor: float | None) -> pd.DataFrame:
+    """P-1 for the visit store: floor `fc_value`, recompute `fc_log10` and every causal `fc_log10_*`
+    trajectory column from the floored history. NaN (no FC at a visit) stays NaN. Returns a copy."""
+    if fc_floor is None:
+        return store
+    floor = _check_fc_floor(fc_floor)
+    for col in ("fc_value", "fc_log10", "event_date", "participant_id", "collection_event_id"):
+        if col not in store.columns:
+            raise ValueError(f"Visit store is missing required column '{col}'")
+    out = store.copy()
+    fc = pd.to_numeric(out["fc_value"], errors="raise").to_numpy(dtype=np.float64)
+    if np.isinf(fc).any():
+        raise ValueError("Visit store fc_value contains infinite values")
+    seen = np.isfinite(fc)
+    out["fc_value"] = np.where(seen, np.maximum(fc, floor), np.nan)
+    out["fc_log10"] = np.where(seen, np.log10(np.where(seen, np.maximum(fc, floor), 1.0) + 1.0), np.nan)
+    dates = pd.to_datetime(out["event_date"])
+    sort_key = out["collection_event_id"].astype(str)
+    for _, grp in out.assign(_d=dates, _k=sort_key).groupby("participant_id", sort=False):
+        grp = grp.sort_values(["_d", "_k"], kind="stable")
+        states = compute_causal_variable_trajectory(grp["_d"], grp["fc_log10"].to_numpy(dtype=np.float64), False)
+        for key, arr in states.items():
+            col = f"fc_log10_{key}"
+            if col not in out.columns:
+                raise ValueError(f"Visit store is missing trajectory column '{col}'")
+            out.loc[grp.index, col] = arr
+    return out
+
+
+def load_dev_pairs(cfg_path: str | Path | None = None, population: str = "ibd",
+                   fc_floor: float | None = None) -> pd.DataFrame:
     """Development consecutive pairs for `population` ("ibd" = CD+UC, "all" = incl. nonIBD).
 
     The ONLY reader of the cohort. Non-development rows are dropped immediately after reading and
     never inspected; the frozen split audit is used only to assert no test participant remains.
+    `fc_floor` (P-1 sensitivity, ug/g) is applied only to the development rows; `None` = FC as reported.
     """
     if population not in EXPECTED_DEV:
         raise ValueError(f"population must be one of {sorted(EXPECTED_DEV)}, got {population!r}")
@@ -140,6 +199,7 @@ def load_dev_pairs(cfg_path: str | Path | None = None, population: str = "ibd") 
     dev["participant_id"] = dev["participant_id"].astype(str)
     _validate_dev_frame(dev, test_ids, population)
     dev["cv_fold"] = dev["cv_fold"].astype(int)
+    dev = apply_fc_floor_to_pairs(dev, fc_floor)  # only after restriction to development participants
     _targets(dev)
     return dev
 
@@ -896,12 +956,16 @@ class FeatureContext:
     guilds_cfg: dict[str, Any]
 
 
-def load_feature_context(cfg_path: str | Path | None, dev_pairs: pd.DataFrame) -> FeatureContext:
-    """Cached omics tables and the visit store restricted to the development participants."""
+def load_feature_context(cfg_path: str | Path | None, dev_pairs: pd.DataFrame,
+                         fc_floor: float | None = None) -> FeatureContext:
+    """Cached omics tables and the visit store restricted to the development participants.
+
+    `fc_floor` (P-1) is applied to the store only after that restriction."""
     paths = resolve_project_paths(cfg_path, strict=True)
     store = load_cached_visit_store(paths.processed_c1_dir)
     store["participant_id"] = store["participant_id"].astype(str)
     store = store.loc[store["participant_id"].isin(set(dev_pairs["participant_id"]))].reset_index(drop=True)
+    store = apply_fc_floor_to_store(store, fc_floor)
     omics = load_and_align_omics_tables(paths.config_path, cache_dir=paths.processed_c1_dir)
     return FeatureContext(store, omics, default_guilds_cfg())
 
@@ -927,7 +991,7 @@ def _task(arm: str, population: str, fold: int, dev_pairs: pd.DataFrame, ctx: Fe
         tables.append(rf)
         records.append({"arm": arm, "outer_fold": fold, "model": "RandomForest", "population": population,
                         "wall_seconds": round(time.perf_counter() - t0, 2)})
-    if "attn" in secondary:
+    if "attn" in secondary and arm in ATTN_ARMS:  # Attn is defined only on the trajectory arms
         at, ar = run_attn_fold(arm, dev_pairs, fold, ctx, ibd_only=ibd_only)
         at["population"] = population
         ar["population"] = population
@@ -957,6 +1021,7 @@ def run_c1_v2(
     cfg_path: str | Path | None = None, populations: Sequence[str] = ("ibd", "all"),
     arms: Sequence[str] = ARMS, max_outer_folds: int | None = None, n_jobs: int = 1,
     out_dir: str | Path | None = None, secondary: Sequence[str] = (), probability: Sequence[str] = (),
+    fc_floor: float | None = None, tag: str | None = None,
 ) -> dict[str, Any]:
     """Run baselines + nested arms (+ secondary models, + probability pipelines); write OOF tables and log."""
     bad = sorted(set(arms) - set(ARMS))
@@ -966,9 +1031,8 @@ def run_c1_v2(
     if bad_sec:
         raise ValueError(f"Unknown secondary models: {bad_sec}")
     if "attn" in secondary:
-        bad_attn = sorted(set(arms) - set(ATTN_ARMS))
-        if bad_attn:
-            raise ValueError(f"MicroTrace-Attn runs only on {ATTN_ARMS}; incompatible --arms: {bad_attn}")
+        if not set(arms) & set(ATTN_ARMS):
+            raise ValueError(f"MicroTrace-Attn runs only on {ATTN_ARMS}; none of them is in --arms {list(arms)}")
     bad_prob = sorted(set(probability) - set(BASELINES) - set(ARMS))
     if bad_prob:
         raise ValueError(f"Unknown probability model specs: {bad_prob}")
@@ -981,12 +1045,12 @@ def run_c1_v2(
     prob_tables: list[pd.DataFrame] = []
     prob_records: list[dict[str, Any]] = []
     for pop in populations:
-        dev = load_dev_pairs(cfg_path, pop)
+        dev = load_dev_pairs(cfg_path, pop, fc_floor)
         folds = list(range(N_OUTER_FOLDS if max_outer_folds is None else max_outer_folds))
         base = baseline_oof(dev, folds)
         base["population"] = pop
         tables.append(base)
-        ctx = load_feature_context(cfg_path, dev)
+        ctx = load_feature_context(cfg_path, dev, fc_floor)
         jobs = [(arm, pop, k) for arm in arms for k in folds]
         results = Parallel(n_jobs=n_jobs)(delayed(_task)(a, pop, k, dev, ctx, secondary) for a, pop, k in jobs)
         for tbls, recs in results:
@@ -1009,6 +1073,7 @@ def run_c1_v2(
     log = {
         "seed": SEED, "populations": list(populations), "arms": list(arms), "max_outer_folds": max_outer_folds,
         "n_jobs": n_jobs, "tie_band": TIE_BAND, "secondary": list(secondary), "probability_models": list(probability),
+        "fc_floor": fc_floor, "tag": tag,
         "records": records, "metrics_pooled_oof": metrics, "n_oof_rows": int(len(oof)),
     }
     if prob_tables:
@@ -1036,9 +1101,12 @@ def main(argv: Sequence[str] | None = None) -> None:
     ap.add_argument("--n-jobs", type=int, default=1)
     ap.add_argument("--out-dir", default=None)
     ap.add_argument("--cfg", default=None)
+    ap.add_argument("--fc-floor", type=float, default=None,
+                    help="P-1 sensitivity: set FC (ug/g) below this value to it before log10(FC+1)")
+    ap.add_argument("--tag", default=None, help="free-text label written to the run log")
     a = ap.parse_args(argv)
     log = run_c1_v2(a.cfg, a.populations, a.arms, a.max_outer_folds, a.n_jobs, a.out_dir,
-                 a.secondary, a.probability)
+                 a.secondary, a.probability, a.fc_floor, a.tag)
     print(f"done: {log['n_oof_rows']} OOF rows in {log['wall_seconds']} s")
 
 
