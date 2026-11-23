@@ -220,7 +220,7 @@ def test_microtrace_attn_trainer_fit_and_predict():
         target_mode="delta",
         device=torch.device("cpu"),
     )
-    trainer_l1.fit(train_data, delta_train)
+    trainer_l1.fit_fixed_epochs(train_data, delta_train, 3)
     preds_l1 = trainer_l1.predict(train_data)
     assert preds_l1.shape == (B,)
     assert np.isfinite(preds_l1).all()
@@ -235,7 +235,7 @@ def test_microtrace_attn_trainer_fit_and_predict():
         target_mode="delta",
         device=torch.device("cpu"),
     )
-    trainer_smooth.fit(train_data, delta_train)
+    trainer_smooth.fit_fixed_epochs(train_data, delta_train, 3)
     preds_smooth = trainer_smooth.predict(train_data)
     assert preds_smooth.shape == (B,)
     assert np.isfinite(preds_smooth).all()
@@ -382,7 +382,7 @@ def test_microtrace_attn_inner_val_isolation(tmp_path):
 
     for i, pid in enumerate(pids):
         diag = "CD" if i % 2 == 0 else "UC"
-        for v in range(2):
+        for v in range(3):
             cid = f"{pid}_C{v+1}"
             sid = sample_ids[(i * 2 + v) % len(sample_ids)]
             fc = 50.0 + 5.0 * i + v
@@ -404,19 +404,20 @@ def test_microtrace_attn_inner_val_isolation(tmp_path):
                 "shannon_species": 2.5,
                 "guild_scfa_butyrate_log": 1.0,
             })
-        next_fc = 55.0 + 5.0 * i
+        # index at the second visit so that every training pair has a prior visit (causal trajectories)
+        next_fc = 57.0 + 5.0 * i
         pair_rows.append({
             "pair_id": f"{pid}__pair",
             "participant_id": pid,
             "diagnosis": diag,
             "is_ibd": True,
-            "index_collection_event": f"{pid}_C1",
-            "index_date": "2020-01-01",
-            "index_mgx_sample_id": f"SMP_{(i*2)%len(sample_ids)}",
-            "index_log10_fc": np.log10(50.0 + 5.0 * i + 1.0),
-            "index_log10_fc_same_day": np.log10(50.0 + 5.0 * i + 1.0),
-            "future_collection_event": f"{pid}_C2",
-            "future_date": "2020-01-15",
+            "index_collection_event": f"{pid}_C2",
+            "index_date": "2020-01-15",
+            "index_mgx_sample_id": f"SMP_{(i*2+1)%len(sample_ids)}",
+            "index_log10_fc": np.log10(51.0 + 5.0 * i + 1.0),
+            "index_log10_fc_same_day": np.log10(51.0 + 5.0 * i + 1.0),
+            "future_collection_event": f"{pid}_C3",
+            "future_date": "2020-01-29",
             "future_fc": next_fc,
             "future_log10_fc_plus_1": np.log10(next_fc + 1.0),
             "elapsed_days": 14,

@@ -26,8 +26,10 @@ RETIRED_ARMS = ["M0", "B3", "B4", "M_guild", "M_guild_delta"]
 
 SEQ_QC = ["reads_filtered_log10", "reads_filtered_is_missing", "reads_human_frac", "reads_human_is_missing"]
 COUNTERS = ["has_prior_visit", "n_visits_up_to_index", "days_since_first_visit", "days_since_prev_visit"]
-SUFFIXES = ["prev", "delta", "logratio", "velocity", "roll_mean", "roll_std", "roll_min", "roll_max", "roll_slope"]
-BC_NAMES = ["bray_curtis_from_prev_mgx", "days_since_prev_mgx"]
+EIGHT = ["prev", "delta", "velocity", "roll_mean", "roll_std", "roll_min", "roll_max", "roll_slope"]
+LOGRATIO_VARS = ("hbi", "sccai", "shannon_species")  # the only variables with a log-ratio (s.4.3)
+SUFFIXES = EIGHT + ["logratio", "traj_is_missing"]  # every suffix a trajectory name may carry
+BC_NAMES = ["bray_curtis_from_prev_mgx", "days_since_prev_mgx", "bray_curtis_is_missing"]
 DIVERSITY = ["shannon_species", "simpson_species", "species_richness"]
 CLINICAL_TRAJ_VARS = ["fc_log10", "hbi", "sccai"]
 
@@ -141,8 +143,15 @@ def is_trajectory(n: str) -> bool:
     return any(n == f"{v}_{s}" for v in CLINICAL_TRAJ_VARS + DIVERSITY[:1] + GUILD_COLS for s in SUFFIXES)
 
 
-def traj_names(vars_):
-    return [f"{v}_{s}" for v in vars_ for s in SUFFIXES]
+def traj_names(vars_, logratio_vars=()):
+    """Per variable: eight suffixes (+ logratio after delta for logratio vars) + its missing indicator."""
+    out = []
+    for v in vars_:
+        sufs = list(EIGHT)
+        if v in logratio_vars:
+            sufs.insert(2, "logratio")
+        out += [f"{v}_{s}" for s in sufs] + [f"{v}_traj_is_missing"]
+    return out
 
 
 # ------------------------------------------------------------------ arm registry
@@ -189,8 +198,9 @@ def test_exact_feature_lists_per_arm(data):
     assert p4.feature_names_.count("is_zero_sum_or_missing_omics") == 1
     dyn = CLINICAL_TRAJ_VARS + ["shannon_species"] + taxonomic_guild_columns(GUILDS) + functional_guild_columns(GUILDS)
     expected_m5 = (
-        p4.feature_names_ + BC_NAMES + COUNTERS + traj_names(dyn)
-        + [f"delta_{s}" for s in p5.top_species_for_delta_] + [f"delta_{p}" for p in p5.top_pathways_for_delta_]
+        p4.feature_names_ + BC_NAMES + COUNTERS + traj_names(dyn, LOGRATIO_VARS)
+        + [f"delta_{s}" for s in p5.top_species_for_delta_] + ["delta_species_is_missing"]
+        + [f"delta_{p}" for p in p5.top_pathways_for_delta_] + ["delta_pathways_is_missing"]
     )
     assert p5.feature_names_ == expected_m5
     for pipe in pipes.values():

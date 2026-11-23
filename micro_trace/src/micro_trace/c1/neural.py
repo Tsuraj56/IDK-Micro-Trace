@@ -7,10 +7,11 @@ module lazily, only when running MicroTrace-Attn (requires the `neural` extra).
 
 from __future__ import annotations
 
-import logging
+import os
+import random
+from typing import Any
 
 import numpy as np
-import pandas as pd
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -173,23 +174,53 @@ class MicroTraceAttn(nn.Module):
         return skip_pred + self.residual_scale * latent_correction
 
 
+MAX_EPOCHS: int = 35  # epochs ceiling == the fixed cosine horizon T_max (Amendment s.4.5)
+_COSINE_ETA_MIN: float = 1e-5
+
+
+def set_deterministic(seed: int, device: torch.device | None = None) -> None:
+    """Seed every RNG and force deterministic algorithms (CPU execution, Amendment s.4.5).
+
+    `torch.use_deterministic_algorithms(True)` raises on any op without a deterministic
+    implementation. `CUBLAS_WORKSPACE_CONFIG` is required by PyTorch only for CUDA/cuBLAS, so it
+    is set only when a CUDA device is explicitly used.
+    """
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if device is not None and device.type == "cuda":
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        torch.cuda.manual_seed_all(seed)
+    torch.use_deterministic_algorithms(True)
+
+
 class MicroTraceAttnTrainer:
-    """Standardized training harness for MicroTraceAttn with early stopping and device dispatch."""
+    """Training harness for MicroTraceAttn (Amendment s.4.5).
+
+    `fit` trains on an inner split and records `best_epoch_` (lowest inner-validation MAE); it never
+    restores a best state, so the fitted model is not used for scoring. A fresh trainer then calls
+    `fit_fixed_epochs` on 100% of the outer training fold for exactly `best_epoch_` epochs under the
+    same fixed `CosineAnnealingLR(T_max=35)`. `device=None` means CPU; CUDA only when passed explicitly.
+    """
 
     def __init__(
         self,
-        embed_dim: int = 64,
+        embed_dim: int = 48,
         num_heads: int = 4,
-        dropout: float = 0.1,
+        dropout: float = 0.15,
         lr: float = 1e-3,
-        weight_decay: float = 1e-4,
-        epochs: int = 45,
+        weight_decay: float = 1e-3,
+        epochs: int = 35,
         batch_size: int = 32,
-        loss_type: str = "smooth_l1",
-        target_mode: str = "level",
-        device: torch.device | None = None,
+        loss_type: str = "l1",
+        target_mode: str = "delta",
         random_state: int = 42,
+        device: torch.device | None = None,
     ) -> None:
+        if not 1 <= epochs <= MAX_EPOCHS:
+            raise ValueError(f"epochs must be in [1, {MAX_EPOCHS}] (fixed cosine T_max=35); got {epochs}")
+        if loss_type not in ("l1", "smooth_l1", "huber", "mse"):
+            raise ValueError(f"Unknown loss_type {loss_type!r}")
         self.embed_dim = embed_dim
         self.num_heads = num_heads
         self.dropout = dropout
@@ -199,22 +230,34 @@ class MicroTraceAttnTrainer:
         self.batch_size = batch_size
         self.loss_type = loss_type
         self.target_mode = target_mode
-        self.device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
         self.random_state = random_state
+        self.device_: torch.device = torch.device("cpu") if device is None else torch.device(device)
         self.model_: MicroTraceAttn | None = None
         self.history_: list[dict[str, float]] = []
+        self.best_epoch_: int | None = None
+        self.n_train_: int | None = None
 
-    def fit(
+    # ------------------------------------------------------------------ internals
+    def _loss_fn(self) -> nn.Module:
+        if self.loss_type == "l1":
+            return nn.L1Loss()
+        if self.loss_type in ("smooth_l1", "huber"):
+            return nn.SmoothL1Loss(beta=0.05)
+        return nn.MSELoss()
+
+    def _train(
         self,
         train_data: dict[str, np.ndarray],
         y_train: np.ndarray,
-        val_data: dict[str, np.ndarray] | None = None,
-        y_val: np.ndarray | None = None,
-        init_state_dict: dict[str, torch.Tensor] | None = None,
-    ) -> MicroTraceAttnTrainer:
-        torch.manual_seed(self.random_state)
-        np.random.seed(self.random_state)
-
+        n_epochs: int,
+        init_state_dict: dict[str, torch.Tensor] | None,
+        val_data: dict[str, np.ndarray] | None,
+        y_val: np.ndarray | None,
+    ) -> None:
+        """Train a fresh model for `n_epochs` epochs; records `history_` (and val MAE if given)."""
+        if len(y_train) != len(train_data["seq_features"]):
+            raise ValueError("y_train length does not match train_data")
+        set_deterministic(self.random_state, self.device_)
         d_seq = train_data["seq_features"].shape[2]
         d_anchor = train_data["static_anchor"].shape[1]
         d_omics = train_data["current_omics"].shape[1]
@@ -227,86 +270,86 @@ class MicroTraceAttnTrainer:
             num_heads=self.num_heads,
             dropout=self.dropout,
             target_mode=self.target_mode,
-        ).to(self.device)
-
+        ).to(self.device_)
         if init_state_dict is not None:
-            self.model_.load_state_dict({k: v.to(self.device) for k, v in init_state_dict.items()})
+            self.model_.load_state_dict({k: v.to(self.device_) for k, v in init_state_dict.items()})
 
-        optimizer = torch.optim.AdamW(
-            self.model_.parameters(),
-            lr=self.lr,
-            weight_decay=self.weight_decay,
+        optimizer = torch.optim.AdamW(self.model_.parameters(), lr=self.lr, weight_decay=self.weight_decay)
+        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=35, eta_min=_COSINE_ETA_MIN)
+        loss_fn = self._loss_fn()
+
+        dataset = TensorDataset(
+            torch.from_numpy(train_data["seq_features"]).float(),
+            torch.from_numpy(train_data["seq_time_deltas"]).float(),
+            torch.from_numpy(train_data["seq_mask"]).bool(),
+            torch.from_numpy(train_data["static_anchor"]).float(),
+            torch.from_numpy(train_data["current_omics"]).float(),
+            torch.from_numpy(np.asarray(y_train)).float(),
         )
-        scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(
-            optimizer, T_max=self.epochs, eta_min=1e-5
+        loader = DataLoader(
+            dataset,
+            batch_size=self.batch_size,
+            shuffle=True,
+            generator=torch.Generator().manual_seed(self.random_state),
         )
 
-        if self.loss_type == "l1":
-            loss_fn = nn.L1Loss()
-        elif self.loss_type in ("smooth_l1", "huber"):
-            loss_fn = nn.SmoothL1Loss(beta=0.05)
-        else:
-            loss_fn = nn.MSELoss()
-
-        # Prepare PyTorch Tensors
-        t_seq = torch.from_numpy(train_data["seq_features"]).float()
-        t_dt = torch.from_numpy(train_data["seq_time_deltas"]).float()
-        t_mask = torch.from_numpy(train_data["seq_mask"]).bool()
-        t_anc = torch.from_numpy(train_data["static_anchor"]).float()
-        t_om = torch.from_numpy(train_data["current_omics"]).float()
-        t_y = torch.from_numpy(y_train).float()
-
-        dataset = TensorDataset(t_seq, t_dt, t_mask, t_anc, t_om, t_y)
-        loader = DataLoader(dataset, batch_size=self.batch_size, shuffle=True)
-
-        best_val_mae = float("inf")
-        best_state = None
+        self.n_train_ = len(dataset)
         self.history_ = []
-
-        for epoch in range(1, self.epochs + 1):
+        for epoch in range(1, n_epochs + 1):
             self.model_.train()
-            train_loss = 0.0
-            n_batches = 0
-
+            epoch_lr = float(optimizer.param_groups[0]["lr"])
+            train_loss, n_batches = 0.0, 0
             for b_seq, b_dt, b_mask, b_anc, b_om, b_y in loader:
-                b_seq = b_seq.to(self.device)
-                b_dt = b_dt.to(self.device)
-                b_mask = b_mask.to(self.device)
-                b_anc = b_anc.to(self.device)
-                b_om = b_om.to(self.device)
-                b_y = b_y.to(self.device)
-
                 optimizer.zero_grad()
-                pred = self.model_(b_seq, b_dt, b_mask, b_anc, b_om)
-                loss = loss_fn(pred, b_y)
+                pred = self.model_(
+                    b_seq.to(self.device_), b_dt.to(self.device_), b_mask.to(self.device_),
+                    b_anc.to(self.device_), b_om.to(self.device_),
+                )
+                loss = loss_fn(pred, b_y.to(self.device_))
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(self.model_.parameters(), max_norm=1.0)
                 optimizer.step()
-
                 train_loss += float(loss.item())
                 n_batches += 1
-
             scheduler.step()
-            train_loss /= max(n_batches, 1)
 
-            # Evaluate validation if available
-            val_mae = 0.0
+            record: dict[str, float] = {"epoch": epoch, "train_loss": train_loss / n_batches, "lr": epoch_lr}
             if val_data is not None and y_val is not None:
-                val_preds = self.predict(val_data)
-                val_mae = float(np.mean(np.abs(val_preds - y_val)))
-                if val_mae < best_val_mae:
-                    best_val_mae = val_mae
-                    best_state = {k: v.cpu().clone() for k, v in self.model_.state_dict().items()}
+                record["val_mae"] = float(np.mean(np.abs(self.predict(val_data) - np.asarray(y_val))))
+            self.history_.append(record)
 
-            self.history_.append({
-                "epoch": epoch,
-                "train_loss": round(train_loss, 5),
-                "val_mae": round(val_mae, 4) if val_data is not None else 0.0,
-            })
+    # ------------------------------------------------------------------ public API
+    def fit(
+        self,
+        train_data: dict[str, np.ndarray],
+        y_train: np.ndarray,
+        val_data: dict[str, np.ndarray],
+        y_val: np.ndarray,
+        init_state_dict: dict[str, torch.Tensor] | None = None,
+    ) -> MicroTraceAttnTrainer:
+        """Train `epochs` epochs and record `best_epoch_` (1-based, lowest inner val MAE, ties -> earliest).
 
-        if best_state is not None:
-            self.model_.load_state_dict({k: v.to(self.device) for k, v in best_state.items()})
+        No best-state restore: the model after `fit` is the last-epoch model and must not be used
+        for scoring; use `fit_attn_inner_select_then_refit`.
+        """
+        if val_data is None or y_val is None:
+            raise ValueError("fit requires inner validation data (val_data, y_val)")
+        self._train(train_data, y_train, self.epochs, init_state_dict, val_data, y_val)
+        self.best_epoch_ = int(np.argmin([h["val_mae"] for h in self.history_])) + 1
+        return self
 
+    def fit_fixed_epochs(
+        self,
+        train_data: dict[str, np.ndarray],
+        y_train: np.ndarray,
+        n_epochs: int,
+        init_state_dict: dict[str, torch.Tensor] | None = None,
+    ) -> MicroTraceAttnTrainer:
+        """Fresh model, same seeds and fixed cosine schedule, stopped after `n_epochs`; no validation data."""
+        if not 1 <= n_epochs <= MAX_EPOCHS:
+            raise ValueError(f"n_epochs must be in [1, {MAX_EPOCHS}]; got {n_epochs}")
+        self.best_epoch_ = None
+        self._train(train_data, y_train, n_epochs, init_state_dict, None, None)
         return self
 
     def get_state_dict(self) -> dict[str, torch.Tensor]:
@@ -319,12 +362,41 @@ class MicroTraceAttnTrainer:
             raise RuntimeError("MicroTraceAttnTrainer must be fitted before predict()")
 
         self.model_.eval()
-        t_seq = torch.from_numpy(test_data["seq_features"]).float().to(self.device)
-        t_dt = torch.from_numpy(test_data["seq_time_deltas"]).float().to(self.device)
-        t_mask = torch.from_numpy(test_data["seq_mask"]).bool().to(self.device)
-        t_anc = torch.from_numpy(test_data["static_anchor"]).float().to(self.device)
-        t_om = torch.from_numpy(test_data["current_omics"]).float().to(self.device)
+        t_seq = torch.from_numpy(test_data["seq_features"]).float().to(self.device_)
+        t_dt = torch.from_numpy(test_data["seq_time_deltas"]).float().to(self.device_)
+        t_mask = torch.from_numpy(test_data["seq_mask"]).bool().to(self.device_)
+        t_anc = torch.from_numpy(test_data["static_anchor"]).float().to(self.device_)
+        t_om = torch.from_numpy(test_data["current_omics"]).float().to(self.device_)
 
         with torch.no_grad():
             preds = self.model_(t_seq, t_dt, t_mask, t_anc, t_om)
             return preds.cpu().numpy()
+
+
+def fit_attn_inner_select_then_refit(
+    seq_inner_train: dict[str, np.ndarray],
+    y_inner_train: np.ndarray,
+    seq_inner_val: dict[str, np.ndarray],
+    y_inner_val: np.ndarray,
+    seq_full_train: dict[str, np.ndarray],
+    y_full_train: np.ndarray,
+    *,
+    random_state: int,
+    use_inner_val: bool = True,
+    **trainer_kwargs: Any,
+) -> tuple[MicroTraceAttnTrainer, int]:
+    """Select the stopping epoch on the inner split, then refit a new trainer on the full outer-train fold.
+
+    The outer evaluation fold is deliberately not an argument: it can never enter a fit.
+    Returns (refit trainer ready to score, selected epoch).
+    """
+    if not use_inner_val:
+        raise ValueError("use_inner_val=False is not allowed: the stopping epoch must be chosen on an inner split")
+    selector = MicroTraceAttnTrainer(random_state=random_state, **trainer_kwargs)
+    selector.fit(seq_inner_train, y_inner_train, seq_inner_val, y_inner_val)
+    best_epoch = selector.best_epoch_
+    if best_epoch is None:
+        raise RuntimeError("inner fit did not record best_epoch_")
+    refit = MicroTraceAttnTrainer(random_state=random_state, **trainer_kwargs)
+    refit.fit_fixed_epochs(seq_full_train, y_full_train, best_epoch)
+    return refit, best_epoch

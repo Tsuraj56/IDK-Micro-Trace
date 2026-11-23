@@ -481,6 +481,8 @@ def run_c1_model_benchmark(
         feat_dim = X_dev.shape[1]
         # MicroTrace-Attn consumes sequences, which exist only for the longitudinal arms
         attn_arm = "MicroTrace-Attn" in families and arm in SEQUENCE_ARMS
+        if attn_arm:
+            raise NotImplementedError("use run_c1_v2 (Phase 3): MicroTrace-Attn is not run by the legacy level runner")
 
         fold_data: list[dict[str, Any]] = []
         for fold in range(5):
@@ -495,24 +497,16 @@ def run_c1_model_benchmark(
             y_f_train = y_dev[train_mask]
             y_f_val = y_dev[val_mask]
 
-            seq_f_train = None
-            seq_f_val = None
-            if attn_arm:
-                seq_f_train = fold_pipe.build_causal_sequences(dev_pairs[train_mask], visit_store_df, omics_dict)
-                seq_f_val = fold_pipe.build_causal_sequences(dev_pairs[val_mask], visit_store_df, omics_dict)
-
             fold_data.append({
                 "X_train": X_f_train,
                 "X_val": X_f_val,
                 "y_train": y_f_train,
                 "y_val": y_f_val,
-                "seq_train": seq_f_train,
-                "seq_val": seq_f_val,
             })
 
         for fam_name in families:
-            if fam_name == "MicroTrace-Attn" and not attn_arm:
-                continue  # arm-gated: no sequence input outside M1_traj / M5 (Amendment s.4.5)
+            if fam_name == "MicroTrace-Attn":
+                continue  # arm-gated: no sequence input outside M1_traj / M5 (Amendment s.4.5); raised above for those
             fold_maes: list[float] = []
             fold_rmses: list[float] = []
             fold_r2s: list[float] = []
@@ -524,17 +518,10 @@ def run_c1_model_benchmark(
                 y_f_train = f_info["y_train"]
                 y_f_val = f_info["y_val"]
 
-                if fam_name == "MicroTrace-Attn":
-                    from micro_trace.c1.neural import MicroTraceAttnTrainer
-
-                    trainer = MicroTraceAttnTrainer(epochs=epochs_attn, random_state=42 + fold_idx)
-                    trainer.fit(f_info["seq_train"], y_f_train, val_data=f_info["seq_val"], y_val=y_f_val)
-                    preds_val = trainer.predict(f_info["seq_val"])
-                else:
-                    model_cls = MODEL_FAMILIES[fam_name]
-                    model = model_cls()
-                    model.fit(X_f_train, y_f_train)
-                    preds_val = model.predict(X_f_val)
+                model_cls = MODEL_FAMILIES[fam_name]
+                model = model_cls()
+                model.fit(X_f_train, y_f_train)
+                preds_val = model.predict(X_f_val)
 
                 f_metrics = compute_regression_metrics(y_f_val, preds_val)
                 fold_maes.append(f_metrics["mae"])
@@ -740,28 +727,28 @@ def run_c1_delta_benchmark(
             # MicroTrace-Attn consumes sequences, which exist only for the longitudinal arms
             needs_attn = any("MicroTrace-Attn" in f for f in families) and arm in SEQUENCE_ARMS
             if needs_attn:
-                if use_inner_val:
-                    train_df = dev_pairs[train_mask].copy()
-                    train_pids = np.unique(train_df["participant_id"].values)
-                    rng = np.random.default_rng(42 + fold)
-                    val_pids = set(rng.choice(train_pids, size=max(1, int(len(train_pids) * 0.2)), replace=False))
-                    inner_train_mask = ~train_df["participant_id"].isin(val_pids).to_numpy()
-                    inner_val_mask = train_df["participant_id"].isin(val_pids).to_numpy()
+                if not use_inner_val:
+                    raise ValueError("use_inner_val=False is not allowed for MicroTrace-Attn (Amendment s.4.5)")
+                train_df = dev_pairs[train_mask].copy()
+                train_pids = np.unique(train_df["participant_id"].values)
+                rng = np.random.default_rng(42 + fold)
+                val_pids = set(rng.choice(train_pids, size=max(1, int(len(train_pids) * 0.2)), replace=False))
+                inner_train_mask = ~train_df["participant_id"].isin(val_pids).to_numpy()
+                inner_val_mask = train_df["participant_id"].isin(val_pids).to_numpy()
 
-                    # Inner pipeline fitted strictly on inner train participants
-                    inner_pipe = C1FeaturePipeline(arm=arm, prevalence_threshold=0.10)
-                    inner_pipe.fit(train_df[inner_train_mask], visit_store_df, omics_dict)
+                # Inner pipeline fitted strictly on inner train participants
+                inner_pipe = C1FeaturePipeline(arm=arm, prevalence_threshold=0.10)
+                inner_pipe.fit(train_df[inner_train_mask], visit_store_df, omics_dict)
 
-                    seq_inner_train = inner_pipe.build_causal_sequences(train_df[inner_train_mask], visit_store_df, omics_dict)
-                    seq_inner_val = inner_pipe.build_causal_sequences(train_df[inner_val_mask], visit_store_df, omics_dict)
-                    # Outer evaluation sequences built using the inner_pipe
-                    seq_f_val = inner_pipe.build_causal_sequences(dev_pairs[val_mask], visit_store_df, omics_dict)
+                seq_inner_train = inner_pipe.build_causal_sequences(train_df[inner_train_mask], visit_store_df, omics_dict)
+                seq_inner_val = inner_pipe.build_causal_sequences(train_df[inner_val_mask], visit_store_df, omics_dict)
+                delta_inner_train = delta_dev[train_mask][inner_train_mask]
+                delta_inner_val = delta_dev[train_mask][inner_val_mask]
 
-                    delta_inner_train = delta_dev[train_mask][inner_train_mask]
-                    delta_inner_val = delta_dev[train_mask][inner_val_mask]
-                else:
-                    seq_f_train = fold_pipe.build_causal_sequences(dev_pairs[train_mask], visit_store_df, omics_dict)
-                    seq_f_val = fold_pipe.build_causal_sequences(dev_pairs[val_mask], visit_store_df, omics_dict)
+                # Refit and scoring sequences come from the pipeline fitted on 100% of the outer
+                # training fold (the inner pipeline is used only to choose the stopping epoch)
+                seq_f_train = fold_pipe.build_causal_sequences(dev_pairs[train_mask], visit_store_df, omics_dict)
+                seq_f_val = fold_pipe.build_causal_sequences(dev_pairs[val_mask], visit_store_df, omics_dict)
 
             fold_data.append({
                 "X_train": X_f_train,
@@ -798,31 +785,22 @@ def run_c1_delta_benchmark(
                 y_idx_val = f_info["y_idx_val"]
 
                 if "MicroTrace-Attn" in fam_name:
-                    from micro_trace.c1.neural import MicroTraceAttnTrainer
+                    from micro_trace.c1.neural import fit_attn_inner_select_then_refit
 
                     loss_mode = "l1" if "-L1" in fam_name else "smooth_l1"
-                    trainer = MicroTraceAttnTrainer(
-                        embed_dim=48,
-                        num_heads=4,
+                    trainer, _best_epoch = fit_attn_inner_select_then_refit(
+                        f_info["seq_inner_train"],
+                        f_info["delta_inner_train"],
+                        f_info["seq_inner_val"],
+                        f_info["delta_inner_val"],
+                        f_info["seq_train"],
+                        delta_train,
+                        random_state=42 + fold_idx,
+                        use_inner_val=use_inner_val,
                         epochs=epochs_attn,
                         loss_type=loss_mode,
                         target_mode="delta",
-                        random_state=42 + fold_idx,
                     )
-                    if use_inner_val and f_info["seq_inner_train"] is not None:
-                        trainer.fit(
-                            f_info["seq_inner_train"],
-                            f_info["delta_inner_train"],
-                            val_data=f_info["seq_inner_val"],
-                            y_val=f_info["delta_inner_val"],
-                        )
-                    else:
-                        trainer.fit(
-                            f_info["seq_train"],
-                            delta_train,
-                            val_data=None,
-                            y_val=None,
-                        )
                     pred_delta = trainer.predict(f_info["seq_val"])
                 elif fam_name in ("ElasticNetCV", "ElasticNet"):
                     model = ElasticNetBenchmark(cv=3, random_state=42 + fold_idx)

@@ -63,9 +63,12 @@ SEQ_QC_FEATURES: list[str] = [
 TRAJ_COUNTER_FEATURES: list[str] = [
     "has_prior_visit", "n_visits_up_to_index", "days_since_first_visit", "days_since_prev_visit",
 ]
+# Trajectory suffixes shared by every trajectory variable (Amendment s.4.3); `logratio` is NOT one of
+# them: it exists only for TRAJ_LOGRATIO_VARS (non-negative variables), see `_traj_suffixes`.
 TRAJ_SUFFIXES: list[str] = [
-    "prev", "delta", "logratio", "velocity", "roll_mean", "roll_std", "roll_min", "roll_max", "roll_slope",
+    "prev", "delta", "velocity", "roll_mean", "roll_std", "roll_min", "roll_max", "roll_slope",
 ]
+TRAJ_LOGRATIO_VARS: tuple[str, ...] = ("hbi", "sccai", "shannon_species")
 CLINICAL_TRAJ_VARS: list[str] = ["fc_log10", "hbi", "sccai"]
 BRAY_CURTIS_FEATURES: list[str] = ["bray_curtis_from_prev_mgx", "days_since_prev_mgx"]
 DEFAULT_MAX_SEQ_LEN: int = 25
@@ -501,6 +504,76 @@ def compute_bray_curtis(u: np.ndarray, v: np.ndarray) -> float:
     return float(diff_sum / tot_sum)
 
 
+def traj_suffixes(var: str, include_logratio_for: tuple[str, ...] = ()) -> list[str]:
+    """Trajectory suffixes of `var`: the eight shared ones, with `logratio` (after `delta`) only if
+    `var` is in `include_logratio_for` (and, by construction of callers, in TRAJ_LOGRATIO_VARS)."""
+    out = list(TRAJ_SUFFIXES)
+    if var in include_logratio_for:
+        out.insert(out.index("delta") + 1, "logratio")
+    return out
+
+
+def compute_causal_variable_trajectory(
+    event_dates: Any,
+    values: Any,
+    include_logratio: bool,
+) -> dict[str, np.ndarray]:
+    """As-of causal trajectory state of one variable at every visit (Amendment s.4.3).
+
+    `event_dates` are chronologically sorted visit dates and `values` the variable at each visit
+    (NaN = not observed). At visit k only observations at or before k are used:
+      curr  = last observed value; prev = the observation immediately before `last`'s date;
+      delta = last - prev; velocity = delta / max(days(last_date - prev_date), 1)  (never the
+      forecast horizon); logratio = log10((last + 1) / (prev + 1)) only if `include_logratio`
+      (non-negative variables; no abs); roll_* over every observation up to k (roll_std ddof=1,
+      needs >= 2 values; roll_slope = OLS slope per day, needs >= 2 distinct dates).
+    Anything that lacks its required observations is NaN: nothing is carried forward or zero-filled.
+    """
+    dates = pd.to_datetime(pd.Series(list(event_dates))).reset_index(drop=True)
+    vals = np.asarray(values, dtype=np.float64)
+    if len(dates) != len(vals):
+        raise ValueError("event_dates and values must have the same length")
+    n = len(vals)
+    keys = ["curr", "prev", "delta", "velocity", "roll_mean", "roll_std", "roll_min", "roll_max", "roll_slope"]
+    if include_logratio:
+        keys.append("logratio")
+    out = {k: np.full(n, np.nan, dtype=np.float64) for k in keys}
+
+    obs_dates: list[pd.Timestamp] = []
+    obs_vals: list[float] = []
+    for k in range(n):
+        if np.isfinite(vals[k]):
+            obs_dates.append(dates[k])
+            obs_vals.append(float(vals[k]))
+        if not obs_vals:
+            continue
+        last_date, last_val = obs_dates[-1], obs_vals[-1]
+        arr = np.asarray(obs_vals, dtype=np.float64)
+        out["curr"][k] = last_val
+        out["roll_mean"][k] = arr.mean()
+        out["roll_min"][k] = arr.min()
+        out["roll_max"][k] = arr.max()
+        if len(arr) >= 2:
+            out["roll_std"][k] = arr.std(ddof=1)
+        earlier = [i for i, d in enumerate(obs_dates) if d < last_date]
+        if earlier:
+            i_prev = earlier[-1]
+            prev_val = obs_vals[i_prev]
+            out["prev"][k] = prev_val
+            out["delta"][k] = last_val - prev_val
+            out["velocity"][k] = (last_val - prev_val) / max(float((last_date - obs_dates[i_prev]).days), 1.0)
+            if include_logratio:
+                if last_val + 1.0 <= 0.0 or prev_val + 1.0 <= 0.0:
+                    raise ValueError(f"logratio requires values > -1; got last={last_val}, prev={prev_val}")
+                out["logratio"][k] = float(np.log10((last_val + 1.0) / (prev_val + 1.0)))
+            t = np.asarray([(d - obs_dates[0]).days for d in obs_dates], dtype=np.float64)
+            t_diff = t - t.mean()
+            t_ss = float(np.sum(t_diff ** 2))
+            if len(set(obs_dates)) >= 2 and t_ss > 0.0:
+                out["roll_slope"][k] = float(np.sum(t_diff * (arr - arr.mean())) / t_ss)
+    return out
+
+
 def build_visit_trajectory_store(
     meta_df: pd.DataFrame,
     omics_dict: dict[str, pd.DataFrame],
@@ -567,10 +640,13 @@ def build_visit_trajectory_store(
     events: list[dict[str, Any]] = []
     for coll_id, grp in m.groupby(coll_col):
         cid = str(coll_id)
-        pid = str(grp[pid_col].dropna().iloc[0]) if pid_col in grp.columns and len(grp[pid_col].dropna()) > 0 else "UNKNOWN"
-        diag = str(grp[diag_col].dropna().iloc[0]) if diag_col in grp.columns and len(grp[diag_col].dropna()) > 0 else "nonIBD"
-        vid = grp[vid_col].dropna().iloc[0] if vid_col in grp.columns and len(grp[vid_col].dropna()) > 0 else 1
-        wk = grp[wk_col].dropna().iloc[0] if wk_col in grp.columns and len(grp[wk_col].dropna()) > 0 else 0.0
+        for req_col in (pid_col, diag_col, vid_col):
+            if req_col not in grp.columns or grp[req_col].dropna().empty:
+                raise ValueError(f"Collection event {cid}: required column '{req_col}' is missing")
+        pid = str(grp[pid_col].dropna().iloc[0])
+        diag = str(grp[diag_col].dropna().iloc[0])
+        vid = grp[vid_col].dropna().iloc[0]
+        wk = grp[wk_col].dropna().iloc[0] if wk_col in grp.columns and len(grp[wk_col].dropna()) > 0 else np.nan
 
         dts = grp["dt_parsed"].dropna()
         dt_val = dts.iloc[0] if len(dts) > 0 else pd.NaT
@@ -645,21 +721,10 @@ def build_visit_trajectory_store(
             "n_visits_up_to_index": [float(k + 1) for k in range(n_p_visits)],
             "days_since_first_visit": [0.0] * n_p_visits,
             "days_since_prev_visit": [0.0] * n_p_visits,
-            "bray_curtis_from_prev_mgx": [0.0] * n_p_visits,
-            "days_since_prev_mgx": [0.0] * n_p_visits,
+            # NaN when there is no previous MGX sample (never 0)
+            "bray_curtis_from_prev_mgx": [np.nan] * n_p_visits,
+            "days_since_prev_mgx": [np.nan] * n_p_visits,
         }
-
-        for var_name in dyn_vars:
-            traj_data[f"{var_name}_curr"] = [0.0] * n_p_visits
-            traj_data[f"{var_name}_prev"] = [0.0] * n_p_visits
-            traj_data[f"{var_name}_delta"] = [0.0] * n_p_visits
-            traj_data[f"{var_name}_logratio"] = [0.0] * n_p_visits
-            traj_data[f"{var_name}_velocity"] = [0.0] * n_p_visits
-            traj_data[f"{var_name}_roll_mean"] = [0.0] * n_p_visits
-            traj_data[f"{var_name}_roll_std"] = [0.0] * n_p_visits
-            traj_data[f"{var_name}_roll_min"] = [0.0] * n_p_visits
-            traj_data[f"{var_name}_roll_max"] = [0.0] * n_p_visits
-            traj_data[f"{var_name}_roll_slope"] = [0.0] * n_p_visits
 
         first_date = p_sorted.loc[0, "event_date"]
         mgx_history: list[tuple[datetime, np.ndarray]] = []
@@ -685,60 +750,14 @@ def build_visit_trajectory_store(
                     traj_data["days_since_prev_mgx"][k] = dt_mgx
                 mgx_history.append((curr_date, curr_vec))
 
-            # Dynamic variables
-            for var_name in dyn_vars:
-                history_vals = [
-                    (p_sorted.loc[j, "event_date"], float(p_sorted.loc[j, var_name]))
-                    for j in range(k + 1)
-                    if pd.notna(p_sorted.loc[j, var_name]) and np.isfinite(p_sorted.loc[j, var_name])
-                ]
-
-                curr_val = p_sorted.loc[k, var_name]
-                has_curr = pd.notna(curr_val) and np.isfinite(curr_val)
-
-                if history_vals:
-                    prior_vals = [v for v in history_vals if v[0] < curr_date]
-                    if prior_vals:
-                        prev_date_var, prev_val = prior_vals[-1]
-                        dt_prev_var = max(float((curr_date - prev_date_var).days), 1.0)
-                    else:
-                        prev_val = history_vals[0][1]
-                        dt_prev_var = 1.0
-
-                    effective_curr = float(curr_val) if has_curr else prev_val
-                    delta = effective_curr - prev_val
-                    logratio = float(np.log10((abs(effective_curr) + 1.0) / (abs(prev_val) + 1.0)))
-                    velocity = delta / dt_prev_var
-
-                    numeric_series = [v[1] for v in history_vals]
-                    roll_mean = float(np.mean(numeric_series))
-                    roll_std = float(np.std(numeric_series, ddof=1)) if len(numeric_series) >= 2 else 0.0
-                    roll_min = float(np.min(numeric_series))
-                    roll_max = float(np.max(numeric_series))
-
-                    if len(history_vals) >= 2:
-                        t_days = np.array([(v[0] - history_vals[0][0]).days for v in history_vals], dtype=np.float64)
-                        y_arr = np.array(numeric_series, dtype=np.float64)
-                        t_diff = t_days - np.mean(t_days)
-                        y_diff = y_arr - np.mean(y_arr)
-                        t_ss = float(np.sum(t_diff ** 2))
-                        if t_ss > 1e-6:
-                            roll_slope = float(np.sum(t_diff * y_diff) / t_ss)
-                        else:
-                            roll_slope = 0.0
-                    else:
-                        roll_slope = 0.0
-
-                    traj_data[f"{var_name}_curr"][k] = effective_curr
-                    traj_data[f"{var_name}_prev"][k] = prev_val
-                    traj_data[f"{var_name}_delta"][k] = delta
-                    traj_data[f"{var_name}_logratio"][k] = logratio
-                    traj_data[f"{var_name}_velocity"][k] = velocity
-                    traj_data[f"{var_name}_roll_mean"][k] = roll_mean
-                    traj_data[f"{var_name}_roll_std"][k] = roll_std
-                    traj_data[f"{var_name}_roll_min"][k] = roll_min
-                    traj_data[f"{var_name}_roll_max"][k] = roll_max
-                    traj_data[f"{var_name}_roll_slope"][k] = roll_slope
+        # Dynamic variables: as-of causal trajectory state (NaN where observations are lacking)
+        for var_name in dyn_vars:
+            states = compute_causal_variable_trajectory(
+                p_sorted["event_date"], p_sorted[var_name].to_numpy(dtype=np.float64),
+                include_logratio=var_name in TRAJ_LOGRATIO_VARS,
+            )
+            for key, arr in states.items():
+                traj_data[f"{var_name}_{key}"] = [float(x) for x in arr]
 
         p_traj_df = pd.DataFrame(traj_data, index=p_sorted.index)
         p_complete = pd.concat([p_sorted, p_traj_df], axis=1)
@@ -793,6 +812,7 @@ class C1FeaturePipeline:
         self.pathway_pseudocount_: float = 1e-6
         self.top_species_for_delta_: list[str] = []
         self.top_pathways_for_delta_: list[str] = []
+        self.traj_medians_: dict[str, float] = {}
         self.feature_names_: list[str] = []
         self.scaler_mean_: np.ndarray | None = None
         self.scaler_scale_: np.ndarray | None = None
@@ -933,6 +953,10 @@ class C1FeaturePipeline:
 
         self.is_fitted_ = True
 
+        # 3b. Trajectory medians (M1_traj / M5): training pairs only, used to impute + flag
+        if self.arm in SEQUENCE_ARMS:
+            self.traj_medians_ = self._fit_trajectory_medians(train_pairs_df, visit_store_df, omics_dict)
+
         # 4. Fit standard scalers strictly on train_pairs_df
         X_train_raw, names = self._extract_arm_features(train_pairs_df, visit_store_df, omics_dict)
         self.feature_names_ = names
@@ -1057,8 +1081,12 @@ class C1FeaturePipeline:
         pairs_df: pd.DataFrame,
         visit_store_df: pd.DataFrame,
         names: list[str],
+        allow_nan: bool = False,
     ) -> np.ndarray:
-        """Causal store columns at each pair's index visit; the store must cover every pair."""
+        """Causal store columns at each pair's index visit; the store must cover every pair.
+
+        NaN (a trajectory lacking observations) is returned only with `allow_nan=True`; Inf never.
+        """
         if visit_store_df is None or visit_store_df.empty or "collection_event_id" not in visit_store_df.columns:
             raise ValueError(f"Arm {self.arm} requires a non-empty visit_store_df with 'collection_event_id'")
         absent = [n for n in names if n not in visit_store_df.columns]
@@ -1072,18 +1100,10 @@ class C1FeaturePipeline:
         if not_found:
             raise ValueError(f"visit_store_df has no row for index_collection_event {not_found[:5]} (arm {self.arm})")
         vals = by_event.loc[cids.to_numpy(), names].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=np.float64)
-        if not np.isfinite(vals).all():
+        bad = bool(np.isinf(vals).any()) if allow_nan else (not np.isfinite(vals).all())
+        if bad:
             raise ValueError(f"visit_store_df trajectory columns for arm {self.arm} contain NaN/Inf at index visits")
         return vals
-
-    def _extract_m1_traj_block(
-        self,
-        pairs_df: pd.DataFrame,
-        visit_store_df: pd.DataFrame,
-    ) -> tuple[np.ndarray, list[str]]:
-        """M1_traj: visit counters + causal FC/HBI/SCCAI trajectories (no microbiome terms)."""
-        names = list(TRAJ_COUNTER_FEATURES) + [f"{v}_{s}" for v in CLINICAL_TRAJ_VARS for s in TRAJ_SUFFIXES]
-        return self._store_columns_at_index(pairs_df, visit_store_df, names), names
 
     def _extract_clr_block(
         self,
@@ -1203,27 +1223,132 @@ class C1FeaturePipeline:
         names_func = ["is_zero_sum_or_missing_omics"] + clr_names + fguild_names
         return X_func, names_func
 
-    def _extract_m5_trajectory_block(
+    # ------------------------------------------------------------------ trajectory blocks (M1_traj / M5)
+    # A group is (columns, indicator name or None, indicator source column). A group with an indicator
+    # may contain NaN (a trajectory with too few observations); those NaN are imputed with the
+    # training median of the column and the indicator is 1 exactly on those rows.
+    def _trajectory_groups(self) -> list[tuple[list[str], str | None, str | None]]:
+        if self.arm == "M1_traj":
+            groups: list[tuple[list[str], str | None, str | None]] = [(list(TRAJ_COUNTER_FEATURES), None, None)]
+            for v in CLINICAL_TRAJ_VARS:  # M1_traj carries no log-ratio (Amendment s.4.3)
+                groups.append(([f"{v}_{s}" for s in traj_suffixes(v)], f"{v}_traj_is_missing", f"{v}_prev"))
+            return groups
+        if self.arm == "M5":
+            groups = [
+                (list(BRAY_CURTIS_FEATURES), "bray_curtis_is_missing", "bray_curtis_from_prev_mgx"),
+                (list(TRAJ_COUNTER_FEATURES), None, None),
+            ]
+            for v in self.dynamic_vars_:
+                groups.append((
+                    [f"{v}_{s}" for s in traj_suffixes(v, TRAJ_LOGRATIO_VARS)], f"{v}_traj_is_missing", f"{v}_prev",
+                ))
+            if self.top_species_for_delta_:
+                cols = [f"delta_{sp}" for sp in self.top_species_for_delta_]
+                groups.append((cols, "delta_species_is_missing", cols[0]))
+            if self.top_pathways_for_delta_:
+                cols = [f"delta_{pw}" for pw in self.top_pathways_for_delta_]
+                groups.append((cols, "delta_pathways_is_missing", cols[0]))
+            return groups
+        raise ValueError(f"Trajectory blocks exist only for arms {list(SEQUENCE_ARMS)}; got arm {self.arm!r}")
+
+    def _raw_trajectory_columns(
+        self,
+        pairs_df: pd.DataFrame,
+        visit_store_df: pd.DataFrame,
+        omics_dict: dict[str, pd.DataFrame],
+        groups: list[tuple[list[str], str | None, str | None]],
+    ) -> dict[str, np.ndarray]:
+        """Unimputed trajectory columns at each pair's index visit (NaN where observations are lacking)."""
+        all_cols = [c for cols, _, _ in groups for c in cols]
+        store_cols = [c for c in all_cols if not c.startswith("delta_")]
+        mat = self._store_columns_at_index(pairs_df, visit_store_df, store_cols, allow_nan=True)
+        raw = {c: mat[:, j] for j, c in enumerate(store_cols)}
+        if self.arm == "M5":
+            sp_deltas, pw_deltas = self._top_taxa_deltas(pairs_df, visit_store_df, omics_dict)
+            for j, sp in enumerate(self.top_species_for_delta_):
+                raw[f"delta_{sp}"] = sp_deltas[:, j]
+            for j, pw in enumerate(self.top_pathways_for_delta_):
+                raw[f"delta_{pw}"] = pw_deltas[:, j]
+        return raw
+
+    def _fit_trajectory_medians(
+        self,
+        train_pairs_df: pd.DataFrame,
+        visit_store_df: pd.DataFrame,
+        omics_dict: dict[str, pd.DataFrame],
+    ) -> dict[str, float]:
+        """Training-pair medians of every imputable trajectory column (an unobserved column is an error)."""
+        groups = self._trajectory_groups()
+        raw = self._raw_trajectory_columns(train_pairs_df, visit_store_df, omics_dict, groups)
+        medians: dict[str, float] = {}
+        for cols, indicator, _ in groups:
+            if indicator is None:
+                continue
+            for c in cols:
+                observed = raw[c][np.isfinite(raw[c])]
+                if observed.size == 0:
+                    raise ValueError(
+                        f"Training pairs have no observed values for trajectory column '{c}'; "
+                        "no median exists to impute with"
+                    )
+                medians[c] = float(np.median(observed))
+        return medians
+
+    def _extract_trajectory_block(
         self,
         pairs_df: pd.DataFrame,
         visit_store_df: pd.DataFrame,
         omics_dict: dict[str, pd.DataFrame],
     ) -> tuple[np.ndarray, list[str]]:
-        """M5-only block: Bray-Curtis / days since previous MGX, full causal trajectory vectors
-        (ADR-009) and the top-species / top-pathway change terms."""
+        """Arm trajectory block with training-median imputation and explicit missingness indicators."""
+        groups = self._trajectory_groups()
+        raw = self._raw_trajectory_columns(pairs_df, visit_store_df, omics_dict, groups)
+        out_cols: list[np.ndarray] = []
+        names: list[str] = []
+        for cols, indicator, source in groups:
+            if indicator is None:
+                for c in cols:
+                    if not np.isfinite(raw[c]).all():
+                        raise ValueError(f"Trajectory column '{c}' has missing/non-finite values and no indicator")
+                    out_cols.append(raw[c])
+                    names.append(c)
+                continue
+            missing = ~np.isfinite(raw[source])
+            for c in cols:
+                col = raw[c].copy()
+                nan_rows = ~np.isfinite(col)
+                if (nan_rows & ~missing).any():
+                    raise ValueError(f"Trajectory column '{c}' is missing where its indicator '{indicator}' is 0")
+                if c not in self.traj_medians_:
+                    raise RuntimeError(f"No training median fitted for trajectory column '{c}'")
+                col[nan_rows] = self.traj_medians_[c]
+                out_cols.append(col)
+                names.append(c)
+            out_cols.append(missing.astype(np.float64))
+            names.append(indicator)
+        return np.column_stack(out_cols), names
+
+    def _extract_m1_traj_block(
+        self,
+        pairs_df: pd.DataFrame,
+        visit_store_df: pd.DataFrame,
+    ) -> tuple[np.ndarray, list[str]]:
+        """M1_traj: visit counters + causal FC/HBI/SCCAI trajectories (no microbiome terms)."""
+        return self._extract_trajectory_block(pairs_df, visit_store_df, {})
+
+    def _top_taxa_deltas(
+        self,
+        pairs_df: pd.DataFrame,
+        visit_store_df: pd.DataFrame,
+        omics_dict: dict[str, pd.DataFrame],
+    ) -> tuple[np.ndarray, np.ndarray]:
+        """Change in the top species / pathways between the previous and the index MGX sample.
+
+        NaN (never 0) when the index visit or an earlier visit has no usable MGX sample.
+        """
         n_samples = len(pairs_df)
-        traj_feature_names: list[str] = (
-            list(BRAY_CURTIS_FEATURES)
-            + list(TRAJ_COUNTER_FEATURES)
-            + [f"{v}_{s}" for v in self.dynamic_vars_ for s in TRAJ_SUFFIXES]
-        )
-        top_sp_deltas = [f"delta_{sp}" for sp in self.top_species_for_delta_]
-        top_path_deltas = [f"delta_{path}" for path in self.top_pathways_for_delta_]
-        all_traj_names = traj_feature_names + top_sp_deltas + top_path_deltas
-
-        traj_mat = np.zeros((n_samples, len(all_traj_names)), dtype=np.float64)
-        traj_mat[:, : len(traj_feature_names)] = self._store_columns_at_index(pairs_df, visit_store_df, traj_feature_names)
-
+        sp_mat = np.full((n_samples, len(self.top_species_for_delta_)), np.nan, dtype=np.float64)
+        pw_mat = np.full((n_samples, len(self.top_pathways_for_delta_)), np.nan, dtype=np.float64)
         species_df = omics_dict.get("species_relab", pd.DataFrame())
         pathways_df = omics_dict.get("pathways_unstrat_relab", pd.DataFrame())
 
@@ -1247,34 +1372,38 @@ class C1FeaturePipeline:
 
             p_history = [v for v in participant_visits.get(pid, []) if v[0] <= idx_date]
             cid_positions = [idx for idx, v in enumerate(p_history) if v[1] == cid]
-            if cid_positions:
-                cid_pos = cid_positions[-1]
-                sub_history = p_history[:cid_pos + 1]
-                if len(sub_history) >= 2:
-                    curr_sid = sub_history[-1][2]
-                    prior_mgx = [v for v in sub_history[:-1] if v[2]]
-                    if prior_mgx and curr_sid:
-                        prev_sid = prior_mgx[-1][2]
-                        offset = len(traj_feature_names)
+            if not cid_positions:
+                continue
+            sub_history = p_history[: cid_positions[-1] + 1]
+            if len(sub_history) < 2:
+                continue
+            curr_sid = sub_history[-1][2]
+            prior_mgx = [v for v in sub_history[:-1] if v[2]]
+            if not (prior_mgx and curr_sid):
+                continue
+            prev_sid = prior_mgx[-1][2]
 
-                        # change terms stay 0.0 when there is no previous MGX (has_prior_visit /
-                        # days_since_prev_mgx already carry that state)
-                        if not species_df.empty and curr_sid in species_df.index and prev_sid in species_df.index:
-                            curr_sp_vals = species_df.loc[curr_sid]
-                            prev_sp_vals = species_df.loc[prev_sid]
-                            for k_sp, sp_name in enumerate(self.top_species_for_delta_):
-                                if sp_name in species_df.columns:
-                                    traj_mat[i, offset + k_sp] = float(curr_sp_vals[sp_name] - prev_sp_vals[sp_name])
+            if not species_df.empty and curr_sid in species_df.index and prev_sid in species_df.index:
+                curr_sp_vals = species_df.loc[curr_sid]
+                prev_sp_vals = species_df.loc[prev_sid]
+                for k_sp, sp_name in enumerate(self.top_species_for_delta_):
+                    sp_mat[i, k_sp] = float(curr_sp_vals[sp_name] - prev_sp_vals[sp_name])
+            if not pathways_df.empty and curr_sid in pathways_df.index and prev_sid in pathways_df.index:
+                curr_p_vals = pathways_df.loc[curr_sid]
+                prev_p_vals = pathways_df.loc[prev_sid]
+                for k_p, path_name in enumerate(self.top_pathways_for_delta_):
+                    pw_mat[i, k_p] = float(curr_p_vals[path_name] - prev_p_vals[path_name])
+        return sp_mat, pw_mat
 
-                        offset += len(top_sp_deltas)
-                        if not pathways_df.empty and curr_sid in pathways_df.index and prev_sid in pathways_df.index:
-                            curr_p_vals = pathways_df.loc[curr_sid]
-                            prev_p_vals = pathways_df.loc[prev_sid]
-                            for k_p, path_name in enumerate(self.top_pathways_for_delta_):
-                                if path_name in pathways_df.columns:
-                                    traj_mat[i, offset + k_p] = float(curr_p_vals[path_name] - prev_p_vals[path_name])
-
-        return traj_mat, all_traj_names
+    def _extract_m5_trajectory_block(
+        self,
+        pairs_df: pd.DataFrame,
+        visit_store_df: pd.DataFrame,
+        omics_dict: dict[str, pd.DataFrame],
+    ) -> tuple[np.ndarray, list[str]]:
+        """M5-only block: Bray-Curtis / days since previous MGX, full causal trajectory vectors
+        (ADR-009) and the top-species / top-pathway change terms (imputed + flagged)."""
+        return self._extract_trajectory_block(pairs_df, visit_store_df, omics_dict)
 
     # ------------------------------------------------------------------ fitted-state copy
     # Fitted attributes that define the shared tabular state of every arm (copied verbatim into a
@@ -1297,6 +1426,7 @@ class C1FeaturePipeline:
         "scaler_scale_",
         "scaler_means_",
         "scaler_stds_",
+        "traj_medians_",
         "seq_channel_names_",
         "seq_mean_",
         "seq_std_",
@@ -1701,17 +1831,23 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
         "trajectory_state_representation_adr009": {
             "dynamic_variables_count": len(dynamic_trajectory_vars(guilds_cfg)),
             "dynamic_variables": dynamic_trajectory_vars(guilds_cfg),
-            "state_features_per_variable": [
-                "prev",
-                "delta",
-                "logratio",
-                "velocity",
-                "roll_mean",
-                "roll_std",
-                "roll_min",
-                "roll_max",
-                "roll_slope",
-            ],
+            # Split by scale (Amendment s.4.3): `logratio` exists only for the non-negative
+            # linear-scale variables; log10-scale FC and the (possibly signed) log guild values
+            # carry no `logratio`.
+            "state_features_per_variable": {
+                "linear_scale_nonnegative": {
+                    "variables": [v for v in dynamic_trajectory_vars(guilds_cfg) if v in TRAJ_LOGRATIO_VARS],
+                    "suffixes": traj_suffixes("hbi", TRAJ_LOGRATIO_VARS),
+                },
+                "log_scale_or_signed": {
+                    "variables": [v for v in dynamic_trajectory_vars(guilds_cfg) if v not in TRAJ_LOGRATIO_VARS],
+                    "suffixes": list(TRAJ_SUFFIXES),
+                },
+            },
+            "trajectory_missing_value_handling": (
+                "store: NaN where observations are lacking; extraction: training-median imputation "
+                "plus <var>_traj_is_missing / bray_curtis_is_missing / delta_*_is_missing indicators"
+            ),
             "global_trajectory_features": [
                 "has_prior_visit",
                 "n_visits_up_to_index",

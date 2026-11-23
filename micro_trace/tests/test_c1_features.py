@@ -625,11 +625,11 @@ def test_single_visit_participant_trajectory_defaults():
     assert store.loc[0, "has_prior_visit"] == 0.0
     assert store.loc[0, "days_since_first_visit"] == 0.0
     assert store.loc[0, "days_since_prev_visit"] == 0.0
-    assert np.isclose(store.loc[0, "fc_log10_prev"], store.loc[0, "fc_log10_curr"])
-    assert store.loc[0, "fc_log10_delta"] == 0.0
-    assert store.loc[0, "fc_log10_velocity"] == 0.0
-    assert store.loc[0, "fc_log10_roll_std"] == 0.0
-    assert store.loc[0, "fc_log10_roll_slope"] == 0.0
+    # one observation: the last value is known, everything needing a previous value is NaN (never 0)
+    assert np.isclose(store.loc[0, "fc_log10_curr"], np.log10(46.0))
+    for suffix in ("prev", "delta", "velocity", "roll_std", "roll_slope"):
+        assert np.isnan(store.loc[0, f"fc_log10_{suffix}"]), suffix
+    assert np.isclose(store.loc[0, "fc_log10_roll_mean"], np.log10(46.0))
 
 
 def test_same_day_collection_events_causality():
@@ -640,7 +640,11 @@ def test_same_day_collection_events_causality():
         index=["S_EARLY", "S_LATE"],
         columns=["Faecalibacterium_prausnitzii", "Escherichia_coli"],
     )
-    omics = {"species_relab": species_df, "pathways_unstrat_relab": _guild_member_pathways(["S_EARLY", "S_LATE"])}
+    species_df.loc["S_LATER"] = [0.3, 0.7]
+    omics = {
+        "species_relab": species_df,
+        "pathways_unstrat_relab": _guild_member_pathways(["S_EARLY", "S_LATE", "S_LATER"]),
+    }
 
     meta_df = pd.DataFrame([
         {
@@ -669,6 +673,19 @@ def test_same_day_collection_events_causality():
             "clean_mgx_sample_id": "S_LATE",
             "data_type": "metagenomics",
         },
+        {  # a later visit gives the trajectory columns an observed training value to take medians of
+            "collection_event_id": "C_LATER",
+            "participant_id": "P_MULTI",
+            "diagnosis": "CD",
+            "visit_num": 3,
+            "week_num": 2.0,
+            "event_date": dt + pd.Timedelta(days=14),
+            "fc_value": 100.0,
+            "hbi": 5.0,
+            "sccai": 4.0,
+            "clean_mgx_sample_id": "S_LATER",
+            "data_type": "metagenomics",
+        },
     ])
     schema_cfg = {
         "identifiers": {
@@ -686,13 +703,8 @@ def test_same_day_collection_events_causality():
     store = build_visit_trajectory_store(meta_df, omics, schema_cfg)
 
     pipe = C1FeaturePipeline(arm="M5", prevalence_threshold=0.0, ibd_only=False)
-    train_pairs = pd.DataFrame([{
-        "pair_id": "P_MULTI__C_EARLY__C_LATE",
+    pair_common = {
         "participant_id": "P_MULTI",
-        "index_collection_event": "C_EARLY",
-        "index_date": dt,
-        "index_mgx_sample_id": "S_EARLY",
-        "index_log10_fc_same_day": np.log10(31.0),
         "elapsed_days": 14,
         "consent_age": 30.0,
         "Age at diagnosis": 20.0,
@@ -703,9 +715,33 @@ def test_same_day_collection_events_causality():
         "Bowel frequency during the day": 1.0,
         "Abdominal pain": "None",
         "General wellbeing": "Very Well",
-    }])
-    pipe.fit(train_pairs, store, omics)
-    X, names = pipe.transform(train_pairs, store, omics)
+    }
+    early_pair = {
+        **pair_common,
+        "pair_id": "P_MULTI__C_EARLY__C_LATE",
+        "index_collection_event": "C_EARLY",
+        "index_date": dt,
+        "index_mgx_sample_id": "S_EARLY",
+        "index_log10_fc_same_day": np.log10(31.0),
+    }
+    later_pair = {
+        **pair_common,
+        "pair_id": "P_MULTI__C_LATER__next",
+        "index_collection_event": "C_LATER",
+        "index_date": dt + pd.Timedelta(days=14),
+        "index_mgx_sample_id": "S_LATER",
+        "index_log10_fc_same_day": np.log10(101.0),
+    }
+    all_pairs = pd.DataFrame([early_pair, later_pair])
+    train_pairs = all_pairs.iloc[[0]]
+    pipe.fit(all_pairs, store, omics)
+    X, names = pipe.transform(all_pairs, store, omics)
+    col = {n: i for i, n in enumerate(names)}
+    # C_LATER: the previous observation is the latest same-day event (C_LATE, FC 300), not C_EARLY
+    assert np.isclose(X[1, col["fc_log10_prev"]], np.log10(301.0))
+    assert X[1, col["fc_log10_traj_is_missing"]] == 0.0
+    # C_EARLY has no strictly earlier observation: flagged
+    assert X[0, col["fc_log10_traj_is_missing"]] == 1.0
 
     # For C_EARLY (the first collection event), there is no prior visit in sub_history
     seqs = pipe.build_causal_sequences(train_pairs, store, omics, max_seq_len=5)
