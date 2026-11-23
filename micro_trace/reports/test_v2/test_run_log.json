@@ -1,0 +1,12 @@
+{
+  "block_order": [
+    "primary_ibd",
+    "sensitivity_all"
+  ],
+  "completed": false,
+  "end_utc": null,
+  "git_commit": "5ec0089b92590cba28e0f6aa3f561b893351e4c1",
+  "manifest_sha256": "43c5c743a322aed77af3e01dc8e76d56866c0903603dd7f382c9fbf4d8cb265f",
+  "post_hoc": false,
+  "start_utc": "2026-11-23T14:58:06+00:00"
+}

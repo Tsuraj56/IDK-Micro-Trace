@@ -1,0 +1,711 @@
+{
+  "artifact_root": "reports/freeze_post_hoc",
+  "blocks": {
+    "primary_ibd": {
+      "best_microbiome_arm": "M2",
+      "conformal_method": "U0",
+      "dev_contrasts": [
+        {
+          "candidate": "M1",
+          "claim_family": "confirmatory_clinical",
+          "dev_delta_mae": -0.013308263082423055,
+          "label": "M1 vs LAD_AR1",
+          "reference": "LAD_AR1"
+        },
+        {
+          "candidate": "M1",
+          "claim_family": "confirmatory_clinical",
+          "dev_delta_mae": -0.01796386107859088,
+          "label": "M1 vs LAD_AR1_horizon",
+          "reference": "LAD_AR1_horizon"
+        },
+        {
+          "candidate": "M2",
+          "claim_family": "microbiome",
+          "dev_delta_mae": 0.010561491048853178,
+          "label": "M2 vs M1",
+          "reference": "M1"
+        },
+        {
+          "candidate": "LAD_AR1_horizon",
+          "claim_family": "secondary",
+          "dev_delta_mae": 0.004655597996167826,
+          "label": "final vs LAD_AR1",
+          "reference": "LAD_AR1"
+        },
+        {
+          "candidate": "LAD_AR1",
+          "claim_family": "secondary",
+          "dev_delta_mae": 0.004691893644185263,
+          "label": "LAD_AR1 vs Persistence",
+          "reference": "Persistence"
+        },
+        {
+          "candidate": "LAD_AR1_horizon",
+          "claim_family": "secondary",
+          "dev_delta_mae": 0.00934749164035309,
+          "label": "LAD_AR1_horizon vs Persistence",
+          "reference": "Persistence"
+        },
+        {
+          "candidate": "M1",
+          "claim_family": "secondary",
+          "dev_delta_mae": -0.008616369438237792,
+          "label": "M1 vs Persistence",
+          "reference": "Persistence"
+        },
+        {
+          "candidate": "M2",
+          "claim_family": "secondary",
+          "dev_delta_mae": 0.0019451216106153857,
+          "label": "M2 vs Persistence",
+          "reference": "Persistence"
+        }
+      ],
+      "expected_n_test_pairs": 55,
+      "expected_n_test_participants": 13,
+      "final_model": {
+        "model_id": "LAD_AR1_horizon",
+        "same_fitted_object_as_suite_member": "LAD_AR1_horizon"
+      },
+      "n_dev_pairs": 286,
+      "n_dev_participants": 56,
+      "platt": {
+        "LAD_AR1": {
+          "artifact": {
+            "path": "artifacts/primary_ibd/platt_LAD_AR1.joblib",
+            "sha256": "b9e01b6c9783de1612071ebe43adcb7126915f2c182fee9a5263b3055ab2df57"
+          },
+          "coefficients": {
+            "fc_ge_250": {
+              "coef": 0.7853720250564921,
+              "intercept": -0.37693262799854943
+            },
+            "rise_0.30": {
+              "coef": 4.240234613333908,
+              "intercept": 6.159279722931864
+            }
+          },
+          "n_residuals": 286
+        },
+        "LAD_AR1_horizon": {
+          "artifact": {
+            "path": "artifacts/primary_ibd/platt_LAD_AR1_horizon.joblib",
+            "sha256": "88e59a6f7bd382b11e723354ec63cc665ac2d9cb568adc9a644170ea58172b29"
+          },
+          "coefficients": {
+            "fc_ge_250": {
+              "coef": 0.7840821411690617,
+              "intercept": -0.3642969511088198
+            },
+            "rise_0.30": {
+              "coef": 1.6873082719700203,
+              "intercept": 1.0959651444119234
+            }
+          },
+          "n_residuals": 286
+        },
+        "Persistence": {
+          "artifact": {
+            "path": "artifacts/primary_ibd/platt_Persistence.joblib",
+            "sha256": "06ae5ba7ed9e998dd13047bd01de73d86af12e10d55b2588138eaae87322934b"
+          },
+          "coefficients": {
+            "fc_ge_250": {
+              "coef": 0.7421498540318331,
+              "intercept": -0.5696240539908489
+            },
+            "rise_0.30": {
+              "coef": -2.4095265231713716,
+              "intercept": -6.732352519379931
+            }
+          },
+          "n_residuals": 286
+        }
+      },
+      "population": "ibd",
+      "q_u0": 0.9060487415849499,
+      "q_u0_persistence": 0.9360176893300003,
+      "q_u2": 4.012224943986014,
+      "sigma_artifact": {
+        "path": "artifacts/primary_ibd/sigma_dev.joblib",
+        "ridge_alpha": 1000.0,
+        "sha256": "c6e42e0d18c5da50dfe0d824eacf6ec005b4b3c0b2f6a9c7ae1784748f5d2a96"
+      },
+      "sigma_floor": 0.18285285755044445,
+      "spearman_gate": {
+        "spearman": -0.08947874798014732,
+        "spearman_pooled_floor_sigma": -0.08839472502126934,
+        "status": "dropped_by_gate",
+        "threshold": 0.2,
+        "u2_kept": false,
+        "u3_kept": false
+      },
+      "suite": [
+        {
+          "arm": null,
+          "artifact": {
+            "path": "artifacts/primary_ibd/Persistence.joblib",
+            "sha256": "8ad7643d5c0f9c6cb880f0b3f48d538887dbdd3e1dc9bbf288e44881aae8b0e6"
+          },
+          "family": null,
+          "hyperparameters": null,
+          "kind": "baseline",
+          "middle_oof_mae": null,
+          "model_id": "Persistence",
+          "n_features": null,
+          "n_training_participants": 56,
+          "name": "Persistence",
+          "roles": [
+            "comparator"
+          ]
+        },
+        {
+          "arm": null,
+          "artifact": {
+            "path": "artifacts/primary_ibd/LAD_AR1.joblib",
+            "sha256": "2d1ec85fabf3c92b4ec84a9509733ad6884166a54286f9522396017930eee30a"
+          },
+          "family": "LAD_AR1",
+          "hyperparameters": null,
+          "kind": "baseline",
+          "middle_oof_mae": null,
+          "model_id": "LAD_AR1",
+          "n_features": null,
+          "n_training_participants": 56,
+          "name": "LAD_AR1",
+          "roles": [
+            "comparator"
+          ]
+        },
+        {
+          "arm": null,
+          "artifact": {
+            "path": "artifacts/primary_ibd/LAD_AR1_horizon.joblib",
+            "sha256": "7e11f043c7346f1c47e677f159831a4784017b916b6a8be11efdcc989296d775"
+          },
+          "family": "LAD_AR1_horizon",
+          "hyperparameters": null,
+          "kind": "baseline",
+          "middle_oof_mae": null,
+          "model_id": "LAD_AR1_horizon",
+          "n_features": null,
+          "n_training_participants": 56,
+          "name": "LAD_AR1_horizon",
+          "roles": [
+            "comparator",
+            "final_model"
+          ]
+        },
+        {
+          "arm": "M1",
+          "artifact": {
+            "path": "artifacts/primary_ibd/M1.joblib",
+            "sha256": "45ca0aa925ede35ae767dfa5e24e140ee8d40bfbd392c33aed5db768fcd129f3"
+          },
+          "family": "QuantileRegressor(0.5)",
+          "hyperparameters": {
+            "alpha": 0.046415888336127774
+          },
+          "kind": "arm",
+          "middle_oof_mae": {
+            "ElasticNet": 0.276470191510996,
+            "HGB-L1": 0.26872538176073374,
+            "HGB-L2": 0.3312621199952282,
+            "QuantileRegressor(0.5)": 0.26309162107675554
+          },
+          "model_id": "M1",
+          "n_features": 30,
+          "n_training_participants": 56,
+          "name": "M1",
+          "roles": [
+            "comparator",
+            "clean_m1"
+          ]
+        },
+        {
+          "arm": "M2",
+          "artifact": {
+            "path": "artifacts/primary_ibd/M2.joblib",
+            "sha256": "84793b8874add5a53f42e7b7995cc9bc2eef824814f5d82eb6ea84e0744d5e38"
+          },
+          "family": "QuantileRegressor(0.5)",
+          "hyperparameters": {
+            "alpha": 0.046415888336127774
+          },
+          "kind": "arm",
+          "middle_oof_mae": {
+            "ElasticNet": 0.2744018238177986,
+            "HGB-L1": 0.27124687061187297,
+            "HGB-L2": 0.32594995105620167,
+            "QuantileRegressor(0.5)": 0.26415635120247555
+          },
+          "model_id": "M2",
+          "n_features": 156,
+          "n_training_participants": 56,
+          "name": "M2",
+          "roles": [
+            "comparator",
+            "best_microbiome_arm"
+          ]
+        }
+      ],
+      "tau_grid": {
+        "0.5": 1.8988589096198265,
+        "0.6": 1.9380421806504096,
+        "0.7": 1.9711032100265835,
+        "0.8": 2.0195716972231006,
+        "0.9": 2.08740044674889,
+        "1.0": 4.3035570398895455
+      }
+    },
+    "sensitivity_all": {
+      "best_microbiome_arm": "M2",
+      "conformal_method": "U0",
+      "dev_contrasts": [
+        {
+          "candidate": "M1",
+          "claim_family": "confirmatory_clinical",
+          "dev_delta_mae": -3.713671035310284e-05,
+          "label": "M1 vs LAD_AR1",
+          "reference": "LAD_AR1"
+        },
+        {
+          "candidate": "M1",
+          "claim_family": "confirmatory_clinical",
+          "dev_delta_mae": -0.003953068624878764,
+          "label": "M1 vs LAD_AR1_horizon",
+          "reference": "LAD_AR1_horizon"
+        },
+        {
+          "candidate": "M2",
+          "claim_family": "microbiome",
+          "dev_delta_mae": -0.0016244273523530195,
+          "label": "M2 vs M1",
+          "reference": "M1"
+        },
+        {
+          "candidate": "LAD_AR1_horizon",
+          "claim_family": "secondary",
+          "dev_delta_mae": 0.003915931914525661,
+          "label": "final vs LAD_AR1",
+          "reference": "LAD_AR1"
+        },
+        {
+          "candidate": "LAD_AR1",
+          "claim_family": "secondary",
+          "dev_delta_mae": 0.004357919080824779,
+          "label": "LAD_AR1 vs Persistence",
+          "reference": "Persistence"
+        },
+        {
+          "candidate": "LAD_AR1_horizon",
+          "claim_family": "secondary",
+          "dev_delta_mae": 0.00827385099535044,
+          "label": "LAD_AR1_horizon vs Persistence",
+          "reference": "Persistence"
+        },
+        {
+          "candidate": "M1",
+          "claim_family": "secondary",
+          "dev_delta_mae": 0.004320782370471676,
+          "label": "M1 vs Persistence",
+          "reference": "Persistence"
+        },
+        {
+          "candidate": "M2",
+          "claim_family": "secondary",
+          "dev_delta_mae": 0.002696355018118657,
+          "label": "M2 vs Persistence",
+          "reference": "Persistence"
+        }
+      ],
+      "expected_n_test_pairs": 74,
+      "expected_n_test_participants": 18,
+      "final_model": {
+        "model_id": "LAD_AR1_horizon",
+        "same_fitted_object_as_suite_member": "LAD_AR1_horizon"
+      },
+      "n_dev_pairs": 371,
+      "n_dev_participants": 75,
+      "platt": {
+        "LAD_AR1": {
+          "artifact": {
+            "path": "artifacts/sensitivity_all/platt_LAD_AR1.joblib",
+            "sha256": "d27f224d95f94b869cee92efc9049c2a4f974586791282ecab5cff73496fc956"
+          },
+          "coefficients": {
+            "fc_ge_250": {
+              "coef": 0.798658915535064,
+              "intercept": -0.3693824901036126
+            },
+            "rise_0.30": {
+              "coef": 3.955644061324032,
+              "intercept": 5.66359629446432
+            }
+          },
+          "n_residuals": 371
+        },
+        "LAD_AR1_horizon": {
+          "artifact": {
+            "path": "artifacts/sensitivity_all/platt_LAD_AR1_horizon.joblib",
+            "sha256": "7212d9a256913e36dd7253ce6ec139183ea4539cc7b3a7b50b0a609c5cbfdc18"
+          },
+          "coefficients": {
+            "fc_ge_250": {
+              "coef": 0.7828522666273103,
+              "intercept": -0.38063626301309
+            },
+            "rise_0.30": {
+              "coef": 1.6077349349045866,
+              "intercept": 1.0296341195583467
+            }
+          },
+          "n_residuals": 371
+        },
+        "Persistence": {
+          "artifact": {
+            "path": "artifacts/sensitivity_all/platt_Persistence.joblib",
+            "sha256": "8b960dde8254e065d36712f3689122f9d321cec0e9aeace90515c2020e39c0fc"
+          },
+          "coefficients": {
+            "fc_ge_250": {
+              "coef": 0.7415137579167322,
+              "intercept": -0.6288807459358958
+            },
+            "rise_0.30": {
+              "coef": -2.677426259717262,
+              "intercept": -7.079925895350953
+            }
+          },
+          "n_residuals": 371
+        }
+      },
+      "population": "all",
+      "q_u0": 0.8214540521826272,
+      "q_u0_persistence": 0.8753758464200001,
+      "q_u2": 3.819447968758695,
+      "sigma_artifact": {
+        "path": "artifacts/sensitivity_all/sigma_dev.joblib",
+        "ridge_alpha": 1000.0,
+        "sha256": "c73b9f6b3c78b0ac8edcaa0511eedee1b6838c3bf9945835fa935a7e586f9c04"
+      },
+      "sigma_floor": 0.18607734212531163,
+      "spearman_gate": {
+        "spearman": -0.06968331481062583,
+        "spearman_pooled_floor_sigma": -0.06963010155251467,
+        "status": "dropped_by_gate",
+        "threshold": 0.2,
+        "u2_kept": false,
+        "u3_kept": false
+      },
+      "suite": [
+        {
+          "arm": null,
+          "artifact": {
+            "path": "artifacts/sensitivity_all/Persistence.joblib",
+            "sha256": "4418d3cc83f98f87782a849e351cd0b286e273b851959d31d42fff0e93a908c5"
+          },
+          "family": null,
+          "hyperparameters": null,
+          "kind": "baseline",
+          "middle_oof_mae": null,
+          "model_id": "Persistence",
+          "n_features": null,
+          "n_training_participants": 75,
+          "name": "Persistence",
+          "roles": [
+            "comparator"
+          ]
+        },
+        {
+          "arm": null,
+          "artifact": {
+            "path": "artifacts/sensitivity_all/LAD_AR1.joblib",
+            "sha256": "d56d266256499424039a28f1b35bba5769d875b13ae22476a8a5e4a025fa5362"
+          },
+          "family": "LAD_AR1",
+          "hyperparameters": null,
+          "kind": "baseline",
+          "middle_oof_mae": null,
+          "model_id": "LAD_AR1",
+          "n_features": null,
+          "n_training_participants": 75,
+          "name": "LAD_AR1",
+          "roles": [
+            "comparator"
+          ]
+        },
+        {
+          "arm": null,
+          "artifact": {
+            "path": "artifacts/sensitivity_all/LAD_AR1_horizon.joblib",
+            "sha256": "4f210fe68139b9ca31693bd646d712fde11fd280f2bf9aa5a87e3a63e7da7154"
+          },
+          "family": "LAD_AR1_horizon",
+          "hyperparameters": null,
+          "kind": "baseline",
+          "middle_oof_mae": null,
+          "model_id": "LAD_AR1_horizon",
+          "n_features": null,
+          "n_training_participants": 75,
+          "name": "LAD_AR1_horizon",
+          "roles": [
+            "comparator",
+            "final_model"
+          ]
+        },
+        {
+          "arm": "M1",
+          "artifact": {
+            "path": "artifacts/sensitivity_all/M1.joblib",
+            "sha256": "b56aedead84438699279731c05b372a308a0195e6a30fa828a6f6ed1665242f9"
+          },
+          "family": "QuantileRegressor(0.5)",
+          "hyperparameters": {
+            "alpha": 0.046415888336127774
+          },
+          "kind": "arm",
+          "middle_oof_mae": {
+            "ElasticNet": 0.29294044771440664,
+            "HGB-L1": 0.26883767730536295,
+            "HGB-L2": 0.31006609228633486,
+            "QuantileRegressor(0.5)": 0.2683136755805832
+          },
+          "model_id": "M1",
+          "n_features": 31,
+          "n_training_participants": 75,
+          "name": "M1",
+          "roles": [
+            "comparator",
+            "clean_m1"
+          ]
+        },
+        {
+          "arm": "M2",
+          "artifact": {
+            "path": "artifacts/sensitivity_all/M2.joblib",
+            "sha256": "92fdf6b219449724cd4c3fc114f2c872c8ccf6bb00e7d8090e262b354fcaf012"
+          },
+          "family": "QuantileRegressor(0.5)",
+          "hyperparameters": {
+            "alpha": 0.1
+          },
+          "kind": "arm",
+          "middle_oof_mae": {
+            "ElasticNet": 0.27874833661066173,
+            "HGB-L1": 0.26967704683764665,
+            "HGB-L2": 0.3318565114957164,
+            "QuantileRegressor(0.5)": 0.267092316698741
+          },
+          "model_id": "M2",
+          "n_features": 158,
+          "n_training_participants": 75,
+          "name": "M2",
+          "roles": [
+            "comparator",
+            "best_microbiome_arm"
+          ]
+        }
+      ],
+      "tau_grid": {
+        "0.5": 1.8017127501629049,
+        "0.6": 1.8449828997876794,
+        "0.7": 1.881304152653287,
+        "0.8": 1.9126440238317217,
+        "0.9": 1.9995873093682308,
+        "1.0": 3.085139739802529
+      }
+    }
+  },
+  "c2_replication_hits": [
+    {
+      "beta_within": -0.08632321279510019,
+      "family": "species",
+      "fdr_bh": 0.035499302009066855,
+      "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans"
+    }
+  ],
+  "c2_replication_spec": {
+    "path": "c2_replication.json",
+    "sha256": "f624bbc901c39ba3e57638b6a20df1c5dc5894a2ab53fb947c262f69a8867214"
+  },
+  "code_files": {
+    "configs/audit_config.yaml": "a87dcf964bb7b6877dcb1e88fef8f4a96ed80fcc0c70ca48c42934dbc9e13d68",
+    "configs/c1_config.yaml": "11314207ccd306881a6ed9d97cf4a0baac3231459fdc47399231f9271b2019c5",
+    "configs/guilds_v2.yaml": "09074295804a4ab40ddffc833f6e20550fb91c4229803f07bafc88979731f7ea",
+    "configs/pathway_taxonomic_labels.README.md": "2718e666f63c0ecfa1737efd0ee32aa7b4ee0407495ad4bdbd1fc5b6b236c8fb",
+    "configs/pathway_taxonomic_labels.csv": "f89f9c8941735c18f3f845ea584820672ac9ec6a697f36aac64cf31df672bc67",
+    "configs/schema_mapping.yaml": "e034925973a73ce72141f8f259ec248f9522387147f74c4ec36201bb8f82968a",
+    "src/micro_trace/c1/__init__.py": "8853745b1517c4d45fee8e3931d09512450a5624fde312c7ab9e895a473639e8",
+    "src/micro_trace/c1/analyze_c1_v2.py": "b4cb26104d80ac6320dc4603b728fc2e8b790117ba854e9f5e1c3c7884be9566",
+    "src/micro_trace/c1/cohort.py": "4278d1b77734f8f5f8440928988c3b9c87a0ff74e65caf5fa9cd7da8826ff179",
+    "src/micro_trace/c1/features.py": "d393fec2bcfa312dfad8129a463b12ac69987c472992afa240d821cbaed4ced3",
+    "src/micro_trace/c1/models.py": "c828a8c599a0dd7122a389f1ce776a7bc2d80e009b2a76669a9cde590f92c139",
+    "src/micro_trace/c1/neural.py": "e5626dbcfe89c0ada1705ab32f9848bb278d9b184649e751a7702319cac2f386",
+    "src/micro_trace/c1/run_c1_v2.py": "1f00899ebfd615f4c42dc6807a208407113e6715a3d29bf637cd7bebde27da7e",
+    "src/micro_trace/c2/__init__.py": "31559100b1ed4be24aaf50dea6b1f43aeb2db7b6426a4d422f802c14ee3986dd",
+    "src/micro_trace/c2/lme_signatures.py": "2a0b13384803070e7027ae9528521720c6d54b955cf2ee55a2e562c12e1dd40b",
+    "src/micro_trace/c2/pathway_labels.py": "04d15b19771166a409a5f5213c0eacbbbff07355f1f70469e5bc907671f8a146",
+    "src/micro_trace/c2/run_c2_v2.py": "583068a93b7562bc8d044cc4f7ed19e50a5701facfb9b9971ecdfa6d7a2f837f",
+    "src/micro_trace/c3/__init__.py": "c4524bbeb66d0ac99d960e4d03414e027234a632b7eb4e72f8d85531427fccaa",
+    "src/micro_trace/c3/conformal.py": "07246cb17f91df12582d3d26ca936e7cd330307bda66d6ac65547059a00113b4",
+    "src/micro_trace/c3/run_c3_v2.py": "0afc7a9a55c52c028f71e737d0e92720382252a42bff201ece70354d56eed529",
+    "src/micro_trace/evaluation/__init__.py": "1585b01235ab8d30fc77330f1f0545845d636018f5b09f7d14e510a59d52346f",
+    "src/micro_trace/evaluation/freeze.py": "4a6eb9c9d84deff4d20855a6276dcb80ce6c4696ce4917dd9533497481989105",
+    "src/micro_trace/evaluation/run_locked_test.py": "5c9f7cac0d23aeb6735373fb8ab9ec5a65c928f8f14cf627559cc799529a6642",
+    "uv.lock": "eec41af50a18f30608f56a01f72896a21d04662a2d112623b9e24b2e7ca93fbb"
+  },
+  "created_at_utc": "2026-11-23T16:04:12+00:00",
+  "git_commit": "c8fa81c9b78f1365e7dd09b1af75feb10624ea05",
+  "lock_sha256": "eec41af50a18f30608f56a01f72896a21d04662a2d112623b9e24b2e7ca93fbb",
+  "manifest_sha256": "18cd920fee9d2f34ea1c05099585464fadf0c733eaf323e41d38b03a67074d56",
+  "mde_table": [
+    {
+      "claim_family": "microbiome",
+      "contrast": "M2 vs M1",
+      "delta_mae_dev": 0.010561491,
+      "g_dev": 56,
+      "g_test": 13,
+      "mde_test": 0.0379446054,
+      "population": "ibd",
+      "sd_bootstrap_delta_mae": 0.0065256513,
+      "set": "primary_ibd",
+      "z_sum": 2.8015852181
+    },
+    {
+      "claim_family": "microbiome",
+      "contrast": "M3 vs M1",
+      "delta_mae_dev": 0.0085881401,
+      "g_dev": 56,
+      "g_test": 13,
+      "mde_test": 0.0422390711,
+      "population": "ibd",
+      "sd_bootstrap_delta_mae": 0.0072642065,
+      "set": "primary_ibd",
+      "z_sum": 2.8015852181
+    },
+    {
+      "claim_family": "microbiome",
+      "contrast": "M4 vs M1",
+      "delta_mae_dev": 0.0058724223,
+      "g_dev": 56,
+      "g_test": 13,
+      "mde_test": 0.045930527,
+      "population": "ibd",
+      "sd_bootstrap_delta_mae": 0.0078990571,
+      "set": "primary_ibd",
+      "z_sum": 2.8015852181
+    },
+    {
+      "claim_family": "microbiome",
+      "contrast": "M5 vs M1_traj",
+      "delta_mae_dev": -0.0039360812,
+      "g_dev": 56,
+      "g_test": 13,
+      "mde_test": 0.0320732103,
+      "population": "ibd",
+      "sd_bootstrap_delta_mae": 0.0055158984,
+      "set": "primary_ibd",
+      "z_sum": 2.8015852181
+    },
+    {
+      "claim_family": "clinical",
+      "contrast": "M1 vs LAD_AR1",
+      "delta_mae_dev": -0.0133082631,
+      "g_dev": 56,
+      "g_test": 13,
+      "mde_test": 0.0386634175,
+      "population": "ibd",
+      "sd_bootstrap_delta_mae": 0.0066492715,
+      "set": "primary_ibd",
+      "z_sum": 2.8015852181
+    },
+    {
+      "claim_family": "clinical",
+      "contrast": "M1 vs LAD_AR1_horizon",
+      "delta_mae_dev": -0.0179638611,
+      "g_dev": 56,
+      "g_test": 13,
+      "mde_test": 0.0460727143,
+      "population": "ibd",
+      "sd_bootstrap_delta_mae": 0.0079235103,
+      "set": "primary_ibd",
+      "z_sum": 2.8015852181
+    },
+    {
+      "claim_family": "microbiome",
+      "contrast": "M2 vs M1",
+      "delta_mae_dev": -0.0016244274,
+      "g_dev": 75,
+      "g_test": 18,
+      "mde_test": 0.0057168052,
+      "population": "all",
+      "sd_bootstrap_delta_mae": 0.0009996666,
+      "set": "all",
+      "z_sum": 2.8015852181
+    },
+    {
+      "claim_family": "microbiome",
+      "contrast": "M3 vs M1",
+      "delta_mae_dev": -0.0023000716,
+      "g_dev": 75,
+      "g_test": 18,
+      "mde_test": 0.0057449814,
+      "population": "all",
+      "sd_bootstrap_delta_mae": 0.0010045936,
+      "set": "all",
+      "z_sum": 2.8015852181
+    },
+    {
+      "claim_family": "microbiome",
+      "contrast": "M4 vs M1",
+      "delta_mae_dev": -0.0023000716,
+      "g_dev": 75,
+      "g_test": 18,
+      "mde_test": 0.0057449814,
+      "population": "all",
+      "sd_bootstrap_delta_mae": 0.0010045936,
+      "set": "all",
+      "z_sum": 2.8015852181
+    },
+    {
+      "claim_family": "microbiome",
+      "contrast": "M5 vs M1_traj",
+      "delta_mae_dev": -0.0038886512,
+      "g_dev": 75,
+      "g_test": 18,
+      "mde_test": 0.0220605872,
+      "population": "all",
+      "sd_bootstrap_delta_mae": 0.0038576147,
+      "set": "all",
+      "z_sum": 2.8015852181
+    },
+    {
+      "claim_family": "clinical",
+      "contrast": "M1 vs LAD_AR1",
+      "delta_mae_dev": -3.71367e-05,
+      "g_dev": 75,
+      "g_test": 18,
+      "mde_test": 0.0048618301,
+      "population": "all",
+      "sd_bootstrap_delta_mae": 0.0008501617,
+      "set": "all",
+      "z_sum": 2.8015852181
+    },
+    {
+      "claim_family": "clinical",
+      "contrast": "M1 vs LAD_AR1_horizon",
+      "delta_mae_dev": -0.0039530686,
+      "g_dev": 75,
+      "g_test": 18,
+      "mde_test": 0.0153827389,
+      "population": "all",
+      "sd_bootstrap_delta_mae": 0.0026898958,
+      "set": "all",
+      "z_sum": 2.8015852181
+    }
+  ],
+  "seed": 42,
+  "test_scoring_rule": "full_dev_refit_with_dev_oof_conformal"
+}
