@@ -5,6 +5,8 @@ import pandas as pd
 import pytest
 import yaml
 
+from micro_trace.c1.features import build_visit_trajectory_store
+
 from micro_trace.c1.models import (
     ElasticNetBenchmark,
     HistGradientBoostingBenchmark,
@@ -333,7 +335,7 @@ def test_c1_delta_benchmark_preserves_untouched_test_partition(tmp_path):
     # 1. Clean run
     summary_clean = run_c1_delta_benchmark(
         cfg_path=cfg_file,
-        arms=("M0", "M1"),
+        arms=("M1",),
         families=("ElasticNetCV",),
         evaluate_test=False,
         dev_pairs=dev_pairs,
@@ -353,7 +355,7 @@ def test_c1_delta_benchmark_preserves_untouched_test_partition(tmp_path):
 
     summary_corrupted = run_c1_delta_benchmark(
         cfg_path=cfg_file,
-        arms=("M0", "M1"),
+        arms=("M1",),
         families=("ElasticNetCV",),
         evaluate_test=False,
         dev_pairs=dev_pairs,
@@ -435,7 +437,20 @@ def test_microtrace_attn_inner_val_isolation(tmp_path):
             "cv_fold": i % 5,
         })
 
-    visit_store_df = pd.DataFrame(visit_rows)
+    # MicroTrace-Attn runs only on the longitudinal arms: build the causal trajectory store
+    meta = pd.DataFrame(visit_rows)
+    meta["data_type"] = "metagenomics"
+    schema_cfg = {
+        "identifiers": {
+            "participant_id": "participant_id", "sample_id": "clean_mgx_sample_id",
+            "collection_event_id": "collection_event_id", "visit_id": "visit_num",
+            "week_num": "week_num", "data_type": "data_type",
+        },
+        "dates": {"receipt_date": "event_date"},
+        "clinical": {"disease_subtype": "diagnosis", "ibd_subtypes": ["CD", "UC"]},
+        "outcomes": {"fc_primary": "fc_value", "fc_secondary": "fc_value"},
+    }
+    visit_store_df = build_visit_trajectory_store(meta, {}, schema_cfg)
     dev_pairs = pd.DataFrame(pair_rows)
     sp_cols = ["k__Bacteria|p__Firmicutes|s__Faecalibacterium_prausnitzii", "k__Bacteria|p__Proteobacteria|s__Escherichia_coli"]
     omics_dict = {
@@ -457,7 +472,7 @@ def test_microtrace_attn_inner_val_isolation(tmp_path):
 
     summary = run_c1_delta_benchmark(
         cfg_path=cfg_file,
-        arms=("M1",),
+        arms=("M1_traj",),
         families=("MicroTrace-Attn-L1",),
         epochs_attn=3,
         use_inner_val=True,
@@ -468,7 +483,7 @@ def test_microtrace_attn_inner_val_isolation(tmp_path):
         output_csv_name="inner_val_test.csv",
         output_json_name="inner_val_test.json",
     )
-    assert len(summary["summary_table"]) == 2  # M0 and M1
+    assert len(summary["summary_table"]) == 2  # Persistence and M1_traj
     m1_row = [r for r in summary["summary_table"] if r["model_family"] == "MicroTrace-Attn-L1"][0]
     assert 0.0 <= m1_row["cv_mae_reconstructed"] <= 5.0
     assert 0.0 <= m1_row["cv_directional_acc"] <= 100.0

@@ -1,16 +1,18 @@
 """Phase P1 (C1: Future FC Prediction) Feature Engineering Pipeline.
 
-Implements strictly train-fitted (PR-03) feature extraction for all C1 model arms:
-  - M0: Persistence + Horizon Baseline (index_log10_fc, elapsed_days)
-  - M1: Clinical Demographics, Activity Scores, and Medications
-  - M2: M1 + MetaPhlAn3 Species CLR + Alpha/Beta Diversity + Taxonomic Guilds (ADR-002)
-  - M3: M1 + HUMAnN3 Pathways CLR + Functional Pathway Guilds (ADR-002)
-  - M4: Combined Multimodal Feature Set (M1 + M2 taxonomic + M3 functional)
-  - M5: M4 + Full Causal Trajectory State Vectors (ADR-009)
-  - B3: Reference Taxonomy-Only (elapsed_days + M2 taxonomic block)
-  - B4: Reference Function-Only (elapsed_days + M3 functional block)
+Implements strictly train-fitted (PR-03) feature extraction for the seven active C1 arms
+(Protocol Amendment 1 s.4.3; each arm sees only its own features):
+  - M1: clinical only (index FC, horizon, demographics, activity scores, symptoms, medications,
+        study site); zero sequencing-derived features
+  - M1+seq: M1 + the four sequencing-QC variables
+  - M1_traj: M1 + visit counters + causal FC/HBI/SCCAI trajectories (no microbiome terms)
+  - M2: M1 + MetaPhlAn3 species CLR + alpha diversity + taxonomic guilds (ADR-002)
+  - M3: M1 + HUMAnN3 pathways CLR + functional guilds (ADR-002)
+  - M4: M1 + M2 block + M3 block
+  - M5: M4 + Bray-Curtis/days-since-previous-MGX + full causal trajectory vectors (ADR-009)
 
-Also builds causal visit sequence tensors (1..t) for MicroTrace-Attn (ADR-001).
+Also builds causal visit sequence tensors (1..t) for MicroTrace-Attn (ADR-001), gated to the two
+longitudinal arms M1_traj and M5 (Amendment s.4.5).
 """
 
 from __future__ import annotations
@@ -52,6 +54,22 @@ _GUILD_TYPES = {"taxonomic": "species", "functional": "pathway"}
 GUILD_LOG_PSEUDOCOUNT: float = 1e-6  # sum_then_log10 = log10(sum_relab_0_to_1 + 1e-6)
 
 _BASE_DYNAMIC_VARS: list[str] = ["fc_log10", "hbi", "sccai", "shannon_species"]
+
+# Arm definitions (Protocol Amendment 1 s.4.3 / s.4.5)
+SEQUENCE_ARMS: tuple[str, ...] = ("M1_traj", "M5")  # the only arms MicroTrace-Attn may see
+SEQ_QC_FEATURES: list[str] = [
+    "reads_filtered_log10", "reads_filtered_is_missing", "reads_human_frac", "reads_human_is_missing",
+]
+TRAJ_COUNTER_FEATURES: list[str] = [
+    "has_prior_visit", "n_visits_up_to_index", "days_since_first_visit", "days_since_prev_visit",
+]
+TRAJ_SUFFIXES: list[str] = [
+    "prev", "delta", "logratio", "velocity", "roll_mean", "roll_std", "roll_min", "roll_max", "roll_slope",
+]
+CLINICAL_TRAJ_VARS: list[str] = ["fc_log10", "hbi", "sccai"]
+BRAY_CURTIS_FEATURES: list[str] = ["bray_curtis_from_prev_mgx", "days_since_prev_mgx"]
+DEFAULT_MAX_SEQ_LEN: int = 25
+_SEQ_STD_FLOOR: float = 1e-12
 
 
 def load_guilds_v2(path: str | Path) -> dict[str, Any]:
@@ -739,9 +757,9 @@ def _site_slug(category: str) -> str:
 
 
 class C1FeaturePipeline:
-    """Strictly train-fitted (PR-03) feature extractor for C1 models (M0-M5, M_guild, M_guild_delta, B3, B4)."""
+    """Strictly train-fitted (PR-03) feature extractor for the seven active C1 arms (Amendment s.4.3)."""
 
-    VALID_ARMS = {"M0", "M1", "M2", "M3", "M4", "M5", "M_guild", "M_guild_delta", "B3", "B4"}
+    VALID_ARMS = {"M1", "M1+seq", "M1_traj", "M2", "M3", "M4", "M5"}
 
     def __init__(
         self,
@@ -780,6 +798,20 @@ class C1FeaturePipeline:
         self.scaler_scale_: np.ndarray | None = None
         self.scaler_means_: dict[str, float] = {}
         self.scaler_stds_: dict[str, float] = {}
+        # MicroTrace-Attn sequence state (arms M1_traj / M5 only); fitted in fit() on training pairs
+        self.seq_channel_names_: list[str] = []
+        self.seq_mean_: np.ndarray | None = None
+        self.seq_std_: np.ndarray | None = None
+
+    @staticmethod
+    def _train_median(train_pairs_df: pd.DataFrame, col: str) -> float:
+        """Median of a numeric training column; the column must exist and hold >= 1 value."""
+        if col not in train_pairs_df.columns:
+            raise ValueError(f"train_pairs_df requires a '{col}' column")
+        s = pd.to_numeric(train_pairs_df[col], errors="coerce").dropna()
+        if len(s) == 0:
+            raise ValueError(f"Training pairs have no non-null values for '{col}'")
+        return float(s.median())
 
     def fit(
         self,
@@ -808,22 +840,12 @@ class C1FeaturePipeline:
         if len(set(slugs)) != len(slugs):
             raise ValueError(f"Study-site categories collide after normalisation: {self.site_categories_}")
 
-        # 1. Fit clinical medians
-        clinical_cols = [
-            "consent_age",
-            "Age at diagnosis",
-            "hbi",
-            "sccai",
-            "reads_filtered",
-            "reads_human",
-        ]
-        medians: dict[str, float] = {}
-        for col in clinical_cols:
-            if col in train_pairs_df.columns:
-                s = pd.to_numeric(train_pairs_df[col], errors="coerce").dropna()
-                medians[col] = float(s.median()) if len(s) > 0 else 0.0
-            else:
-                medians[col] = 0.0
+        # 1. Fit clinical medians (an absent or entirely empty training column is an error)
+        medians: dict[str, float] = {
+            col: self._train_median(train_pairs_df, col) for col in ("consent_age", "Age at diagnosis", "hbi", "sccai")
+        }
+        if self.arm == "M1+seq":
+            medians["reads_filtered"] = self._train_median(train_pairs_df, "reads_filtered")
 
         # Ordinal symptom columns: shared parser; an empty training column is an error.
         for cat_col in ("Bowel frequency during the day", "Abdominal pain", "General wellbeing"):
@@ -831,31 +853,6 @@ class C1FeaturePipeline:
             if len(cat_s) == 0:
                 raise ValueError(f"Training pairs have no non-null values for '{cat_col}'")
             medians[cat_col] = float(cat_s.median())
-
-        # Trajectory & Sequence variable medians from training pairs and training visits
-        train_pids = set(train_pairs_df["participant_id"].dropna().astype(str)) if "participant_id" in train_pairs_df.columns else set()
-        for var in self.dynamic_vars_:
-            if var == "fc_log10":
-                fc_s = _get_series(train_pairs_df, "index_log10_fc_same_day")
-                if fc_s.isna().all():
-                    fc_s = _get_series(train_pairs_df, "index_log10_fc")
-                s = pd.to_numeric(fc_s, errors="coerce").dropna()
-                if len(s) > 0:
-                    medians["fc_log10"] = float(s.median())
-                elif not visit_store_df.empty and "fc_log10" in visit_store_df.columns and train_pids:
-                    store_train = visit_store_df[visit_store_df["participant_id"].astype(str).isin(train_pids)]
-                    s = pd.to_numeric(store_train["fc_log10"], errors="coerce").dropna()
-                    if len(s) > 0:
-                        medians["fc_log10"] = float(s.median())
-            elif var in train_pairs_df.columns:
-                s = pd.to_numeric(train_pairs_df[var], errors="coerce").dropna()
-                if len(s) > 0:
-                    medians[var] = float(s.median())
-            elif not visit_store_df.empty and var in visit_store_df.columns and train_pids:
-                store_train = visit_store_df[visit_store_df["participant_id"].astype(str).isin(train_pids)]
-                s = pd.to_numeric(store_train[var], errors="coerce").dropna()
-                if len(s) > 0:
-                    medians[var] = float(s.median())
 
         self.train_medians_ = medians
 
@@ -945,27 +942,34 @@ class C1FeaturePipeline:
         self.scaler_means_ = {name: float(m) for name, m in zip(names, self.scaler_mean_)}
         self.scaler_stds_ = {name: float(s) for name, s in zip(names, self.scaler_scale_)}
 
+        # 5. MicroTrace-Attn sequence statistics (arms M1_traj / M5), strictly train-only
+        if self.arm in SEQUENCE_ARMS:
+            self._fit_sequence_statistics(train_pairs_df, visit_store_df)
+
         return self
 
-    def _extract_m0_features(self, pairs_df: pd.DataFrame) -> tuple[np.ndarray, list[str]]:
-        """M0: Persistence + Horizon Baseline (index_log10_fc, elapsed_days)."""
-        fc_col = "index_log10_fc_same_day" if "index_log10_fc_same_day" in pairs_df.columns else "index_log10_fc"
-        if fc_col not in pairs_df.columns and "most_recent_fc_at_or_before_index" in pairs_df.columns:
-            fc_raw = pd.to_numeric(pairs_df["most_recent_fc_at_or_before_index"], errors="coerce")
-            fc_vals = np.log10(np.clip(fc_raw, 0, None) + 1.0).to_numpy(dtype=np.float64)
-        else:
-            fc_vals = pd.to_numeric(_get_series(pairs_df, fc_col), errors="coerce").fillna(0.0).to_numpy(dtype=np.float64)
+    # ------------------------------------------------------------------ M1 family (clinical)
+    @staticmethod
+    def _finite_column(pairs_df: pd.DataFrame, col: str, what: str) -> np.ndarray:
+        """Numeric column that must exist and be finite on every row (never defaulted)."""
+        if col not in pairs_df.columns:
+            raise ValueError(f"pairs_df is missing required column '{col}' ({what})")
+        vals = pd.to_numeric(pairs_df[col], errors="coerce").to_numpy(dtype=np.float64)
+        if not np.isfinite(vals).all():
+            raise ValueError(f"Column '{col}' ({what}) has {int((~np.isfinite(vals)).sum())} missing/non-finite rows")
+        return vals
 
-        elapsed = pd.to_numeric(_get_series(pairs_df, "elapsed_days"), errors="coerce").fillna(0.0).to_numpy(dtype=np.float64)
-        X_m0 = np.column_stack([fc_vals, elapsed])
-        feature_names = ["index_log10_fc", "elapsed_days"]
-        return X_m0, feature_names
+    def _extract_index_fc_and_horizon(self, pairs_df: pd.DataFrame) -> tuple[np.ndarray, list[str]]:
+        """Index log10(FC+1) (`index_log10_fc_same_day`) and horizon (`elapsed_days`); both required."""
+        fc = self._finite_column(pairs_df, "index_log10_fc_same_day", "index FC")
+        elapsed = self._finite_column(pairs_df, "elapsed_days", "forecast horizon")
+        return np.column_stack([fc, elapsed]), ["index_log10_fc", "elapsed_days"]
 
     def _extract_m1_features(self, pairs_df: pd.DataFrame) -> tuple[np.ndarray, list[str]]:
-        """M1: M0 + Clinical Demographics, Activity Scores, and Medications."""
-        X_m0, m0_names = self._extract_m0_features(pairs_df)
-        cols_out: list[np.ndarray] = [X_m0]
-        names_out: list[str] = list(m0_names)
+        """M1: clinical only (Amendment s.4.3); contains no sequencing-derived variable."""
+        X_idx, idx_names = self._extract_index_fc_and_horizon(pairs_df)
+        cols_out: list[np.ndarray] = [X_idx]
+        names_out: list[str] = list(idx_names)
 
         # 1. Diagnosis one-hot
         diag_s = _get_series(pairs_df, "diagnosis").astype(str)
@@ -974,16 +978,16 @@ class C1FeaturePipeline:
             cols_out.append((diag_s == d).astype(np.float64).to_numpy()[:, None])
             names_out.append(f"diagnosis_{d}")
 
-        # 2. Demographics: consent_age, age_at_diagnosis, sex
+        # 2. Demographics: consent_age, age_at_diagnosis, sex (training-median imputation + flag)
         c_age_raw = pd.to_numeric(_get_series(pairs_df, "consent_age"), errors="coerce")
         c_age_miss = c_age_raw.isna().astype(np.float64).to_numpy()[:, None]
-        c_age_imp = c_age_raw.fillna(self.train_medians_.get("consent_age", 30.0)).to_numpy(dtype=np.float64)[:, None]
+        c_age_imp = c_age_raw.fillna(self.train_medians_["consent_age"]).to_numpy(dtype=np.float64)[:, None]
         cols_out.extend([c_age_imp, c_age_miss])
         names_out.extend(["consent_age", "consent_age_is_missing"])
 
         diag_age_raw = pd.to_numeric(_get_series(pairs_df, "Age at diagnosis"), errors="coerce")
         diag_age_miss = diag_age_raw.isna().astype(np.float64).to_numpy()[:, None]
-        diag_age_imp = diag_age_raw.fillna(self.train_medians_.get("Age at diagnosis", 25.0)).to_numpy(dtype=np.float64)[:, None]
+        diag_age_imp = diag_age_raw.fillna(self.train_medians_["Age at diagnosis"]).to_numpy(dtype=np.float64)[:, None]
         cols_out.extend([diag_age_imp, diag_age_miss])
         names_out.extend(["age_at_diagnosis", "age_at_diagnosis_is_missing"])
 
@@ -993,60 +997,35 @@ class C1FeaturePipeline:
         cols_out.append(sex_code.isna().astype(np.float64).to_numpy()[:, None])
         names_out.append("sex_is_missing")
 
-        # 3. Clinical Activity Scores
-        for col_name, clean_name in [("hbi", "hbi"), ("sccai", "sccai"), ("Bowel frequency during the day", "bowel_frequency")]:
-            if col_name == "Bowel frequency during the day":
-                raw_s = _parse_cat(pairs_df, col_name)
-                fill_val = self.train_medians_[col_name]
-            else:
+        # 3. Activity scores and ordinal symptom scales (training-median imputation + flag)
+        for col_name, clean_name in [
+            ("hbi", "hbi"),
+            ("sccai", "sccai"),
+            ("Bowel frequency during the day", "bowel_frequency"),
+            ("Abdominal pain", "abdominal_pain"),
+            ("General wellbeing", "general_wellbeing"),
+        ]:
+            if col_name in ("hbi", "sccai"):
                 raw_s = pd.to_numeric(_get_series(pairs_df, col_name), errors="coerce")
-                fill_val = self.train_medians_.get(col_name, 0.0)
+            else:
+                raw_s = _parse_cat(pairs_df, col_name)
             miss = raw_s.isna().astype(np.float64).to_numpy()[:, None]
-            imp = raw_s.fillna(fill_val).to_numpy(dtype=np.float64)[:, None]
+            imp = raw_s.fillna(self.train_medians_[col_name]).to_numpy(dtype=np.float64)[:, None]
             cols_out.extend([imp, miss])
             names_out.extend([clean_name, f"{clean_name}_is_missing"])
 
-        pain_raw = _parse_cat(pairs_df, "Abdominal pain")
-        pain_miss = pain_raw.isna().astype(np.float64).to_numpy()[:, None]
-        pain_imp = pain_raw.fillna(self.train_medians_["Abdominal pain"]).to_numpy(dtype=np.float64)[:, None]
-        cols_out.extend([pain_imp, pain_miss])
-        names_out.extend(["abdominal_pain", "abdominal_pain_is_missing"])
-
-        well_raw = _parse_cat(pairs_df, "General wellbeing")
-        well_miss = well_raw.isna().astype(np.float64).to_numpy()[:, None]
-        well_imp = well_raw.fillna(self.train_medians_["General wellbeing"]).to_numpy(dtype=np.float64)[:, None]
-        cols_out.extend([well_imp, well_miss])
-        names_out.extend(["general_wellbeing", "general_wellbeing_is_missing"])
-
         # 4. Medications at index
         abx_code = _parse_cat(pairs_df, "Antibiotics")
-        abx_is_yes = abx_code.eq(1.0).astype(np.float64).to_numpy()[:, None]
-        abx_miss = abx_code.isna().astype(np.float64).to_numpy()[:, None]
-        cols_out.extend([abx_is_yes, abx_miss])
+        cols_out.extend([abx_code.eq(1.0).astype(np.float64).to_numpy()[:, None],
+                         abx_code.isna().astype(np.float64).to_numpy()[:, None]])
         names_out.extend(["antibiotics_yes", "antibiotics_is_missing"])
 
-        imm_col = "Immunosuppressants (e.g. oral corticosteroids)"
-        imm_code = _parse_cat(pairs_df, imm_col)
-        imm_is_yes = imm_code.eq(1.0).astype(np.float64).to_numpy()[:, None]
-        imm_miss = imm_code.isna().astype(np.float64).to_numpy()[:, None]
-        cols_out.extend([imm_is_yes, imm_miss])
+        imm_code = _parse_cat(pairs_df, "Immunosuppressants (e.g. oral corticosteroids)")
+        cols_out.extend([imm_code.eq(1.0).astype(np.float64).to_numpy()[:, None],
+                         imm_code.isna().astype(np.float64).to_numpy()[:, None]])
         names_out.extend(["immunosuppressants_yes", "immunosuppressants_is_missing"])
 
-        # 5. Sequencing quality
-        rf_raw = pd.to_numeric(_get_series(pairs_df, "reads_filtered"), errors="coerce")
-        rf_miss = rf_raw.isna().astype(np.float64).to_numpy()[:, None]
-        rf_safe = np.maximum(rf_raw.fillna(self.train_medians_.get("reads_filtered", 1e7)), 1.0)
-        rf_log = np.log10(rf_safe + 1.0).to_numpy(dtype=np.float64)[:, None]
-        cols_out.extend([rf_log, rf_miss])
-        names_out.extend(["reads_filtered_log10", "reads_filtered_is_missing"])
-
-        rh_raw = pd.to_numeric(_get_series(pairs_df, "reads_human"), errors="coerce")
-        rh_frac = (rh_raw / rf_safe).clip(0.0, 1.0).fillna(0.0).to_numpy(dtype=np.float64)[:, None]
-        rh_miss = rh_raw.isna().astype(np.float64).to_numpy()[:, None]
-        cols_out.extend([rh_frac, rh_miss])
-        names_out.extend(["reads_human_frac", "reads_human_is_missing"])
-
-        # 6. Study site: training-fitted one-hot + unknown-or-missing level
+        # 5. Study site: training-fitted one-hot + unknown-or-missing level
         site_raw = _get_series(pairs_df, "site_name")
         site_s = site_raw.map(lambda v: str(v).strip() if pd.notna(v) else "")
         known = np.zeros(len(site_s), dtype=bool)
@@ -1058,8 +1037,53 @@ class C1FeaturePipeline:
         cols_out.append((~known).astype(np.float64)[:, None])
         names_out.append("site_unknown_or_missing")
 
-        X_m1 = np.column_stack(cols_out)
-        return X_m1, names_out
+        return np.column_stack(cols_out), names_out
+
+    def _extract_seq_qc_block(self, pairs_df: pd.DataFrame) -> tuple[np.ndarray, list[str]]:
+        """The four sequencing-QC variables (exposed only by the `M1+seq` arm)."""
+        rf_raw = pd.to_numeric(_get_series(pairs_df, "reads_filtered"), errors="coerce")
+        rf_miss = rf_raw.isna().astype(np.float64).to_numpy()[:, None]
+        rf_safe = np.maximum(rf_raw.fillna(self.train_medians_["reads_filtered"]), 1.0)
+        rf_log = np.log10(rf_safe + 1.0).to_numpy(dtype=np.float64)[:, None]
+
+        rh_raw = pd.to_numeric(_get_series(pairs_df, "reads_human"), errors="coerce")
+        # A missing human-read count gives fraction 0.0, always paired with reads_human_is_missing.
+        rh_frac = (rh_raw / rf_safe).clip(0.0, 1.0).fillna(0.0).to_numpy(dtype=np.float64)[:, None]
+        rh_miss = rh_raw.isna().astype(np.float64).to_numpy()[:, None]
+        return np.column_stack([rf_log, rf_miss, rh_frac, rh_miss]), list(SEQ_QC_FEATURES)
+
+    def _store_columns_at_index(
+        self,
+        pairs_df: pd.DataFrame,
+        visit_store_df: pd.DataFrame,
+        names: list[str],
+    ) -> np.ndarray:
+        """Causal store columns at each pair's index visit; the store must cover every pair."""
+        if visit_store_df is None or visit_store_df.empty or "collection_event_id" not in visit_store_df.columns:
+            raise ValueError(f"Arm {self.arm} requires a non-empty visit_store_df with 'collection_event_id'")
+        absent = [n for n in names if n not in visit_store_df.columns]
+        if absent:
+            raise ValueError(f"visit_store_df is missing trajectory columns required by arm {self.arm}: {absent[:5]}")
+        by_event = visit_store_df.drop_duplicates("collection_event_id", keep="first").copy()
+        by_event["collection_event_id"] = by_event["collection_event_id"].astype(str)
+        by_event = by_event.set_index("collection_event_id")
+        cids = _get_series(pairs_df, "index_collection_event").astype(str)
+        not_found = sorted(set(cids) - set(by_event.index))
+        if not_found:
+            raise ValueError(f"visit_store_df has no row for index_collection_event {not_found[:5]} (arm {self.arm})")
+        vals = by_event.loc[cids.to_numpy(), names].apply(pd.to_numeric, errors="coerce").to_numpy(dtype=np.float64)
+        if not np.isfinite(vals).all():
+            raise ValueError(f"visit_store_df trajectory columns for arm {self.arm} contain NaN/Inf at index visits")
+        return vals
+
+    def _extract_m1_traj_block(
+        self,
+        pairs_df: pd.DataFrame,
+        visit_store_df: pd.DataFrame,
+    ) -> tuple[np.ndarray, list[str]]:
+        """M1_traj: visit counters + causal FC/HBI/SCCAI trajectories (no microbiome terms)."""
+        names = list(TRAJ_COUNTER_FEATURES) + [f"{v}_{s}" for v in CLINICAL_TRAJ_VARS for s in TRAJ_SUFFIXES]
+        return self._store_columns_at_index(pairs_df, visit_store_df, names), names
 
     def _extract_clr_block(
         self,
@@ -1110,10 +1134,9 @@ class C1FeaturePipeline:
     def _extract_m2_taxonomic_block(
         self,
         pairs_df: pd.DataFrame,
-        visit_store_df: pd.DataFrame,
         omics_dict: dict[str, pd.DataFrame],
     ) -> tuple[np.ndarray, list[str]]:
-        """Extract M2 taxonomic features (Species CLR, Alpha/Beta Diversity, Taxonomic Guilds)."""
+        """Extract M2 taxonomic features (Species CLR, alpha diversity, taxonomic guilds); no Bray-Curtis."""
         sid_s = _get_series(pairs_df, "index_mgx_sample_id").fillna("")
         sample_ids = [_strip_sample_id_suffix(str(s)) for s in sid_s]
         species_df = omics_dict.get("species_relab", pd.DataFrame())
@@ -1143,20 +1166,8 @@ class C1FeaturePipeline:
                     for j, gname in enumerate(tguild_names):
                         alpha_tguild_cols[i, 3 + j] = tguild_df.at[sid, gname]
 
-        beta_cols = np.zeros((n_samples, 2), dtype=np.float64)
-        beta_names = ["bray_curtis_from_prev_mgx", "days_since_prev_mgx"]
-        if not visit_store_df.empty and "collection_event_id" in visit_store_df.columns:
-            store_idx = visit_store_df.set_index("collection_event_id")
-            for i, cid in enumerate(pairs_df.get("index_collection_event", [])):
-                if cid in store_idx.index:
-                    r = store_idx.loc[cid]
-                    if isinstance(r, pd.DataFrame):
-                        r = r.iloc[0]
-                    beta_cols[i, 0] = float(r.get("bray_curtis_from_prev_mgx", 0.0))
-                    beta_cols[i, 1] = float(r.get("days_since_prev_mgx", 0.0))
-
-        X_tax = np.column_stack([zero_flag, clr_mat, alpha_tguild_cols, beta_cols])
-        names_tax = ["is_zero_sum_or_missing_omics"] + clr_names + div_names + beta_names
+        X_tax = np.column_stack([zero_flag, clr_mat, alpha_tguild_cols])
+        names_tax = ["is_zero_sum_or_missing_omics"] + clr_names + div_names
         return X_tax, names_tax
 
     def _extract_m3_functional_block(
@@ -1192,132 +1203,26 @@ class C1FeaturePipeline:
         names_func = ["is_zero_sum_or_missing_omics"] + clr_names + fguild_names
         return X_func, names_func
 
-    def _extract_guild_summary_block(
-        self,
-        pairs_df: pd.DataFrame,
-        visit_store_df: pd.DataFrame,
-        omics_dict: dict[str, pd.DataFrame],
-    ) -> tuple[np.ndarray, list[str]]:
-        """Extract low-dimensional biological guild & diversity summary features (no raw species/pathways)."""
-        sid_s = _get_series(pairs_df, "index_mgx_sample_id").fillna("")
-        sample_ids = [_strip_sample_id_suffix(str(s)) for s in sid_s]
-        species_df = omics_dict.get("species_relab", pd.DataFrame())
-        pathways_df = omics_dict.get("pathways_unstrat_relab", pd.DataFrame())
-
-        n_samples = len(pairs_df)
-        zero_flag = np.zeros((n_samples, 1), dtype=np.float64)
-        tguild_names = taxonomic_guild_columns(self.guilds_cfg)
-        div_tguild_cols = np.zeros((n_samples, 3 + len(tguild_names)), dtype=np.float64)
-        div_names = ["shannon_species", "simpson_species", "species_richness"] + tguild_names
-
-        if not species_df.empty:
-            alpha_df = compute_alpha_diversity(species_df)
-            tguild_df = self._guild_table(species_df, pathways_df)
-            for i, sid in enumerate(sample_ids):
-                if sid and sid in species_df.index:
-                    row_sp = species_df.loc[sid]
-                    if isinstance(row_sp, pd.DataFrame):
-                        row_sp = row_sp.iloc[0]
-                    if float(np.sum(row_sp.to_numpy(dtype=np.float64))) <= 0.0:
-                        zero_flag[i, 0] = 1.0
-                else:
-                    zero_flag[i, 0] = 1.0
-
-                if sid in alpha_df.index:
-                    div_tguild_cols[i, 0] = float(alpha_df.at[sid, "shannon_species"])
-                    div_tguild_cols[i, 1] = float(alpha_df.at[sid, "simpson_species"])
-                    div_tguild_cols[i, 2] = float(alpha_df.at[sid, "species_richness"])
-                if sid in tguild_df.index:
-                    for j, gname in enumerate(tguild_names):
-                        div_tguild_cols[i, 3 + j] = float(tguild_df.at[sid, gname])
-        else:
-            zero_flag[:, 0] = 1.0
-
-        beta_cols = np.zeros((n_samples, 2), dtype=np.float64)
-        beta_names = ["bray_curtis_from_prev_mgx", "days_since_prev_mgx"]
-        if not visit_store_df.empty and "collection_event_id" in visit_store_df.columns:
-            store_idx = visit_store_df.set_index("collection_event_id")
-            for i, cid in enumerate(pairs_df.get("index_collection_event", [])):
-                if cid in store_idx.index:
-                    r = store_idx.loc[cid]
-                    if isinstance(r, pd.DataFrame):
-                        r = r.iloc[0]
-                    bc_val = r.get("bray_curtis_from_prev_mgx", 0.0)
-                    dt_val = r.get("days_since_prev_mgx", 0.0)
-                    beta_cols[i, 0] = float(bc_val) if pd.notna(bc_val) and np.isfinite(bc_val) else 0.0
-                    beta_cols[i, 1] = float(dt_val) if pd.notna(dt_val) and np.isfinite(dt_val) else 0.0
-
-        fguild_names = functional_guild_columns(self.guilds_cfg)
-        fguild_cols = np.zeros((n_samples, len(fguild_names)), dtype=np.float64)
-        if not pathways_df.empty:
-            fguild_df = self._guild_table(species_df, pathways_df)
-            for i, sid in enumerate(sample_ids):
-                if sid in fguild_df.index:
-                    for j, gname in enumerate(fguild_names):
-                        val = fguild_df.at[sid, gname]
-                        fguild_cols[i, j] = float(val) if pd.notna(val) and np.isfinite(val) else 0.0
-
-        X_guild = np.column_stack([zero_flag, div_tguild_cols, beta_cols, fguild_cols])
-        names_guild = ["is_zero_sum_or_missing_omics"] + div_names + beta_names + fguild_names
-        return X_guild, names_guild
-
-    def _extract_guild_delta_block(
-        self,
-        pairs_df: pd.DataFrame,
-        visit_store_df: pd.DataFrame,
-    ) -> tuple[np.ndarray, list[str]]:
-        """Extract compact causal delta & velocity features for dynamic guild/clinical variables."""
-        n_samples = len(pairs_df)
-        traj_names = ["has_prior_visit", "days_since_first_visit", "days_since_prev_visit"]
-        for var_name in self.dynamic_vars_:
-            traj_names.append(f"{var_name}_delta")
-            traj_names.append(f"{var_name}_velocity")
-
-        traj_mat = np.zeros((n_samples, len(traj_names)), dtype=np.float64)
-        if visit_store_df.empty or "collection_event_id" not in visit_store_df.columns:
-            return traj_mat, traj_names
-
-        store_by_event = visit_store_df.set_index("collection_event_id")
-        for i, (_, pair) in enumerate(pairs_df.iterrows()):
-            cid = str(pair.get("index_collection_event", ""))
-            if cid in store_by_event.index:
-                row_s = store_by_event.loc[cid]
-                if isinstance(row_s, pd.DataFrame):
-                    row_s = row_s.iloc[0]
-                for j, fname in enumerate(traj_names):
-                    val = row_s.get(fname, 0.0)
-                    traj_mat[i, j] = float(val) if pd.notna(val) and np.isfinite(val) else 0.0
-
-        return traj_mat, traj_names
-
     def _extract_m5_trajectory_block(
         self,
         pairs_df: pd.DataFrame,
         visit_store_df: pd.DataFrame,
         omics_dict: dict[str, pd.DataFrame],
     ) -> tuple[np.ndarray, list[str]]:
-        """Extract M5 Full Causal Trajectory State Vectors (ADR-009) and top taxa deltas."""
+        """M5-only block: Bray-Curtis / days since previous MGX, full causal trajectory vectors
+        (ADR-009) and the top-species / top-pathway change terms."""
         n_samples = len(pairs_df)
-        if visit_store_df.empty:
-            return np.zeros((n_samples, 0), dtype=np.float64), []
-
-        store_by_event = visit_store_df.set_index("collection_event_id")
-
-        traj_feature_names: list[str] = [
-            "has_prior_visit",
-            "n_visits_up_to_index",
-            "days_since_first_visit",
-            "days_since_prev_visit",
-        ]
-        for var_name in self.dynamic_vars_:
-            for sfx in ["prev", "delta", "logratio", "velocity", "roll_mean", "roll_std", "roll_min", "roll_max", "roll_slope"]:
-                traj_feature_names.append(f"{var_name}_{sfx}")
-
+        traj_feature_names: list[str] = (
+            list(BRAY_CURTIS_FEATURES)
+            + list(TRAJ_COUNTER_FEATURES)
+            + [f"{v}_{s}" for v in self.dynamic_vars_ for s in TRAJ_SUFFIXES]
+        )
         top_sp_deltas = [f"delta_{sp}" for sp in self.top_species_for_delta_]
         top_path_deltas = [f"delta_{path}" for path in self.top_pathways_for_delta_]
         all_traj_names = traj_feature_names + top_sp_deltas + top_path_deltas
 
         traj_mat = np.zeros((n_samples, len(all_traj_names)), dtype=np.float64)
+        traj_mat[:, : len(traj_feature_names)] = self._store_columns_at_index(pairs_df, visit_store_df, traj_feature_names)
 
         species_df = omics_dict.get("species_relab", pd.DataFrame())
         pathways_df = omics_dict.get("pathways_unstrat_relab", pd.DataFrame())
@@ -1337,14 +1242,8 @@ class C1FeaturePipeline:
             cid = str(pair.get("index_collection_event", ""))
             pid = str(pair.get("participant_id", ""))
             idx_date = pd.to_datetime(pair.get("index_date"))
-
-            if cid in store_by_event.index:
-                row_s = store_by_event.loc[cid]
-                if isinstance(row_s, pd.DataFrame):
-                    row_s = row_s.iloc[0]
-                for j, fname in enumerate(traj_feature_names):
-                    val = row_s.get(fname, 0.0)
-                    traj_mat[i, j] = float(val) if pd.notna(val) and np.isfinite(val) else 0.0
+            if pd.isna(idx_date):
+                raise ValueError(f"index_date is missing/unparseable for pair index {cid!r}")
 
             p_history = [v for v in participant_visits.get(pid, []) if v[0] <= idx_date]
             cid_positions = [idx for idx, v in enumerate(p_history) if v[1] == cid]
@@ -1358,6 +1257,8 @@ class C1FeaturePipeline:
                         prev_sid = prior_mgx[-1][2]
                         offset = len(traj_feature_names)
 
+                        # change terms stay 0.0 when there is no previous MGX (has_prior_visit /
+                        # days_since_prev_mgx already carry that state)
                         if not species_df.empty and curr_sid in species_df.index and prev_sid in species_df.index:
                             curr_sp_vals = species_df.loc[curr_sid]
                             prev_sp_vals = species_df.loc[prev_sid]
@@ -1375,88 +1276,107 @@ class C1FeaturePipeline:
 
         return traj_mat, all_traj_names
 
+    # ------------------------------------------------------------------ fitted-state copy
+    # Fitted attributes that define the shared tabular state of every arm (copied verbatim into a
+    # sub-pipeline); arm-specific outputs (scalers, feature names, sequence statistics) are
+    # re-derived per arm and never copied. `test_arm_isolation` asserts that every fitted attribute
+    # of a pipeline is classified in exactly one of these tuples.
+    _SHARED_FITTED_ATTRS: tuple[str, ...] = (
+        "site_categories_",
+        "train_medians_",
+        "retained_species_",
+        "retained_pathways_",
+        "species_pseudocount_",
+        "pathway_pseudocount_",
+        "top_species_for_delta_",
+        "top_pathways_for_delta_",
+    )
+    _ARM_SPECIFIC_FITTED_ATTRS: tuple[str, ...] = (
+        "feature_names_",
+        "scaler_mean_",
+        "scaler_scale_",
+        "scaler_means_",
+        "scaler_stds_",
+        "seq_channel_names_",
+        "seq_mean_",
+        "seq_std_",
+    )
+    _CONFIG_DERIVED_ATTRS: tuple[str, ...] = ("dynamic_vars_",)
+
+    def _fitted_state_copy(self, arm: str) -> "C1FeaturePipeline":
+        """A fitted pipeline for `arm` that shares this pipeline's fitted tabular state.
+
+        Constructor settings (prevalence threshold, CLR caps, `ibd_only`, guild allowlist) and every
+        attribute in `_SHARED_FITTED_ATTRS` are carried over (deep-copied), so the copy extracts
+        features exactly as a separately fitted pipeline of that arm would.
+        """
+        if not self.is_fitted_:
+            raise RuntimeError("C1FeaturePipeline must be fitted before copying its fitted state")
+        clone = C1FeaturePipeline(
+            arm=arm,
+            prevalence_threshold=self.prevalence_threshold,
+            max_clr_species=self.max_clr_species,
+            max_clr_pathways=self.max_clr_pathways,
+            ibd_only=self.ibd_only,
+            guilds_cfg=self.guilds_cfg,
+        )
+        for attr in self._SHARED_FITTED_ATTRS:
+            setattr(clone, attr, copy.deepcopy(getattr(self, attr)))
+        clone.is_fitted_ = True
+        return clone
+
+    def _extract_m4_features(
+        self,
+        pairs_df: pd.DataFrame,
+        visit_store_df: pd.DataFrame,
+        omics_dict: dict[str, pd.DataFrame],
+    ) -> tuple[np.ndarray, list[str]]:
+        """M4 = M1 + M2 block + M3 block (a single `is_zero_sum_or_missing_omics` flag)."""
+        X_m1, names_m1 = self._extract_m1_features(pairs_df)
+        X_tax, names_tax = self._extract_m2_taxonomic_block(pairs_df, omics_dict)
+        X_func, names_func = self._extract_m3_functional_block(pairs_df, omics_dict)
+
+        zero_tax_idx = names_tax.index("is_zero_sum_or_missing_omics")
+        zero_idx = names_func.index("is_zero_sum_or_missing_omics")
+        X_tax_combined = X_tax.copy()
+        X_tax_combined[:, zero_tax_idx] = np.maximum(X_tax[:, zero_tax_idx], X_func[:, zero_idx])
+
+        func_cols = [j for j in range(X_func.shape[1]) if j != zero_idx]
+        X = np.column_stack([X_m1, X_tax_combined, X_func[:, func_cols]])
+        return X, names_m1 + names_tax + [names_func[j] for j in func_cols]
+
     def _extract_arm_features(
         self,
         pairs_df: pd.DataFrame,
         visit_store_df: pd.DataFrame,
         omics_dict: dict[str, pd.DataFrame],
     ) -> tuple[np.ndarray, list[str]]:
-        """Extract unscaled feature matrix for self.arm."""
-        if self.arm == "M0":
-            X, names = self._extract_m0_features(pairs_df)
-        elif self.arm == "M1":
+        """Extract unscaled feature matrix for self.arm (each arm sees only its own features)."""
+        if self.arm == "M1":
             X, names = self._extract_m1_features(pairs_df)
+        elif self.arm == "M1+seq":
+            X_m1, names_m1 = self._extract_m1_features(pairs_df)
+            X_qc, names_qc = self._extract_seq_qc_block(pairs_df)
+            X, names = np.column_stack([X_m1, X_qc]), names_m1 + names_qc
+        elif self.arm == "M1_traj":
+            X_m1, names_m1 = self._extract_m1_features(pairs_df)
+            X_traj, names_traj = self._extract_m1_traj_block(pairs_df, visit_store_df)
+            X, names = np.column_stack([X_m1, X_traj]), names_m1 + names_traj
         elif self.arm == "M2":
             X_m1, names_m1 = self._extract_m1_features(pairs_df)
-            X_tax, names_tax = self._extract_m2_taxonomic_block(pairs_df, visit_store_df, omics_dict)
-            X = np.column_stack([X_m1, X_tax])
-            names = names_m1 + names_tax
+            X_tax, names_tax = self._extract_m2_taxonomic_block(pairs_df, omics_dict)
+            X, names = np.column_stack([X_m1, X_tax]), names_m1 + names_tax
         elif self.arm == "M3":
             X_m1, names_m1 = self._extract_m1_features(pairs_df)
             X_func, names_func = self._extract_m3_functional_block(pairs_df, omics_dict)
-            X = np.column_stack([X_m1, X_func])
-            names = names_m1 + names_func
+            X, names = np.column_stack([X_m1, X_func]), names_m1 + names_func
         elif self.arm == "M4":
-            X_m1, names_m1 = self._extract_m1_features(pairs_df)
-            X_tax, names_tax = self._extract_m2_taxonomic_block(pairs_df, visit_store_df, omics_dict)
-            X_func, names_func = self._extract_m3_functional_block(pairs_df, omics_dict)
-
-            zero_tax_idx = names_tax.index("is_zero_sum_or_missing_omics")
-            zero_idx = names_func.index("is_zero_sum_or_missing_omics")
-            zero_tax = X_tax[:, zero_tax_idx]
-            zero_func = X_func[:, zero_idx]
-            zero_combined = np.maximum(zero_tax, zero_func)
-            X_tax_combined = X_tax.copy()
-            X_tax_combined[:, zero_tax_idx] = zero_combined
-
-            func_cols = [j for j in range(X_func.shape[1]) if j != zero_idx]
-            X_func_nodup = X_func[:, func_cols]
-            names_func_nodup = [names_func[j] for j in func_cols]
-
-            X = np.column_stack([X_m1, X_tax_combined, X_func_nodup])
-            names = names_m1 + names_tax + names_func_nodup
+            X, names = self._extract_m4_features(pairs_df, visit_store_df, omics_dict)
         elif self.arm == "M5":
-            pipeline_m4 = C1FeaturePipeline(
-                arm="M4",
-                prevalence_threshold=self.prevalence_threshold,
-                max_clr_species=self.max_clr_species,
-                max_clr_pathways=self.max_clr_pathways,
-                guilds_cfg=self.guilds_cfg,
-            )
-            pipeline_m4.is_fitted_ = True
-            pipeline_m4.train_medians_ = self.train_medians_
-            pipeline_m4.retained_species_ = self.retained_species_
-            pipeline_m4.retained_pathways_ = self.retained_pathways_
-            pipeline_m4.species_pseudocount_ = self.species_pseudocount_
-            pipeline_m4.pathway_pseudocount_ = self.pathway_pseudocount_
-            pipeline_m4.top_species_for_delta_ = self.top_species_for_delta_
-            pipeline_m4.top_pathways_for_delta_ = self.top_pathways_for_delta_
-
+            pipeline_m4 = self._fitted_state_copy("M4")
             X_m4, names_m4 = pipeline_m4._extract_arm_features(pairs_df, visit_store_df, omics_dict)
             X_traj, names_traj = self._extract_m5_trajectory_block(pairs_df, visit_store_df, omics_dict)
-            X = np.column_stack([X_m4, X_traj])
-            names = names_m4 + names_traj
-        elif self.arm == "M_guild":
-            X_m1, names_m1 = self._extract_m1_features(pairs_df)
-            X_guild, names_guild = self._extract_guild_summary_block(pairs_df, visit_store_df, omics_dict)
-            X = np.column_stack([X_m1, X_guild])
-            names = names_m1 + names_guild
-        elif self.arm == "M_guild_delta":
-            X_m1, names_m1 = self._extract_m1_features(pairs_df)
-            X_guild, names_guild = self._extract_guild_summary_block(pairs_df, visit_store_df, omics_dict)
-            X_gdelta, names_gdelta = self._extract_guild_delta_block(pairs_df, visit_store_df)
-            X = np.column_stack([X_m1, X_guild, X_gdelta])
-            names = names_m1 + names_guild + names_gdelta
-        elif self.arm == "B3":
-            elapsed = pd.to_numeric(_get_series(pairs_df, "elapsed_days"), errors="coerce").fillna(0.0).to_numpy(dtype=np.float64)[:, None]
-            X_tax, names_tax = self._extract_m2_taxonomic_block(pairs_df, visit_store_df, omics_dict)
-            X = np.column_stack([elapsed, X_tax])
-            names = ["elapsed_days"] + names_tax
-        elif self.arm == "B4":
-            elapsed = pd.to_numeric(_get_series(pairs_df, "elapsed_days"), errors="coerce").fillna(0.0).to_numpy(dtype=np.float64)[:, None]
-            X_func, names_func = self._extract_m3_functional_block(pairs_df, omics_dict)
-            X = np.column_stack([elapsed, X_func])
-            names = ["elapsed_days"] + names_func
+            X, names = np.column_stack([X_m4, X_traj]), names_m4 + names_traj
         else:
             raise ValueError(f"Unsupported model arm: {self.arm}")
 
@@ -1493,91 +1413,152 @@ class C1FeaturePipeline:
         self.feature_names_ = names
         return X, names
 
+    # ------------------------------------------------------------------ MicroTrace-Attn sequences
+    _SEQ_FLAG_SOURCE: dict[str, str] = {
+        "fc_is_missing": "fc_log10",
+        "hbi_is_missing": "hbi",
+        "sccai_is_missing": "sccai",
+        "mgx_is_missing": "shannon_species",
+    }
+
+    def _seq_channels(self) -> tuple[list[str], list[str]]:
+        """(value channels, missingness-flag channels) of the arm; ValueError outside SEQUENCE_ARMS."""
+        if self.arm == "M1_traj":
+            return list(CLINICAL_TRAJ_VARS), ["fc_is_missing", "hbi_is_missing", "sccai_is_missing"]
+        if self.arm == "M5":
+            values = list(CLINICAL_TRAJ_VARS) + ["shannon_species"] + guild_feature_columns(self.guilds_cfg)
+            return values, ["fc_is_missing", "hbi_is_missing", "sccai_is_missing", "mgx_is_missing"]
+        raise ValueError(
+            f"build_causal_sequences (MicroTrace-Attn) is gated to arms {list(SEQUENCE_ARMS)}; got arm {self.arm!r}"
+        )
+
+    def _raw_sequences(
+        self,
+        pairs_df: pd.DataFrame,
+        visit_store_df: pd.DataFrame,
+        max_seq_len: int,
+    ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        """Unscaled causal sequences (visits 1..t up to and including the index visit).
+
+        Returns (values with NaN where missing/padded, 0/1 flags, time deltas in days, step mask).
+        """
+        value_names, flag_names = self._seq_channels()
+        if visit_store_df is None or visit_store_df.empty:
+            raise ValueError(f"Arm {self.arm} sequences require a non-empty visit_store_df")
+        for col in ("participant_id", "index_date", "index_collection_event"):
+            if col not in pairs_df.columns:
+                raise ValueError(f"pairs_df is missing required column '{col}' for sequences")
+        needed = ["participant_id", "collection_event_id", "event_date"] + value_names
+        absent = [c for c in needed if c not in visit_store_df.columns]
+        if absent:
+            raise ValueError(f"visit_store_df is missing sequence columns required by arm {self.arm}: {absent[:5]}")
+
+        store = visit_store_df[needed].copy()
+        store["participant_id"] = store["participant_id"].astype(str)
+        store["collection_event_id"] = store["collection_event_id"].astype(str)
+        store["event_date"] = pd.to_datetime(store["event_date"])
+        store[value_names] = (
+            store[value_names].apply(pd.to_numeric, errors="coerce").replace([np.inf, -np.inf], np.nan)
+        )
+        store = store.sort_values(["event_date", "collection_event_id"], kind="stable")
+        by_pid = {pid: g for pid, g in store.groupby("participant_id")}
+
+        n_pairs, n_val, n_flag = len(pairs_df), len(value_names), len(flag_names)
+        values = np.full((n_pairs, max_seq_len, n_val), np.nan, dtype=np.float64)
+        flags = np.zeros((n_pairs, max_seq_len, n_flag), dtype=np.float64)
+        deltas = np.zeros((n_pairs, max_seq_len), dtype=np.float64)
+        mask = np.zeros((n_pairs, max_seq_len), dtype=bool)
+        flag_src = [value_names.index(self._SEQ_FLAG_SOURCE[f]) for f in flag_names]
+
+        idx_dates = pd.to_datetime(pairs_df["index_date"])
+        for i, (pid, idx_date, cid) in enumerate(zip(
+            pairs_df["participant_id"].astype(str), idx_dates, pairs_df["index_collection_event"].astype(str)
+        )):
+            if pd.isna(idx_date):
+                raise ValueError(f"index_date is missing/unparseable for pair index {cid!r}")
+            if pid not in by_pid:
+                raise ValueError(f"visit_store_df has no visits for participant {pid!r}")
+            hist = by_pid[pid]
+            hist = hist[hist["event_date"] <= idx_date]
+            pos = np.flatnonzero((hist["collection_event_id"] == cid).to_numpy())
+            if len(pos) == 0:
+                raise ValueError(f"visit_store_df has no row for index_collection_event {cid!r} (participant {pid!r})")
+            sub = hist.iloc[: pos[-1] + 1].iloc[-max_seq_len:]
+            k = len(sub)
+            v = sub[value_names].to_numpy(dtype=np.float64)
+            values[i, :k] = v
+            for j, src in enumerate(flag_src):
+                flags[i, :k, j] = np.isnan(v[:, src]).astype(np.float64)
+            deltas[i, :k] = np.maximum((idx_date - sub["event_date"]).dt.days.to_numpy(dtype=np.float64), 0.0)
+            mask[i, :k] = True
+        return values, flags, deltas, mask
+
+    def _fit_sequence_statistics(self, train_pairs_df: pd.DataFrame, visit_store_df: pd.DataFrame) -> None:
+        """Train-only per-channel mean/std over the observed values of valid sequence steps."""
+        value_names, flag_names = self._seq_channels()
+        values, _, _, mask = self._raw_sequences(train_pairs_df, visit_store_df, DEFAULT_MAX_SEQ_LEN)
+        valid = values[mask]
+        mean = np.zeros(len(value_names), dtype=np.float64)
+        std = np.ones(len(value_names), dtype=np.float64)
+        for c, name in enumerate(value_names):
+            observed = valid[:, c][np.isfinite(valid[:, c])]
+            if observed.size == 0:
+                raise ValueError(f"Training sequences have no observed values for channel '{name}'")
+            mean[c] = float(observed.mean())
+            std[c] = float(observed.std())
+        self.seq_mean_ = mean
+        self.seq_std_ = np.where(std < _SEQ_STD_FLOOR, 1.0, std)
+        self.seq_channel_names_ = value_names + flag_names
+
     def build_causal_sequences(
         self,
         pairs_df: pd.DataFrame,
         visit_store_df: pd.DataFrame,
         omics_dict: dict[str, pd.DataFrame],
-        max_seq_len: int = 25,
+        max_seq_len: int = DEFAULT_MAX_SEQ_LEN,
     ) -> dict[str, np.ndarray]:
-        """Build causal visit sequence tensors (1..t) for MicroTrace-Attn."""
+        """Build causal visit sequence tensors (1..t) for MicroTrace-Attn (arms M1_traj and M5 only).
+
+        - `seq_features` = [standardised value channels | unscaled 0/1 missingness flags]
+          (channel names in `seq_channel_names_`); a missing value at a valid step is the training
+          mean, i.e. 0 after scaling, and is paired with its flag.
+        - `static_anchor` = [fc_anchor, elapsed_days/100, age/50, is_cd, is_uc (+ is_nonibd when
+          `ibd_only=False`)]; a missing index FC, horizon or consent age raises.
+        - `current_omics` = the arm's standardised tabular vector, `transform(..., standardize=True)`.
+        """
+        self._seq_channels()  # arm gate (ValueError outside SEQUENCE_ARMS)
         if not self.is_fitted_:
             raise RuntimeError("C1FeaturePipeline must be fitted before calling build_causal_sequences()")
         if pairs_df is None or pairs_df.empty:
             raise ValueError("pairs_df cannot be empty or None")
 
-        n_pairs = len(pairs_df)
-        seq_var_names = list(self.dynamic_vars_)
-        d_seq = len(seq_var_names) + 3  # 12 dynamic trajectory signals + 3 missing indicators = 15
+        values, flags, deltas, mask = self._raw_sequences(pairs_df, visit_store_df, max_seq_len)
+        filled = np.where(np.isnan(values), self.seq_mean_, values)  # training mean, flagged below
+        scaled = (filled - self.seq_mean_) / self.seq_std_
+        scaled[~mask] = 0.0
+        seq_features = np.concatenate([scaled, flags], axis=2).astype(np.float32)
 
-        seq_features = np.zeros((n_pairs, max_seq_len, d_seq), dtype=np.float32)
-        seq_time_deltas = np.zeros((n_pairs, max_seq_len), dtype=np.float32)
-        seq_mask = np.zeros((n_pairs, max_seq_len), dtype=bool)
+        fc_anchor = self._finite_column(pairs_df, "index_log10_fc_same_day", "index FC")
+        elapsed_scaled = self._finite_column(pairs_df, "elapsed_days", "forecast horizon") / 100.0
+        age_scaled = self._finite_column(pairs_df, "consent_age", "static anchor age (no flag slot)") / 50.0
+        diag = _get_series(pairs_df, "diagnosis").astype(str)
+        allowed = {"CD", "UC"} if self.ibd_only else {"CD", "UC", "nonIBD"}
+        bad = sorted(set(diag) - allowed)
+        if bad:
+            raise ValueError(f"static anchor: diagnosis values {bad} not allowed with ibd_only={self.ibd_only}")
+        anchor_cols = [fc_anchor, elapsed_scaled, age_scaled, (diag == "CD").to_numpy(float), (diag == "UC").to_numpy(float)]
+        if not self.ibd_only:
+            anchor_cols.append((diag == "nonIBD").to_numpy(float))
+        static_anchor = np.column_stack(anchor_cols).astype(np.float32)
 
-        p_visits: dict[str, list[dict[str, Any]]] = {}
-        if not visit_store_df.empty:
-            for _, r in visit_store_df.iterrows():
-                p_visits.setdefault(str(r["participant_id"]), []).append(r.to_dict())
-            for pid in p_visits:
-                p_visits[pid].sort(key=lambda x: (pd.to_datetime(x["event_date"]), str(x["collection_event_id"])))
-
-        for i, (_, pair) in enumerate(pairs_df.iterrows()):
-            pid = str(pair["participant_id"])
-            idx_date = pd.to_datetime(pair["index_date"])
-            cid = str(pair.get("index_collection_event", ""))
-
-            all_cand = [v for v in p_visits.get(pid, []) if pd.to_datetime(v["event_date"]) <= idx_date]
-            cid_matches = [pos for pos, v in enumerate(all_cand) if str(v.get("collection_event_id", "")) == cid]
-            if cid_matches:
-                cand_visits = all_cand[:cid_matches[-1] + 1]
-            else:
-                cand_visits = all_cand
-            sub_visits = cand_visits[-max_seq_len:]
-
-            for pos, v in enumerate(sub_visits):
-                v_date = pd.to_datetime(v["event_date"])
-                dt_days = max(float((idx_date - v_date).days), 0.0)
-
-                feat_vec = []
-                for var in seq_var_names:
-                    val = v.get(var, np.nan)
-                    if pd.notna(val) and np.isfinite(val):
-                        feat_vec.append(float(val))
-                    else:
-                        feat_vec.append(self.train_medians_.get(var, 0.0))
-
-                feat_vec.append(1.0 if pd.isna(v.get("fc_log10")) else 0.0)
-                feat_vec.append(1.0 if pd.isna(v.get("hbi")) else 0.0)
-                feat_vec.append(1.0 if pd.isna(v.get("sccai")) else 0.0)
-
-                seq_features[i, pos] = np.array(feat_vec, dtype=np.float32)
-                seq_time_deltas[i, pos] = float(dt_days)
-                seq_mask[i, pos] = True
-
-        fc_col = "index_log10_fc_same_day" if "index_log10_fc_same_day" in pairs_df.columns else "index_log10_fc"
-        if fc_col not in pairs_df.columns and "most_recent_fc_at_or_before_index" in pairs_df.columns:
-            fc_anchor = np.log10(np.clip(pd.to_numeric(pairs_df["most_recent_fc_at_or_before_index"], errors="coerce"), 0, None) + 1.0).fillna(0.0)
-        else:
-            fc_anchor = pd.to_numeric(_get_series(pairs_df, fc_col), errors="coerce").fillna(0.0)
-
-        elapsed_scaled = pd.to_numeric(_get_series(pairs_df, "elapsed_days"), errors="coerce").fillna(0.0) / 100.0
-        age_scaled = pd.to_numeric(_get_series(pairs_df, "consent_age"), errors="coerce").fillna(self.train_medians_.get("consent_age", 30.0)) / 50.0
-        diag_col_val = _get_series(pairs_df, "diagnosis")
-        is_cd = (diag_col_val == "CD").astype(np.float32)
-        is_uc = (diag_col_val == "UC").astype(np.float32)
-        is_nonibd = (diag_col_val == "nonIBD").astype(np.float32)
-
-        static_anchor = np.column_stack([fc_anchor, elapsed_scaled, age_scaled, is_cd, is_uc, is_nonibd]).astype(np.float32)
-
-        X_curr, _ = self.transform(pairs_df, visit_store_df, omics_dict)
-        current_omics = X_curr.astype(np.float32)
+        X_curr, _ = self.transform(pairs_df, visit_store_df, omics_dict, standardize=True)
 
         return {
             "seq_features": seq_features,
-            "seq_time_deltas": seq_time_deltas,
-            "seq_mask": seq_mask,
+            "seq_time_deltas": deltas.astype(np.float32),
+            "seq_mask": mask,
             "static_anchor": static_anchor,
-            "current_omics": current_omics,
+            "current_omics": X_curr.astype(np.float32),
         }
 
 
@@ -1653,7 +1634,7 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
 
     # 6. Fit & Transform across all arms on Development set
     arm_dims: dict[str, int] = {}
-    for arm in ["M0", "M1", "M2", "M3", "M4", "M5", "B3", "B4"]:
+    for arm in ["M1", "M1+seq", "M1_traj", "M2", "M3", "M4", "M5"]:
         pipe = C1FeaturePipeline(arm=arm, prevalence_threshold=0.10, guilds_cfg=guilds_cfg)
         pipe.fit(dev_pairs, visit_store_df, omics_dict)
         X_dev, dev_feats = pipe.transform(dev_pairs, visit_store_df, omics_dict)
@@ -1676,9 +1657,15 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
     pipe_dev = C1FeaturePipeline(arm="M4", prevalence_threshold=0.10, guilds_cfg=guilds_cfg)
     pipe_dev.fit(dev_pairs, visit_store_df, omics_dict)
 
-    seq_data = pipe_dev.build_causal_sequences(dev_pairs, visit_store_df, omics_dict, max_seq_len=25)
-    assert seq_data["seq_features"].shape[0] == len(dev_pairs)
-    assert (seq_data["seq_time_deltas"] >= 0).all()
+    # MicroTrace-Attn sequences exist only for the two longitudinal arms (Amendment s.4.5)
+    seq_by_arm: dict[str, dict[str, np.ndarray]] = {}
+    for seq_arm in SEQUENCE_ARMS:
+        pipe_seq = C1FeaturePipeline(arm=seq_arm, prevalence_threshold=0.10, guilds_cfg=guilds_cfg)
+        pipe_seq.fit(dev_pairs, visit_store_df, omics_dict)
+        seq_by_arm[seq_arm] = pipe_seq.build_causal_sequences(dev_pairs, visit_store_df, omics_dict, max_seq_len=25)
+        assert seq_by_arm[seq_arm]["seq_features"].shape[0] == len(dev_pairs)
+        assert (seq_by_arm[seq_arm]["seq_time_deltas"] >= 0).all()
+    seq_data = seq_by_arm["M5"]
 
     audit_summary = {
         "execution_timestamp": datetime.now(timezone.utc).isoformat(),
@@ -1736,6 +1723,8 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
             "max_seq_len": 25,
             "d_seq": int(seq_data["seq_features"].shape[2]),
             "d_anchor": int(seq_data["static_anchor"].shape[1]),
+            "d_seq_by_arm": {a: int(d["seq_features"].shape[2]) for a, d in seq_by_arm.items()},
+            "d_anchor_by_arm": {a: int(d["static_anchor"].shape[1]) for a, d in seq_by_arm.items()},
             "strictly_causal_temporal_deltas": bool((seq_data["seq_time_deltas"] >= 0).all()),
             "seq_time_deltas_min_days": float(np.min(seq_data["seq_time_deltas"])),
         },

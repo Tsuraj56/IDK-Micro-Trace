@@ -3,7 +3,7 @@
 Implements candidate model families and shared baselines (ADR-001, ADR-009, PRD Section 4.6):
 1. Baselines:
    - B0: Training-set mean target baseline
-   - B1 / M0: Most recent FC persistence reference (zero-delta in delta formulation)
+   - B1 / Persistence: Most recent FC persistence reference (zero-delta in delta formulation)
 2. Tabular ML Families:
    - Elastic Net (L1+L2 regularized linear model with cross-validated penalty tuning)
    - Random Forest Regressor
@@ -185,7 +185,7 @@ class MeanBaseline(BaseEstimator, RegressorMixin):
 
 
 class PersistenceBaseline(BaseEstimator, RegressorMixin):
-    """B1 / M0: Most recent FC persistence reference.
+    """B1 / Persistence: Most recent FC persistence reference.
 
     In 'level' mode: extracts index FC from feature matrix (column 0 by convention).
     In 'delta' mode: predicts 0.0 (zero calprotectin transition).
@@ -368,12 +368,14 @@ MODEL_FAMILIES = {
 }
 
 
-MODELING_ARMS = ("M0", "M1", "M2", "M3", "M4", "M5", "B3", "B4")
+# The seven active arms (Protocol Amendment 1 s.4.3); MicroTrace-Attn runs only on SEQUENCE_ARMS.
+MODELING_ARMS = ("M1", "M1+seq", "M1_traj", "M2", "M3", "M4", "M5")
+SEQUENCE_ARMS = ("M1_traj", "M5")
 
 
 def run_c1_model_benchmark(
     cfg_path: str | Path,
-    arms: tuple[str, ...] = ("M0", "M1", "M2", "M3", "M4", "M5", "B3", "B4"),
+    arms: tuple[str, ...] = MODELING_ARMS,
     families: tuple[str, ...] = ("ElasticNet", "RandomForest", "HistGradientBoosting", "MicroTrace-Attn"),
     epochs_attn: int = 40,
     evaluate_test: bool = False,
@@ -452,6 +454,24 @@ def run_c1_model_benchmark(
     }
     results_records.append(b0_record)
 
+    # 1b. Persistence baseline (index FC carried forward; not a modelling arm)
+    X_pers = np.column_stack([
+        dev_pairs["index_log10_fc_same_day"].to_numpy(dtype=np.float64),
+        dev_pairs["elapsed_days"].to_numpy(dtype=np.float64),
+    ])
+    pers = PersistenceBaseline(fc_col_idx=0).fit(X_pers, y_dev)
+    pers_cv_m = compute_regression_metrics(y_dev, pers.predict(X_pers))
+    results_records.append({
+        "arm": "Persistence",
+        "model_family": "PersistenceBaseline",
+        "cv_mae_mean": pers_cv_m["mae"],
+        "cv_mae_std": 0.0,
+        "cv_rmse_mean": pers_cv_m["rmse"],
+        "cv_r2_mean": pers_cv_m["r2"],
+        "cv_spearman_rho_mean": pers_cv_m["spearman_rho"],
+        "feature_dim": X_pers.shape[1],
+    })
+
     # 2. Iterate through Modeling Arms
     for arm in arms:
         pipe_dev = C1FeaturePipeline(arm=arm, prevalence_threshold=0.10)
@@ -459,24 +479,8 @@ def run_c1_model_benchmark(
 
         X_dev, feat_names = pipe_dev.transform(dev_pairs, visit_store_df, omics_dict)
         feat_dim = X_dev.shape[1]
-
-        if arm == "M0":
-            pers_m0 = PersistenceBaseline(fc_col_idx=0).fit(X_dev, y_dev)
-            m0_dev_preds = pers_m0.predict(X_dev)
-            m0_cv_m = compute_regression_metrics(y_dev, m0_dev_preds)
-
-            m0_record = {
-                "arm": "M0",
-                "model_family": "PersistenceBaseline",
-                "cv_mae_mean": m0_cv_m["mae"],
-                "cv_mae_std": 0.0,
-                "cv_rmse_mean": m0_cv_m["rmse"],
-                "cv_r2_mean": m0_cv_m["r2"],
-                "cv_spearman_rho_mean": m0_cv_m["spearman_rho"],
-                "feature_dim": feat_dim,
-            }
-            results_records.append(m0_record)
-            continue
+        # MicroTrace-Attn consumes sequences, which exist only for the longitudinal arms
+        attn_arm = "MicroTrace-Attn" in families and arm in SEQUENCE_ARMS
 
         fold_data: list[dict[str, Any]] = []
         for fold in range(5):
@@ -493,7 +497,7 @@ def run_c1_model_benchmark(
 
             seq_f_train = None
             seq_f_val = None
-            if "MicroTrace-Attn" in families:
+            if attn_arm:
                 seq_f_train = fold_pipe.build_causal_sequences(dev_pairs[train_mask], visit_store_df, omics_dict)
                 seq_f_val = fold_pipe.build_causal_sequences(dev_pairs[val_mask], visit_store_df, omics_dict)
 
@@ -507,6 +511,8 @@ def run_c1_model_benchmark(
             })
 
         for fam_name in families:
+            if fam_name == "MicroTrace-Attn" and not attn_arm:
+                continue  # arm-gated: no sequence input outside M1_traj / M5 (Amendment s.4.5)
             fold_maes: list[float] = []
             fold_rmses: list[float] = []
             fold_r2s: list[float] = []
@@ -572,7 +578,7 @@ def run_c1_model_benchmark(
 
 def run_c1_delta_benchmark(
     cfg_path: str | Path,
-    arms: tuple[str, ...] = ("M0", "M1", "M2", "M3", "M4", "M5", "B3", "B4"),
+    arms: tuple[str, ...] = MODELING_ARMS,
     families: tuple[str, ...] = (
         "ElasticNetCV",
         "RandomForest",
@@ -652,7 +658,7 @@ def run_c1_delta_benchmark(
 
     results_records: list[dict[str, Any]] = []
 
-    # 1. Baseline: M0 Persistence Baseline (Delta = 0.0) evaluated fold-by-fold
+    # 1. Baseline: Persistence (Delta = 0.0) evaluated fold-by-fold
     m0_fold_rec_maes: list[float] = []
     m0_fold_rec_rmses: list[float] = []
     m0_fold_rec_r2s: list[float] = []
@@ -678,7 +684,7 @@ def run_c1_delta_benchmark(
         m0_fold_rec_rhos.append(f_m["spearman_rho_reconstructed"])
 
     m0_record = {
-        "arm": "M0",
+        "arm": "Persistence",
         "model_family": "PersistenceBaseline",
         "cv_mae_reconstructed": round(float(np.mean(m0_fold_rec_maes)), 4),
         "cv_mae_delta": round(float(np.mean(m0_fold_rec_maes)), 4),
@@ -691,7 +697,7 @@ def run_c1_delta_benchmark(
     }
     results_records.append(m0_record)
     print(
-        f"[Persistence Baseline M0] Reconstructed MAE: {m0_record['cv_mae_reconstructed']:.4f} (+/- {m0_record['cv_mae_reconstructed_std']:.4f}) | "
+        f"[Persistence Baseline] Reconstructed MAE: {m0_record['cv_mae_reconstructed']:.4f} (+/- {m0_record['cv_mae_reconstructed_std']:.4f}) | "
         f"Delta MAE: {m0_record['cv_mae_delta']:.4f} | R2: {m0_record['cv_r2_reconstructed']:.4f} | "
         f"Spearman rho: {m0_record['cv_spearman_rho_reconstructed']:.4f}",
         flush=True,
@@ -699,9 +705,6 @@ def run_c1_delta_benchmark(
 
     # 2. Iterate through Modeling Arms
     for arm in arms:
-        if arm == "M0":
-            continue
-
         print(f"[{datetime.now().strftime('%H:%M:%S')}] Processing Modeling Arm: {arm}", flush=True)
 
         # Pre-extract fold features strictly on training folds (PR-03 train-only invariant)
@@ -734,7 +737,8 @@ def run_c1_delta_benchmark(
             delta_inner_train = None
             delta_inner_val = None
 
-            needs_attn = any("MicroTrace-Attn" in f for f in families)
+            # MicroTrace-Attn consumes sequences, which exist only for the longitudinal arms
+            needs_attn = any("MicroTrace-Attn" in f for f in families) and arm in SEQUENCE_ARMS
             if needs_attn:
                 if use_inner_val:
                     train_df = dev_pairs[train_mask].copy()
@@ -776,6 +780,8 @@ def run_c1_delta_benchmark(
 
         # Evaluate Candidate Families
         for fam_name in families:
+            if "MicroTrace-Attn" in fam_name and arm not in SEQUENCE_ARMS:
+                continue  # arm-gated: no sequence input outside M1_traj / M5 (Amendment s.4.5)
             fold_rec_maes: list[float] = []
             fold_delta_maes: list[float] = []
             fold_dir_accs: list[float] = []

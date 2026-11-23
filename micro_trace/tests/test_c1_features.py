@@ -259,8 +259,10 @@ def test_m5_trajectory_and_sequences_strict_causality(synthetic_pairs_and_visits
     deltas = seqs_orig["seq_time_deltas"]
     mask = seqs_orig["seq_mask"]
     assert (deltas[mask] >= 0).all(), "Found negative time delta in historical visit sequences!"
-    assert seqs_orig["seq_features"].shape[2] == 15, f"Expected d_seq=15, got {seqs_orig['seq_features'].shape[2]}"
-    assert seqs_orig["static_anchor"].shape[1] == 6, f"Expected d_anchor=6, got {seqs_orig['static_anchor'].shape[1]}"
+    n_guild = len(guild_feature_columns(default_guilds_cfg()))
+    expected_d_seq = 4 + n_guild + 4  # fc/hbi/sccai/shannon + guilds + 3 clinical flags + mgx flag
+    assert seqs_orig["seq_features"].shape[2] == expected_d_seq, f"Expected d_seq={expected_d_seq}"
+    assert seqs_orig["static_anchor"].shape[1] == 6, f"Expected d_anchor=6 (ibd_only=False), got {seqs_orig['static_anchor'].shape[1]}"
 
 
 def test_clr_simplex_and_zero_sum_handling():
@@ -280,9 +282,9 @@ def test_clr_simplex_and_zero_sum_handling():
     omics_dict = {"species_relab": species_df, "pathways_unstrat_relab": _guild_member_pathways(sample_ids)}
 
     pairs_df = pd.DataFrame([
-        {"pair_id": "P1__C1__C2", "participant_id": "P1", "site_name": "Cincinnati", "index_mgx_sample_id": "S1", "index_log10_fc": 2.0, "elapsed_days": 14, "Bowel frequency during the day": 1.0, "Abdominal pain": "None", "General wellbeing": "Very Well"},
-        {"pair_id": "P2__C1__C2", "participant_id": "P2", "site_name": "MGH", "index_mgx_sample_id": "S2", "index_log10_fc": 1.5, "elapsed_days": 28, "Bowel frequency during the day": 1.0, "Abdominal pain": "None", "General wellbeing": "Very Well"},
-        {"pair_id": "P3__C1__C2", "participant_id": "P3", "site_name": np.nan, "index_mgx_sample_id": "ZERO_SUM_SMP", "index_log10_fc": 1.0, "elapsed_days": 14, "Bowel frequency during the day": 1.0, "Abdominal pain": "None", "General wellbeing": "Very Well"},
+        {"pair_id": "P1__C1__C2", "participant_id": "P1", "site_name": "Cincinnati", "index_mgx_sample_id": "S1", "index_log10_fc_same_day": 2.0, "consent_age": 30.0, "Age at diagnosis": 20.0, "hbi": 1.0, "sccai": 1.0, "elapsed_days": 14, "Bowel frequency during the day": 1.0, "Abdominal pain": "None", "General wellbeing": "Very Well"},
+        {"pair_id": "P2__C1__C2", "participant_id": "P2", "site_name": "MGH", "index_mgx_sample_id": "S2", "index_log10_fc_same_day": 1.5, "consent_age": 30.0, "Age at diagnosis": 20.0, "hbi": 1.0, "sccai": 1.0, "elapsed_days": 28, "Bowel frequency during the day": 1.0, "Abdominal pain": "None", "General wellbeing": "Very Well"},
+        {"pair_id": "P3__C1__C2", "participant_id": "P3", "site_name": np.nan, "index_mgx_sample_id": "ZERO_SUM_SMP", "index_log10_fc_same_day": 1.0, "consent_age": 30.0, "Age at diagnosis": 20.0, "hbi": 1.0, "sccai": 1.0, "elapsed_days": 14, "Bowel frequency during the day": 1.0, "Abdominal pain": "None", "General wellbeing": "Very Well"},
     ])
 
     pipe = C1FeaturePipeline(arm="M2", prevalence_threshold=0.10, ibd_only=False)
@@ -304,12 +306,12 @@ def test_clr_simplex_and_zero_sum_handling():
     assert np.isfinite(X).all(), "Found non-finite values in CLR matrix!"
 
 
-def test_all_arms_m0_to_m5_shapes(synthetic_pairs_and_visits):
-    """Verify M0 < M1 < M2 < M4 < M5 and M1 < M3 < M4 < M5 feature dimensions and finite values on synthetic data."""
+def test_all_arms_shapes(synthetic_pairs_and_visits):
+    """Verify M1 < M1+seq / M1_traj / M2 / M3 < M4 < M5 feature dimensions and finite values on synthetic data."""
     pairs_df, visit_store_df, omics_dict = synthetic_pairs_and_visits
 
     arm_dims = {}
-    for arm in ["M0", "M1", "M2", "M3", "M4", "M5", "B3", "B4"]:
+    for arm in ["M1", "M1+seq", "M1_traj", "M2", "M3", "M4", "M5"]:
         pipe = C1FeaturePipeline(arm=arm, prevalence_threshold=0.0, ibd_only=False)
         pipe.fit(pairs_df, visit_store_df, omics_dict)
         X, names = pipe.transform(pairs_df, visit_store_df, omics_dict)
@@ -317,17 +319,13 @@ def test_all_arms_m0_to_m5_shapes(synthetic_pairs_and_visits):
         assert np.isfinite(X).all(), f"Arm {arm} produced non-finite values"
         assert len(names) == X.shape[1], f"Arm {arm} names length mismatch"
 
-    # Verify dimensional hierarchy:
-    assert arm_dims["M0"] < arm_dims["M1"], f"M0 ({arm_dims['M0']}) >= M1 ({arm_dims['M1']})"
+    assert arm_dims["M1+seq"] == arm_dims["M1"] + 4
+    assert arm_dims["M1_traj"] > arm_dims["M1"]
     assert arm_dims["M1"] < arm_dims["M2"], f"M1 ({arm_dims['M1']}) >= M2 ({arm_dims['M2']})"
     assert arm_dims["M1"] < arm_dims["M3"], f"M1 ({arm_dims['M1']}) >= M3 ({arm_dims['M3']})"
     assert arm_dims["M2"] < arm_dims["M4"], f"M2 ({arm_dims['M2']}) >= M4 ({arm_dims['M4']})"
     assert arm_dims["M3"] < arm_dims["M4"], f"M3 ({arm_dims['M3']}) >= M4 ({arm_dims['M4']})"
     assert arm_dims["M4"] < arm_dims["M5"], f"M4 ({arm_dims['M4']}) >= M5 ({arm_dims['M5']})"
-
-    # B3 and B4 reference checks
-    assert arm_dims["B3"] > 0
-    assert arm_dims["B4"] > 0
 
 
 @pytest.mark.requires_raw_data
@@ -449,7 +447,9 @@ def test_invalid_arm_or_unfitted_transform_raises():
         pipe.transform(pd.DataFrame([{"pair_id": "P1"}]), pd.DataFrame(), {})
 
     with pytest.raises(RuntimeError, match="must be fitted before calling build_causal_sequences"):
-        pipe.build_causal_sequences(pd.DataFrame([{"pair_id": "P1"}]), pd.DataFrame(), {})
+        C1FeaturePipeline(arm="M1_traj", ibd_only=False).build_causal_sequences(
+            pd.DataFrame([{"pair_id": "P1"}]), pd.DataFrame(), {}
+        )
 
 
 def test_diversity_and_guilds():
@@ -651,6 +651,8 @@ def test_same_day_collection_events_causality():
             "week_num": 0.0,
             "event_date": dt,
             "fc_value": 30.0,
+            "hbi": 3.0,
+            "sccai": 2.0,
             "clean_mgx_sample_id": "S_EARLY",
             "data_type": "metagenomics",
         },
@@ -662,6 +664,8 @@ def test_same_day_collection_events_causality():
             "week_num": 0.0,
             "event_date": dt,
             "fc_value": 300.0,
+            "hbi": 4.0,
+            "sccai": 3.0,
             "clean_mgx_sample_id": "S_LATE",
             "data_type": "metagenomics",
         },
@@ -688,8 +692,12 @@ def test_same_day_collection_events_causality():
         "index_collection_event": "C_EARLY",
         "index_date": dt,
         "index_mgx_sample_id": "S_EARLY",
-        "index_log10_fc": np.log10(31.0),
+        "index_log10_fc_same_day": np.log10(31.0),
         "elapsed_days": 14,
+        "consent_age": 30.0,
+        "Age at diagnosis": 20.0,
+        "hbi": 3.0,
+        "sccai": 2.0,
         "diagnosis": "CD",
         "site_name": "Emory",
         "Bowel frequency during the day": 1.0,
@@ -829,46 +837,6 @@ def test_medication_boolean_and_string_variants(synthetic_pairs_and_visits):
     assert X[0, abx_idx] == 1.0
     assert X[1, abx_idx] == 1.0
     assert X[2, abx_idx] == 1.0
-
-
-def test_m_guild_and_m_guild_delta_no_raw_omics(synthetic_pairs_and_visits):
-    """Verify M_guild and M_guild_delta include curated guilds/diversity without raw species/pathways."""
-    pairs_df, visit_store_df, omics_dict = synthetic_pairs_and_visits
-    train_pairs = pairs_df[pairs_df["partition"] == "dev"].copy()
-    test_pairs = pairs_df[pairs_df["partition"] == "test"].copy()
-
-    pipe_m1 = C1FeaturePipeline(arm="M1").fit(train_pairs, visit_store_df, omics_dict)
-    X_m1, _ = pipe_m1.transform(train_pairs, visit_store_df, omics_dict)
-
-    pipe_g = C1FeaturePipeline(arm="M_guild").fit(train_pairs, visit_store_df, omics_dict)
-    X_g, names_g = pipe_g.transform(train_pairs, visit_store_df, omics_dict)
-
-    pipe_gd = C1FeaturePipeline(arm="M_guild_delta").fit(train_pairs, visit_store_df, omics_dict)
-    X_gd, names_gd = pipe_gd.transform(train_pairs, visit_store_df, omics_dict)
-
-    assert np.isfinite(X_g).all()
-    assert np.isfinite(X_gd).all()
-    assert X_m1.shape[1] < X_g.shape[1] < X_gd.shape[1]
-
-    # Must NOT contain raw CLR species or pathways
-    assert not any(n.startswith("clr_species_") or n.startswith("clr_pathway_") for n in names_g)
-    assert not any(n.startswith("clr_species_") or n.startswith("clr_pathway_") for n in names_gd)
-
-    # Must contain curated guild & diversity features
-    cfg_g = default_guilds_cfg()
-    expected_guild_feats = (
-        ["shannon_species", "simpson_species", "bray_curtis_from_prev_mgx"]
-        + taxonomic_guild_columns(cfg_g)
-        + functional_guild_columns(cfg_g)
-    )
-    for feat in expected_guild_feats:
-        assert feat in names_g, f"Missing {feat} in M_guild"
-
-    # PR-03 train-only invariance check on M_guild
-    X_g_test, _ = pipe_g.transform(test_pairs, visit_store_df, omics_dict)
-    assert np.isfinite(X_g_test).all()
-
-
 
 
 def test_medication_invalid_string_variants_raise(synthetic_pairs_and_visits):

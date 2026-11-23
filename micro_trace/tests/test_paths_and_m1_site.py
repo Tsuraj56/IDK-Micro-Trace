@@ -94,7 +94,7 @@ def _pairs(diagnoses, sites):
         "participant_id": [f"P{i}" for i in range(n)],
         "diagnosis": diagnoses,
         "site_name": sites,
-        "index_log10_fc": np.linspace(1.0, 2.0, n),
+        "index_log10_fc_same_day": np.linspace(1.0, 2.0, n),
         "elapsed_days": 14,
         "consent_age": 30.0,
         "Age at diagnosis": 20.0,
