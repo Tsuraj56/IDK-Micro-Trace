@@ -360,7 +360,7 @@ def extract_clinical_covariates_per_event(
     return cov_map
 
 
-def build_c1_cohorts(cfg_path: str | Path) -> dict[str, Any]:
+def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> dict[str, Any]:
     """Load HMP2 metadata and schema configuration from cfg_path, construct and save:
 
       1. c1_cohort_consecutive_0d.csv (445 pairs, 93 participants)
@@ -372,6 +372,9 @@ def build_c1_cohorts(cfg_path: str | Path) -> dict[str, Any]:
     Merges 'partition' and 'cv_fold' onto the saved cohort CSVs and flags whether
     index_mgx_sample_id (stripped of _P/_TR) is in excluded_zero_sum_samples.
     Returns the summary dictionary written to c1_cohort_summary.json.
+
+    If reports_dir is given, every output is written there instead of the configured
+    c1_reports_dir (used by tests so they never write into the committed reports).
     """
     repo_root = Path(__file__).resolve().parents[4]
     cfg_file = Path(cfg_path)
@@ -663,13 +666,16 @@ def build_c1_cohorts(cfg_path: str | Path) -> dict[str, Any]:
         cdf["cv_fold"] = cdf["participant_id"].map(lambda p: part_map.get(str(p), {}).get("cv_fold", -1)).astype(int)
 
     # Determine report output directory
-    c1_reports_dir_cfg = cfg.get("paths", {}).get("c1_reports_dir", "micro_trace/reports/c1")
-    rep_path = Path(c1_reports_dir_cfg)
-    rep_fallbacks = [
-        repo_root / "micro_trace" / "reports" / "c1",
-        Path.cwd() / "micro_trace" / "reports" / "c1",
-    ]
-    output_dir = resolve_existing_path(rep_path, rep_fallbacks)
+    if reports_dir is not None:
+        output_dir = Path(reports_dir)
+    else:
+        c1_reports_dir_cfg = cfg.get("paths", {}).get("c1_reports_dir", "micro_trace/reports/c1")
+        rep_path = Path(c1_reports_dir_cfg)
+        rep_fallbacks = [
+            repo_root / "micro_trace" / "reports" / "c1",
+            Path.cwd() / "micro_trace" / "reports" / "c1",
+        ]
+        output_dir = resolve_existing_path(rep_path, rep_fallbacks)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # Save output tables

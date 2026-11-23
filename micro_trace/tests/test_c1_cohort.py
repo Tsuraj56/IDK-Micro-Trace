@@ -15,25 +15,20 @@ from micro_trace.c1.cohort import (
 
 
 def _load_available_pairs_data() -> pd.DataFrame:
-    """Helper to load c1 generated all-horizons report or ensure it is built."""
+    """Load the committed c1 all-horizons report. Never builds or writes anything."""
     pkg_root = Path(__file__).resolve().parents[1]
     c1_path = pkg_root / "reports" / "c1" / "c1_cohort_all_horizons_0d.csv"
-    if not c1_path.exists():
-        cfg_path = pkg_root / "configs" / "c1_config.yaml"
-        build_c1_cohorts(cfg_path)
-    assert c1_path.exists(), f"Failed to find or generate {c1_path}"
+    assert c1_path.exists(), f"Committed report {c1_path} not found"
     return pd.read_csv(c1_path)
 
 
+@pytest.mark.requires_raw_data
 def test_c1_consecutive_cohort_counts_and_causality():
     """Verify 445 consecutive next-FC pairs across 93 participants and strict causality."""
     pkg_root = Path(__file__).resolve().parents[1]
     c1_consec_path = pkg_root / "reports" / "c1" / "c1_cohort_consecutive_0d.csv"
     feas_path = pkg_root / "reports" / "feasibility" / "longitudinal_pairs.csv"
 
-    if not c1_consec_path.exists():
-        cfg_path = pkg_root / "configs" / "c1_config.yaml"
-        build_c1_cohorts(cfg_path)
     assert c1_consec_path.exists(), f"reports/c1/c1_cohort_consecutive_0d.csv not found at {c1_consec_path}"
     df = pd.read_csv(c1_consec_path)
 
@@ -58,6 +53,7 @@ def test_c1_consecutive_cohort_counts_and_causality():
         assert "__" in sample_id, f"pair_id {sample_id} does not follow expected '{{pid}}__{{idx}}__{{fut}}' delimiter format"
 
 
+@pytest.mark.requires_raw_data
 def test_c1_all_horizons_counts():
     """Verify all 1,671 causal future pairs and bounded horizon subset counts."""
     df = _load_available_pairs_data()
@@ -89,13 +85,11 @@ def test_c1_all_horizons_counts():
     assert sub_7_21["participant_id"].nunique() == 36, f"Expected 36 participants in 7-21d, got {sub_7_21['participant_id'].nunique()}"
 
 
+@pytest.mark.requires_raw_data
 def test_c1_consecutive_le14d_sensitivity_counts():
     """Verify consecutive pairs under <=14d causal matching sensitivity cohort."""
     pkg_root = Path(__file__).resolve().parents[1]
     c1_le14_path = pkg_root / "reports" / "c1" / "c1_cohort_consecutive_le14d.csv"
-    if not c1_le14_path.exists():
-        cfg_path = pkg_root / "configs" / "c1_config.yaml"
-        build_c1_cohorts(cfg_path)
     assert c1_le14_path.exists(), f"reports/c1/c1_cohort_consecutive_le14d.csv not found at {c1_le14_path}"
 
     df = pd.read_csv(c1_le14_path)
@@ -106,6 +100,7 @@ def test_c1_consecutive_le14d_sensitivity_counts():
     assert (df["partition"] == "unassigned").sum() == 1  # M2086 has no 0d visit
 
 
+@pytest.mark.requires_raw_data
 def test_c1_80_20_split_and_5fold_disjointness():
     """Verify 80% Dev (75 participants) / 20% Test (18 participants) split and 5 disjoint folds of 15."""
     df = _load_available_pairs_data()
@@ -163,11 +158,13 @@ def test_c1_80_20_split_and_5fold_disjointness():
     assert split_explicit["n_all_future_0d_pairs"].sum() == 1671
 
 
-def test_c1_build_cohorts_pipeline_execution():
-    """Verify end-to-end execution of build_c1_cohorts against repository config."""
+@pytest.mark.requires_raw_data
+def test_c1_build_cohorts_pipeline_execution(tmp_path):
+    """Build cohorts into tmp_path (never reports/) and compare with the committed reports/c1 files."""
     pkg_root = Path(__file__).resolve().parents[1]
     cfg_path = pkg_root / "configs" / "c1_config.yaml"
-    summary = build_c1_cohorts(cfg_path)
+    committed = pkg_root / "reports" / "c1"
+    summary = build_c1_cohorts(cfg_path, reports_dir=tmp_path)
 
     assert summary["status"] == "SUCCESS"
     assert summary["c1_cohort_consecutive_0d"]["n_pairs"] == 445
@@ -184,13 +181,34 @@ def test_c1_build_cohorts_pipeline_execution():
     assert summary["split_summary"]["test_participants"] == 18
     assert summary["split_summary"]["participant_overlap_dev_test"] == 0
 
-    # Ensure all report paths exist on disk
+    # Every output went to tmp_path, not to the configured reports directory
     for path_key, p_str in summary["paths"].items():
         if path_key == "raw_metadata":
             continue
         p = Path(p_str)
-        assert p.exists(), f"Expected artifact {path_key} at {p} does not exist"
-        assert p.stat().st_size > 0, f"Artifact {path_key} at {p} is empty"
+        assert p.parent == tmp_path, f"{path_key} written outside reports_dir: {p}"
+        assert p.exists() and p.stat().st_size > 0, f"Artifact {path_key} missing or empty at {p}"
+
+    # Generated CSVs are content-identical to the committed ones
+    for name in (
+        "c1_cohort_consecutive_0d.csv",
+        "c1_cohort_all_horizons_0d.csv",
+        "c1_cohort_consecutive_le14d.csv",
+        "split_audit_80_20.csv",
+    ):
+        pd.testing.assert_frame_equal(
+            pd.read_csv(tmp_path / name, low_memory=False),
+            pd.read_csv(committed / name, low_memory=False),
+            check_exact=True,
+        )
+
+    # Summary JSON identical except timestamp and absolute paths
+    def _strip(d: dict) -> dict:
+        return {k: v for k, v in d.items() if k not in ("timestamp", "paths")}
+
+    with open(committed / "c1_cohort_summary.json", "r", encoding="utf-8") as f:
+        committed_summary = json.load(f)
+    assert _strip(json.loads(json.dumps(summary))) == _strip(committed_summary)
 
 
 def test_c1_synthetic_and_invalid_input_raises():
@@ -293,6 +311,7 @@ def test_c1_medication_change_detection():
         assert changed == expected
 
 
+@pytest.mark.requires_raw_data
 def test_c1_saved_split_audit_artifact_integrity():
     """Verify generated split_audit_80_20.csv on disk matches exact protocol constants."""
     pkg_root = Path(__file__).resolve().parents[1]
@@ -318,6 +337,7 @@ def test_c1_saved_split_audit_artifact_integrity():
         assert (dev_sub["cv_fold"] == f).sum() == 15
 
 
+@pytest.mark.requires_raw_data
 def test_c1_cohort_summary_json_integrity():
     """Verify c1_cohort_summary.json artifact on disk matches all verified protocol constants."""
     pkg_root = Path(__file__).resolve().parents[1]

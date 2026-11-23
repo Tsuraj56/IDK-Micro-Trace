@@ -9,13 +9,18 @@ import numpy as np
 import pandas as pd
 import pytest
 
+pytest.importorskip("fastapi")
+
 ROOT = Path(__file__).resolve().parents[2]
 REPORTS = ROOT / "micro_trace" / "reports"
 BUNDLE = REPORTS / "webapp" / "simulator_bundle.joblib"
 SITE_DATA = ROOT / "web" / "public" / "data" / "site_data.json"
 
-pytestmark = pytest.mark.skipif(not BUNDLE.exists() or not SITE_DATA.exists(),
-                                reason="run `python -m micro_trace.webapp.export` first")
+pytestmark = [
+    pytest.mark.requires_raw_data,
+    pytest.mark.skipif(not BUNDLE.exists() or not SITE_DATA.exists(),
+                       reason="run `python -m micro_trace.webapp.export` first"),
+]
 
 
 @pytest.fixture(scope="module")

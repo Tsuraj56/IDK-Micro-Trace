@@ -23,11 +23,13 @@ if TYPE_CHECKING:
         ElasticNetBenchmark,
         RandomForestBenchmark,
         HistGradientBoostingBenchmark,
+        run_c1_model_benchmark,
+        run_c1_delta_benchmark,
+    )
+    from micro_trace.c1.neural import (
         ContinuousTimeEmbedding,
         MicroTraceAttn,
         MicroTraceAttnTrainer,
-        run_c1_model_benchmark,
-        run_c1_delta_benchmark,
     )
 
 
@@ -52,14 +54,14 @@ def __getattr__(name: str):
         "ElasticNetBenchmark",
         "RandomForestBenchmark",
         "HistGradientBoostingBenchmark",
-        "ContinuousTimeEmbedding",
-        "MicroTraceAttn",
-        "MicroTraceAttnTrainer",
         "run_c1_model_benchmark",
         "run_c1_delta_benchmark",
     ):
         from micro_trace.c1 import models
         return getattr(models, name)
+    if name in ("ContinuousTimeEmbedding", "MicroTraceAttn", "MicroTraceAttnTrainer"):
+        from micro_trace.c1 import neural
+        return getattr(neural, name)
     raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
 
 

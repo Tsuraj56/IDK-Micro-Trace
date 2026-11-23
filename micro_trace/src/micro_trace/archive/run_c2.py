@@ -9,7 +9,7 @@ from typing import Any
 
 import pandas as pd
 
-from micro_trace.c2.cross_omic_attention import train_and_extract_cross_omic_attention
+from micro_trace.archive.cross_omic_attention import train_and_extract_cross_omic_attention
 from micro_trace.c2.lme_signatures import (
     GUILD_FEATURE_COLS,
     build_c2_current_fc_cohort,

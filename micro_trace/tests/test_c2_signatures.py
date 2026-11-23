@@ -5,19 +5,12 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import pytest
-import torch
 
-from micro_trace.c2.cross_omic_attention import (
-    CrossOmicAttentionNet,
-    train_and_extract_cross_omic_attention,
-)
 from micro_trace.c2.lme_signatures import (
     fit_lme_single_feature,
     fit_transform_clr_train_only,
-    run_5fold_stability_selection,
     run_lme_family_scan,
 )
-from micro_trace.c2.subtype_stratified import run_subtype_stratified_analysis
 
 
 def _make_synthetic_c2_data(n_participants: int = 25, visits_per_p: int = 5, seed: int = 42):
@@ -117,116 +110,3 @@ def test_lme_handles_constant_or_tiny_input_gracefully():
     res = fit_lme_single_feature(cohort_df, np.ones(len(cohort_df)))
     assert res["converged"] is False
     assert res["p_value"] == 1.0
-
-
-def test_5fold_stability_selection_synthetic():
-    cohort_df, sp_df, pw_df = _make_synthetic_c2_data(n_participants=25, visits_per_p=4)
-    stab_df, summary = run_5fold_stability_selection(
-        cohort_df,
-        sp_df,
-        pw_df,
-        target_name="current_fc",
-        covariate_cols=["diagnosis", "antibiotics_flag"],
-        seed=42,
-    )
-    assert summary["n_folds"] == 5
-    assert 0.0 <= summary["jaccard_lme_p05"] <= 1.0
-    assert 0.0 <= summary["jaccard_elasticnet"] <= 1.0
-    assert summary["n_stable_lme_ge4of5"] >= 1
-    assert stab_df["lme_sig_folds"].max() >= 4
-
-
-def test_cross_omic_attention_architecture_and_5fold():
-    net = CrossOmicAttentionNet(n_taxa=6, n_pathways=8, n_clinical=3, d_model=16)
-    x_t = torch.randn(4, 6)
-    x_p = torch.randn(4, 8)
-    x_c = torch.randn(4, 3)
-    y, attn, tw = net(x_t, x_p, x_c)
-    assert y.shape == (4,)
-    assert attn.shape == (4, 6, 8)
-    assert tw.shape == (4, 6)
-    assert torch.allclose(attn.sum(dim=-1), torch.ones(4, 6), atol=1e-5)
-    assert torch.allclose(tw.sum(dim=-1), torch.ones(4), atol=1e-5)
-
-    cohort_df, sp_df, pw_df = _make_synthetic_c2_data(n_participants=20, visits_per_p=4)
-    pairs_df, co_sum = train_and_extract_cross_omic_attention(
-        cohort_df, sp_df, pw_df, target_name="current_fc", epochs=10, top_k_pairs_per_fold=15, seed=42
-    )
-    assert len(pairs_df) > 0
-    assert np.isfinite(co_sum["oof_mae"])
-    assert len(co_sum["fold_metrics"]) == 5
-
-
-def test_subtype_stratified_isolation_and_no_test_leakage():
-    cohort_df, sp_df, pw_df = _make_synthetic_c2_data(n_participants=36, visits_per_p=4, seed=42)
-    # Mark last 6 participants (2 per subtype) as held-out test
-    test_pids = sorted(cohort_df["participant_id"].unique())[-6:]
-    cohort_df.loc[cohort_df["participant_id"].isin(test_pids), "partition"] = "test"
-    cohort_df.loc[cohort_df["participant_id"].isin(test_pids), "cv_fold"] = -1
-
-    # Add future_fc covariates
-    cohort_df["index_log10_fc_same_day"] = cohort_df["target_fc_log10"] * 0.7
-    cohort_df["elapsed_days"] = 28.0
-
-    # Add test-only species and CD-only species to verify zero leakage & zero cross-subtype contamination
-    sp_df["test_only_sp"] = 0.0
-    test_sids = set(cohort_df.loc[cohort_df["partition"] == "test", "clean_mgx_sample_id"])
-    sp_df.loc[sp_df["Unnamed: 0"].isin(test_sids), "test_only_sp"] = 0.5
-
-    sp_df["cd_only_sp"] = 0.0
-    cd_dev_sids = set(
-        cohort_df.loc[(cohort_df["partition"] == "dev") & (cohort_df["diagnosis"] == "CD"), "clean_mgx_sample_id"]
-    )
-    sp_df.loc[sp_df["Unnamed: 0"].isin(cd_dev_sids), "cd_only_sp"] = 0.25
-
-    dev_df = cohort_df[cohort_df["partition"] == "dev"].reset_index(drop=True)
-    lme_df, stab_df, summary = run_subtype_stratified_analysis(
-        curr_dev=dev_df,
-        fut_dev=dev_df,
-        species_relab=sp_df,
-        pathways_relab=pw_df,
-        prevalence_threshold=0.10,
-        seed=42,
-    )
-
-    assert summary["test_partition_status"] == "untouched_held_out"
-    assert set(lme_df["diagnosis_subgroup"].unique()) == {"CD", "UC", "nonIBD"}
-    assert set(lme_df["target"].unique()) == {"current_fc", "future_fc"}
-    assert set(stab_df["diagnosis_subgroup"].unique()) == {"CD", "UC", "nonIBD"}
-    assert set(stab_df["target"].unique()) == {"current_fc", "future_fc"}
-
-    # Zero test-participant leakage into feature universe
-    assert "test_only_sp" not in set(lme_df["feature"])
-    assert "test_only_sp" not in set(stab_df["feature"])
-
-    # Zero cross-subtype contamination: cd_only_sp must only be tested in CD
-    cd_only_rows = lme_df[lme_df["feature"] == "cd_only_sp"]
-    assert len(cd_only_rows) > 0
-    assert set(cd_only_rows["diagnosis_subgroup"].unique()) == {"CD"}
-
-    # Finite LME and stability outputs
-    assert np.isfinite(lme_df["beta"]).all()
-    assert np.isfinite(lme_df["p_value"]).all()
-    assert np.isfinite(lme_df["fdr_bh"]).all()
-    assert (lme_df["fdr_bh"] >= lme_df["p_value"] - 1e-12).all()
-    assert np.isfinite(stab_df["lme_stability"]).all()
-    assert np.isfinite(stab_df["enet_stability"]).all()
-    assert np.isfinite(stab_df["rf_stability"]).all()
-
-    for t in ["current_fc", "future_fc"]:
-        assert t in summary["targets"]
-        assert "CD_vs_UC" in summary["targets"][t]["pairwise_beta_correlations"]
-
-
-def test_subtype_stratified_rejects_test_partition_leakage():
-    cohort_df, sp_df, pw_df = _make_synthetic_c2_data(n_participants=18, visits_per_p=4, seed=42)
-    cohort_df.loc[cohort_df["participant_id"] == "P000", "partition"] = "test"
-    cohort_df["index_log10_fc_same_day"] = cohort_df["target_fc_log10"] * 0.7
-    cohort_df["elapsed_days"] = 28.0
-    with pytest.raises(ValueError, match="dev"):
-        run_subtype_stratified_analysis(
-            curr_dev=cohort_df,
-            fut_dev=cohort_df,
-            species_relab=sp_df,
-            pathways_relab=pw_df,
-        )

@@ -48,12 +48,11 @@ from micro_trace.c1.features import (
     load_and_align_omics_tables,
 )
 from micro_trace.c1.models import (
-    ContinuousTimeEmbedding,
     ElasticNetBenchmark,
-    MicroTraceAttnTrainer,
     compute_delta_regression_metrics,
 )
-from micro_trace.c1.trials_combinations import (
+from micro_trace.c1.neural import ContinuousTimeEmbedding, MicroTraceAttnTrainer
+from micro_trace.archive.trials_combinations import (
     _get_delta_targets,
     _split_inner_participants,
     filter_multi_horizon_pretrain_df,

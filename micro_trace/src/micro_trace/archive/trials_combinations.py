@@ -33,10 +33,10 @@ from micro_trace.c1.features import (
 from micro_trace.c1.models import (
     ElasticNetBenchmark,
     HistGradientBoostingBenchmark,
-    MicroTraceAttnTrainer,
     RandomForestBenchmark,
     compute_delta_regression_metrics,
 )
+from micro_trace.c1.neural import MicroTraceAttnTrainer
 
 logger = logging.getLogger("micro_trace.c1.trials_combinations")
 

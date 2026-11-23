@@ -1,4 +1,4 @@
-"""Phase P2 (C2) Linear Mixed-Effects (LME), Guilds, and 5-Fold Stability Selection.
+"""Phase P2 (C2) Linear Mixed-Effects (LME) and Guilds.
 
 Implements:
   - Dual outcome scope (ADR-002):
@@ -8,23 +8,17 @@ Implements:
       prevalence >= 10% on dev/train fold, pseudocount = 0.5 * min positive, CLR.
   - Participant random-intercept Linear Mixed-Effects (1 | participant_id)
     with Benjamini-Hochberg FDR control per hypothesis family.
-  - 5-fold participant-grouped stability selection (>= 4/5 folds) across
-    LME, ElasticNetCV, and RandomForest, plus pairwise Jaccard stability.
   - Subtype directional consistency audit (CD, UC, nonIBD).
 """
 
 from __future__ import annotations
 
-import warnings
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 from scipy import optimize, stats
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.linear_model import ElasticNetCV
-from sklearn.preprocessing import StandardScaler
 
 GUILD_FEATURE_COLS = [
     "guild_scfa_butyrate_log",
@@ -381,185 +375,6 @@ def run_lme_family_scan(
     else:
         out["fdr_bh"] = []
     return out
-
-
-def _pairwise_jaccard(fold_sets: list[set[str]]) -> float:
-    if len(fold_sets) < 2:
-        return 0.0
-    scores = []
-    for i in range(len(fold_sets)):
-        for j in range(i + 1, len(fold_sets)):
-            union = fold_sets[i] | fold_sets[j]
-            if len(union) == 0:
-                scores.append(0.0)
-            else:
-                scores.append(len(fold_sets[i] & fold_sets[j]) / len(union))
-    return float(np.mean(scores)) if scores else 0.0
-
-
-def run_5fold_stability_selection(
-    cohort_df: pd.DataFrame,
-    species_relab: pd.DataFrame,
-    pathways_relab: pd.DataFrame,
-    target_name: str,
-    covariate_cols: list[str],
-    prevalence_threshold: float = 0.10,
-    seed: int = 42,
-) -> tuple[pd.DataFrame, dict[str, Any]]:
-    """Run 5-fold participant-grouped stability selection (LME + ElasticNet + RF)."""
-    folds = sorted([int(f) for f in cohort_df["cv_fold"].unique() if int(f) >= 0])
-    if len(folds) != 5:
-        raise ValueError(f"Expected 5 dev folds (0..4), got {folds}")
-
-    enet_fold_sets: list[set[str]] = []
-    rf_fold_sets: list[set[str]] = []
-    lme_fold_sets: list[set[str]] = []
-
-    feature_records: dict[str, dict[str, Any]] = {}
-
-    def _ensure_rec(feat: str, fam: str) -> dict[str, Any]:
-        if feat not in feature_records:
-            feature_records[feat] = {
-                "feature": feat,
-                "family": fam,
-                "target": target_name,
-                "lme_sig_folds": 0,
-                "lme_betas": [],
-                "enet_sel_folds": 0,
-                "enet_coefs": [],
-                "rf_top_folds": 0,
-                "rf_imps": [],
-            }
-        return feature_records[feat]
-
-    for fold in folds:
-        tr_df = cohort_df[cohort_df["cv_fold"] != fold].reset_index(drop=True)
-        tr_ids = tr_df["clean_mgx_sample_id"].astype(str).tolist()
-
-        sp_tr, _, sp_cols, _ = fit_transform_clr_train_only(
-            species_relab, tr_ids, prevalence_threshold=prevalence_threshold
-        )
-        pw_tr, _, pw_cols, _ = fit_transform_clr_train_only(
-            pathways_relab, tr_ids, prevalence_threshold=prevalence_threshold
-        )
-
-        # Align rows to tr_df
-        sp_tr = sp_tr.loc[tr_ids].reset_index(drop=True)
-        pw_tr = pw_tr.loc[tr_ids].reset_index(drop=True)
-        guild_cols = [c for c in GUILD_FEATURE_COLS if c in tr_df.columns]
-        guild_tr = tr_df[guild_cols].astype(float).reset_index(drop=True)
-
-        # 1. Fold-level LME on guilds + species + pathways
-        lme_set = set()
-        for fam, mat in [("guild", guild_tr), ("species", sp_tr), ("pathway", pw_tr)]:
-            scan = run_lme_family_scan(
-                tr_df, mat, family_name=fam, target_name=target_name, covariate_cols=covariate_cols
-            )
-            for _, row in scan.iterrows():
-                rec = _ensure_rec(row["feature"], fam)
-                rec["lme_betas"].append(float(row["beta"]))
-                if float(row["p_value"]) < 0.05:
-                    rec["lme_sig_folds"] += 1
-                    lme_set.add(str(row["feature"]))
-        lme_fold_sets.append(lme_set)
-
-        # 2. Combined multi-feature ElasticNetCV + RandomForest
-        joint_X = pd.concat([guild_tr, sp_tr, pw_tr], axis=1)
-        joint_names = joint_X.columns.tolist()
-        joint_fams = (
-            ["guild"] * len(guild_cols)
-            + ["species"] * len(sp_cols)
-            + ["pathway"] * len(pw_cols)
-        )
-
-        scaler = StandardScaler()
-        X_scaled = scaler.fit_transform(joint_X.values)
-        y_tr = tr_df["target_fc_log10"].astype(float).values
-
-        enet = ElasticNetCV(
-            l1_ratio=[0.1, 0.5, 0.9],
-            cv=4,
-            random_state=seed,
-            max_iter=3000,
-            tol=1e-3,
-        )
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            enet.fit(X_scaled, y_tr)
-
-        enet_set = set()
-        for name, fam, coef in zip(joint_names, joint_fams, enet.coef_):
-            rec = _ensure_rec(name, fam)
-            rec["enet_coefs"].append(float(coef))
-            if abs(float(coef)) > 1e-6:
-                rec["enet_sel_folds"] += 1
-                enet_set.add(name)
-        enet_fold_sets.append(enet_set)
-
-        rf = RandomForestRegressor(
-            n_estimators=200, max_depth=8, min_samples_leaf=5, random_state=seed, n_jobs=-1
-        )
-        rf.fit(X_scaled, y_tr)
-        imps = rf.feature_importances_
-        top_k = min(30, len(joint_names))
-        top_idx = set(np.argsort(imps)[::-1][:top_k].tolist())
-        rf_set = set()
-        for idx, (name, fam, imp) in enumerate(zip(joint_names, joint_fams, imps)):
-            rec = _ensure_rec(name, fam)
-            rec["rf_imps"].append(float(imp))
-            if idx in top_idx and imp > 0:
-                rec["rf_top_folds"] += 1
-                rf_set.add(name)
-        rf_fold_sets.append(rf_set)
-
-    rows = []
-    for feat, rec in feature_records.items():
-        betas = rec["lme_betas"]
-        coefs = rec["enet_coefs"]
-        imps = rec["rf_imps"]
-        sign_cons = 0.0
-        if betas:
-            pos_frac = np.mean([b > 0 for b in betas])
-            neg_frac = np.mean([b < 0 for b in betas])
-            sign_cons = float(max(pos_frac, neg_frac))
-
-        rows.append(
-            {
-                "feature": feat,
-                "family": rec["family"],
-                "target": target_name,
-                "lme_sig_folds": rec["lme_sig_folds"],
-                "lme_stability": rec["lme_sig_folds"] / 5.0,
-                "lme_mean_beta": float(np.mean(betas)) if betas else 0.0,
-                "lme_sign_consistency": sign_cons,
-                "enet_sel_folds": rec["enet_sel_folds"],
-                "enet_stability": rec["enet_sel_folds"] / 5.0,
-                "enet_mean_coef": float(np.mean(coefs)) if coefs else 0.0,
-                "rf_top_folds": rec["rf_top_folds"],
-                "rf_stability": rec["rf_top_folds"] / 5.0,
-                "rf_mean_importance": float(np.mean(imps)) if imps else 0.0,
-                "is_stable_lme_ge4of5": rec["lme_sig_folds"] >= 4 and sign_cons >= 0.8,
-                "is_stable_enet_ge4of5": rec["enet_sel_folds"] >= 4,
-                "is_stable_rf_ge4of5": rec["rf_top_folds"] >= 4,
-            }
-        )
-
-    stab_df = pd.DataFrame(rows).sort_values(
-        ["lme_sig_folds", "enet_sel_folds", "rf_top_folds", "lme_mean_beta"],
-        ascending=[False, False, False, False],
-    ).reset_index(drop=True)
-
-    summary = {
-        "target": target_name,
-        "n_folds": len(folds),
-        "jaccard_lme_p05": _pairwise_jaccard(lme_fold_sets),
-        "jaccard_elasticnet": _pairwise_jaccard(enet_fold_sets),
-        "jaccard_rf_top30": _pairwise_jaccard(rf_fold_sets),
-        "n_stable_lme_ge4of5": int(stab_df["is_stable_lme_ge4of5"].sum()),
-        "n_stable_enet_ge4of5": int(stab_df["is_stable_enet_ge4of5"].sum()),
-        "n_stable_rf_ge4of5": int(stab_df["is_stable_rf_ge4of5"].sum()),
-    }
-    return stab_df, summary
 
 
 def run_subtype_sensitivity(

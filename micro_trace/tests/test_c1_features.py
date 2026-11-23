@@ -312,6 +312,7 @@ def test_all_arms_m0_to_m5_shapes(synthetic_pairs_and_visits):
     assert arm_dims["B4"] > 0
 
 
+@pytest.mark.requires_raw_data
 def test_c1_real_run_artifacts_on_disk():
     """Verify reports/c1/c1_feature_audit.json and reports/c1/c1_guild_definitions.csv on disk.
     
