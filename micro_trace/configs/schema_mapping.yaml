@@ -43,10 +43,13 @@ medications:
   immunosuppressants: "Immunosuppressants (e.g. oral corticosteroids)"
   remicade: "Remicade (Infliximab)"
   humira: "Humira (Adalimumab)"
-  cimzia: "Cimzia (Certolizumab)"
+  # Amendment 1 P-6 / ledger I-002: cimzia, azathioprine and mercaptopurine hold undated
+  # history only (not per-visit) and are NOT used as covariates; keys below are the exact
+  # metadata column names.
+  cimzia: "Cimzia (Certlizumab)"
   prednisone: "Prednisone"
-  azathioprine: "Azathioprine"
-  mercaptopurine: "Mercaptopurine"
+  azathioprine: "Azathioprine (Imuran, Azasan)"
+  mercaptopurine: "Mercaptopurine (Purinethol, 6MP)"
 
 dietary_variables:
   - "Soft drinks, tea or coffee with sugar (corn syrup, maple syrup, cane sugar, etc)"

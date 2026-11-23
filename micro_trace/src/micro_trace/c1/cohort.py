@@ -450,16 +450,66 @@ def build_categorical_parse_audit(
     return pd.DataFrame(rows, columns=CATEGORICAL_AUDIT_COLUMNS)
 
 
+def select_primary_mgx_samples(meta_df: pd.DataFrame, schema_cfg: dict[str, Any]) -> dict[Any, str]:
+    """Map collection_event_id -> primary metagenomic sample ID (single source for the whole build).
+
+    Non-`_TR` technical-replicate IDs are preferred (first in sorted order); an event whose
+    only MGX rows are `_TR` falls back to the first `_TR` ID.
+    """
+    id_cfg = schema_cfg["identifiers"]
+    coll_col, sid_col, dt_col = id_cfg["collection_event_id"], id_cfg["sample_id"], id_cfg["data_type"]
+    mgx_rows = meta_df[meta_df[dt_col] == "metagenomics"].dropna(subset=[coll_col]).sort_values(sid_col)
+    primary = mgx_rows[~mgx_rows[sid_col].astype(str).str.endswith("_TR")].groupby(coll_col)[sid_col].first()
+    anyone = mgx_rows.groupby(coll_col)[sid_col].first()
+    return primary.combine_first(anyone).to_dict()
+
+
+def _num_or_nan(v: Any) -> float:
+    return float(v) if pd.notna(v) else np.nan
+
+
+def clean_covariates(raw: dict[str, Any]) -> dict[str, Any]:
+    """Cleaned covariates with explicit `_is_missing` flags (1.0/0.0); never imputes.
+
+    `raw` holds parsed numeric codes (sex, Antibiotics, Immunosuppressants), numeric ages,
+    a site_name string and reads_filtered. log_read_depth = log10(reads_filtered + 1).
+    """
+    out: dict[str, Any] = {}
+
+    def put(name: str, value: Any, flag: str | None = None) -> None:
+        out[name] = value
+        out[flag or f"{name}_is_missing"] = 1.0 if pd.isna(value) else 0.0
+
+    put("consent_age", _num_or_nan(raw.get("consent_age")))
+    put("age_at_diagnosis", _num_or_nan(raw.get("Age at diagnosis")))
+    put("sex_male", _num_or_nan(raw.get("sex")), flag="sex_is_missing")
+    site = raw.get("site_name")
+    site = site.strip() if isinstance(site, str) else site
+    put("site_name", site if isinstance(site, str) and site != "" else np.nan)
+    put("antibiotics", _num_or_nan(raw.get("Antibiotics")))
+    put("immunosuppressants", _num_or_nan(raw.get("Immunosuppressants (e.g. oral corticosteroids)")))
+    out["reads_filtered"] = _num_or_nan(raw.get("reads_filtered"))
+    out["reads_human"] = _num_or_nan(raw.get("reads_human"))
+    put("log_read_depth", float(np.log10(out["reads_filtered"] + 1.0)) if pd.notna(out["reads_filtered"]) else np.nan)
+    return out
+
+
 def extract_clinical_covariates_per_event(
     meta_df: pd.DataFrame,
     schema_cfg: dict[str, Any],
 ) -> dict[str, dict[str, Any]]:
     """Extract clinical covariates from site_sub_coll collection events.
 
-    Returns dict mapping collection_event_id -> dict of covariate values.
+    Returns dict mapping collection_event_id -> dict of covariate values: the raw parsed
+    columns (original names) plus the cleaned covariates with `_is_missing` flags.
+    Sequencing read counts come from the metadata row of the event's primary (non-`_TR`)
+    MGX sample (select_primary_mgx_samples); a missing value is never back-filled from a
+    technical replicate.
     """
-    coll_col = schema_cfg["identifiers"]["collection_event_id"]
-    dt_col = schema_cfg["identifiers"]["data_type"]
+    id_cfg = schema_cfg["identifiers"]
+    coll_col = id_cfg["collection_event_id"]
+    sid_col = id_cfg["sample_id"]
+    dt_col = id_cfg["data_type"]
 
     cov_cols = [
         "consent_age",
@@ -476,9 +526,13 @@ def extract_clinical_covariates_per_event(
         "Immunosuppressants (e.g. oral corticosteroids)",
     ]
 
-    # MGX-specific sequencing read counts
+    # MGX-specific sequencing read counts: metadata row of the primary sample only
+    primary_sid = select_primary_mgx_samples(meta_df, schema_cfg)
     mgx_sub = meta_df[meta_df[dt_col] == "metagenomics"].dropna(subset=[coll_col])
-    reads_map = mgx_sub.groupby(coll_col)[["reads_filtered", "reads_human"]].first().to_dict(orient="index")
+    reads_by_sample = (
+        mgx_sub.drop_duplicates([coll_col, sid_col])
+        .set_index([coll_col, sid_col])[["reads_filtered", "reads_human"]]
+    )
 
     # Clinical demographic and questionnaire variables
     existing_covs = [c for c in cov_cols if c in meta_df.columns]
@@ -488,15 +542,203 @@ def extract_clinical_covariates_per_event(
     for cid_raw in meta_df[coll_col].dropna().unique():
         cid = str(cid_raw)
         c_dict: dict[str, Any] = {}
-        r = reads_map.get(cid_raw, {})
-        c_dict["reads_filtered"] = float(r["reads_filtered"]) if pd.notna(r.get("reads_filtered")) else np.nan
-        c_dict["reads_human"] = float(r["reads_human"]) if pd.notna(r.get("reads_human")) else np.nan
+        sid = primary_sid.get(cid_raw)
+        if sid is not None:
+            r = reads_by_sample.loc[(cid_raw, sid)]
+            c_dict["reads_filtered"] = _num_or_nan(r["reads_filtered"])
+            c_dict["reads_human"] = _num_or_nan(r["reads_human"])
+        else:
+            c_dict["reads_filtered"] = np.nan
+            c_dict["reads_human"] = np.nan
         c_data = clin_map.get(cid_raw, {})
         for cov_col in cov_cols:
             c_dict[cov_col] = c_data.get(cov_col, np.nan)
+        c_dict.update(clean_covariates(c_dict))
         cov_map[cid] = c_dict
 
     return cov_map
+
+
+CLEANED_COVARIATE_COLS: list[str] = [
+    "consent_age", "consent_age_is_missing",
+    "age_at_diagnosis", "age_at_diagnosis_is_missing",
+    "sex_male", "sex_is_missing",
+    "site_name", "site_name_is_missing",
+    "antibiotics", "antibiotics_is_missing",
+    "immunosuppressants", "immunosuppressants_is_missing",
+    "reads_filtered", "reads_human",
+    "log_read_depth", "log_read_depth_is_missing",
+]
+
+
+def build_c2_current_fc_table(
+    events_df: pd.DataFrame,
+    matched_visits: list[str] | set[str],
+    event_cov_map: dict[str, dict[str, Any]],
+    part_map: dict[str, dict[str, Any]],
+    excluded_zero_sum: list[str],
+) -> pd.DataFrame:
+    """One row per same-collection (0d) MGX+FC visit with cleaned covariates (C2 current-FC cohort).
+
+    Participants absent from `part_map` get partition "unassigned" and cv_fold -2.
+    """
+    rows = events_df[events_df["collection_event_id"].isin(set(matched_visits))].copy()
+    rows = rows.sort_values(["participant_id", "event_date", "collection_event_id"]).reset_index(drop=True)
+    missing_cov = sorted(set(rows["collection_event_id"]) - set(event_cov_map))
+    if missing_cov:
+        raise KeyError(f"No covariates for collection events: {missing_cov[:5]}")
+    out_rows: list[dict[str, Any]] = []
+    for _, r in rows.iterrows():
+        cid = str(r["collection_event_id"])
+        cov = event_cov_map[cid]
+        sid = str(r["mgx_sample_id"])
+        stripped = sid.replace("_P", "").replace("_TR", "").strip()
+        part = part_map.get(str(r["participant_id"]))
+        rec: dict[str, Any] = {
+            "collection_event_id": cid,
+            "participant_id": str(r["participant_id"]),
+            "diagnosis": str(r["diagnosis"]),
+            "is_ibd": bool(r["is_ibd"]),
+            "partition": part["partition"] if part else "unassigned",
+            "cv_fold": int(part["cv_fold"]) if part else -2,
+            "event_date": r["event_date"],
+            "visit_num": r["visit_num"],
+            "mgx_sample_id": sid,
+            "clean_mgx_sample_id": sid,
+            "is_zero_sum_mgx_sample": stripped in excluded_zero_sum,
+            "fc_value": float(r["fc_value"]),
+            "fc_log10": float(np.log10(float(r["fc_value"]) + 1.0)),
+        }
+        for c in CLEANED_COVARIATE_COLS:
+            rec[c] = cov[c]
+        rec["hbi"] = cov.get("hbi", np.nan)
+        rec["sccai"] = cov.get("sccai", np.nan)
+        out_rows.append(rec)
+    return pd.DataFrame(out_rows)
+
+
+EXPECTED_FLOW: dict[str, int] = {
+    "metadata_participants": 131,
+    "participants_with_0d_mgx_fc_visit": 95,
+    "participants_with_consecutive_pair": 93,
+    "dev_participants": 75,
+    "test_participants": 18,
+    "ibd_dev_participants": 56,
+    "ibd_test_participants": 13,
+    "pairs_total": 445,
+    "pairs_dev": 371,
+    "pairs_test": 74,
+    "ibd_dev_pairs": 286,
+    "ibd_test_pairs": 55,
+}
+
+AGE_GROUPS: list[str] = ["<18", ">=18", "missing"]
+
+
+def _participant_attr(pairs: pd.DataFrame, col: str) -> pd.Series:
+    """One value per participant for a time-invariant attribute; raises if it varies."""
+    g = pairs.groupby("participant_id")[col]
+    n_distinct = g.nunique(dropna=True)
+    bad = n_distinct[n_distinct > 1]
+    if len(bad):
+        raise ValueError(f"Time-invariant covariate '{col}' varies within participants: {sorted(bad.index)[:5]}")
+    return g.first()
+
+
+def _demographics_block(pairs: pd.DataFrame) -> dict[str, Any]:
+    """Counts only (participants, pairs, diagnosis, age group, sex, site); no FC values."""
+    if pairs.empty:
+        raise ValueError("Cannot summarise an empty pair set")
+    age = _participant_attr(pairs, "consent_age")
+    sex = _participant_attr(pairs, "sex_male")
+    site = _participant_attr(pairs, "site_name")
+    dx = _participant_attr(pairs, "diagnosis")
+    age_group = pd.Series("missing", index=age.index)
+    age_group[age < 18] = "<18"
+    age_group[age >= 18] = ">=18"
+    sex_lab = sex.map({1.0: "male", 0.0: "female"}).fillna("missing")
+    site_lab = site.fillna("missing")
+
+    def counts(s: pd.Series, order: list[str] | None = None) -> dict[str, int]:
+        c = {str(k): int(v) for k, v in s.value_counts().items()}
+        return {k: c.get(k, 0) for k in order} if order else dict(sorted(c.items()))
+
+    return {
+        "n_participants": int(pairs["participant_id"].nunique()),
+        "n_pairs": int(len(pairs)),
+        "by_diagnosis": counts(dx),
+        "pairs_by_diagnosis": {str(k): int(v) for k, v in sorted(pairs["diagnosis"].value_counts().items())},
+        "by_age_group": counts(age_group, AGE_GROUPS),
+        "by_sex": counts(sex_lab, ["male", "female", "missing"]),
+        "by_site": counts(site_lab),
+    }
+
+
+def _dev_fc_block(dev_pairs: pd.DataFrame) -> dict[str, Any]:
+    q = dev_pairs["index_fc_same_day"].quantile([0.25, 0.75])
+    return {
+        "n_pairs": int(len(dev_pairs)),
+        "index_fc_median_ug_g": float(dev_pairs["index_fc_same_day"].median()),
+        "index_fc_iqr_ug_g": [float(q.loc[0.25]), float(q.loc[0.75])],
+    }
+
+
+def _horizon_block(dev_pairs: pd.DataFrame) -> dict[str, Any]:
+    q = dev_pairs["elapsed_days"].quantile([0.25, 0.75])
+    return {
+        "median": float(dev_pairs["elapsed_days"].median()),
+        "iqr": [float(q.loc[0.25]), float(q.loc[0.75])],
+    }
+
+
+def build_demographics_and_flow(
+    consec: pd.DataFrame,
+    split_df: pd.DataFrame,
+    n_metadata_participants: int,
+    n_fc_participants: int,
+    n_0d_visit_participants: int,
+) -> dict[str, Any]:
+    """STROBE flow counts, Table 1 demographics and development-only FC/horizon statistics.
+
+    Test-seal: FC statistics are computed on the development partition only; the test
+    partition contributes counts only. Raises ValueError if a flow count differs from the
+    frozen expectation (EXPECTED_FLOW).
+    """
+    dev = consec[consec["partition"] == "dev"]
+    test = consec[consec["partition"] == "test"]
+    sp_dev = split_df[split_df["partition"] == "dev"]
+    sp_test = split_df[split_df["partition"] == "test"]
+    flow = {
+        "metadata_participants": int(n_metadata_participants),
+        "participants_with_any_fc_event": int(n_fc_participants),
+        "participants_with_0d_mgx_fc_visit": int(n_0d_visit_participants),
+        "participants_with_consecutive_pair": int(consec["participant_id"].nunique()),
+        "dev_participants": int(len(sp_dev)),
+        "test_participants": int(len(sp_test)),
+        "ibd_dev_participants": int(sp_dev["is_ibd"].sum()),
+        "ibd_test_participants": int(sp_test["is_ibd"].sum()),
+        "pairs_total": int(len(consec)),
+        "pairs_dev": int(len(dev)),
+        "pairs_test": int(len(test)),
+        "ibd_dev_pairs": int(dev["is_ibd"].sum()),
+        "ibd_test_pairs": int(test["is_ibd"].sum()),
+    }
+    wrong = {k: (flow[k], v) for k, v in EXPECTED_FLOW.items() if flow[k] != v}
+    if wrong:
+        raise ValueError(f"STROBE flow counts differ from frozen expectations (got, expected): {wrong}")
+
+    demographics = {
+        part: {"ibd": _demographics_block(df[df["is_ibd"]]), "all": _demographics_block(df)}
+        for part, df in (("dev", dev), ("test", test))
+    }
+    return {
+        "created_by": "micro_trace.c1.cohort",
+        "flow": flow,
+        "demographics": demographics,
+        "fc_stats_partition": "dev",
+        "fc_dev": {"ibd": _dev_fc_block(dev[dev["is_ibd"]]), "all": _dev_fc_block(dev)},
+        "horizon_days_dev": {"ibd": _horizon_block(dev[dev["is_ibd"]]), "all": _horizon_block(dev)},
+    }
 
 
 def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> dict[str, Any]:
@@ -604,11 +846,8 @@ def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> d
     # Extract event-level clinical covariates
     event_cov_map = extract_clinical_covariates_per_event(meta_df, schema_cfg)
 
-    # Deduplicate MGX runs to collection_event_id level, preferring non-_TR sample IDs
-    mgx_rows = meta_df[meta_df[dt_col] == "metagenomics"].sort_values(sid_col)
-    mgx_primary = mgx_rows[~mgx_rows[sid_col].astype(str).str.endswith("_TR")].groupby(coll_col)[sid_col].first()
-    mgx_any = mgx_rows.groupby(coll_col)[sid_col].first()
-    mgx_sid_map = mgx_primary.combine_first(mgx_any).to_dict()
+    # Visit -> primary MGX sample map (the same map the covariate extraction used for read counts)
+    mgx_sid_map = select_primary_mgx_samples(meta_df, schema_cfg)
 
     # Build event-level records (vectorized)
     valid_events = meta_df.dropna(subset=[coll_col])
@@ -786,6 +1025,13 @@ def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> d
                     "Immunosuppressants (e.g. oral corticosteroids)": idx_covs.get("Immunosuppressants (e.g. oral corticosteroids)", np.nan),
                     "reads_filtered": idx_covs.get("reads_filtered", np.nan),
                     "reads_human": idx_covs.get("reads_human", np.nan),
+                    # Cleaned covariates with _is_missing flags (index-visit values)
+                    **{
+                        c: idx_covs[c]
+                        for c in CLEANED_COVARIATE_COLS
+                        if c not in ("reads_filtered", "reads_human", "consent_age")
+                    },
+                    "consent_age_is_missing": idx_covs["consent_age_is_missing"],
                     # Future medication flags
                     "future_antibiotics": fut_abx,
                     "future_immunosuppressants": fut_imm,
@@ -855,6 +1101,29 @@ def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> d
     path_split = output_dir / "split_audit_80_20.csv"
     path_summary = output_dir / "c1_cohort_summary.json"
 
+    path_c2_current = output_dir / "c2_current_fc_cohort.csv"
+    path_demo = output_dir / "cohort_demographics_and_flow.json"
+
+    c2_current = build_c2_current_fc_table(
+        events_df, matched_0d_visits, event_cov_map, part_map, list(excluded_zero_sum)
+    )
+    if len(c2_current) != 503 or c2_current["participant_id"].nunique() != 95:
+        raise ValueError(
+            f"c2_current_fc_cohort expected 503 rows / 95 participants, got "
+            f"{len(c2_current)} / {c2_current['participant_id'].nunique()}"
+        )
+    c2_current.to_csv(path_c2_current, index=False)
+
+    demo = build_demographics_and_flow(
+        c1_consecutive_0d,
+        split_df,
+        n_metadata_participants=int(meta_df[pid_col].nunique()),
+        n_fc_participants=int(fc_events["participant_id"].nunique()),
+        n_0d_visit_participants=len(matched_0d_pids),
+    )
+    with open(path_demo, "w", encoding="utf-8") as f:
+        json.dump(demo, f, indent=2, sort_keys=True, allow_nan=False)
+
     c1_consecutive_0d.to_csv(path_consec_0d, index=False)
     c1_all_horizons_0d.to_csv(path_all_0d, index=False)
     c1_consecutive_le14d.to_csv(path_consec_le14d, index=False)
@@ -881,6 +1150,8 @@ def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> d
             "split_audit_80_20": str(path_split),
             "c1_cohort_summary": str(path_summary),
             "categorical_parse_audit": str(path_audit),
+            "c2_current_fc_cohort": str(path_c2_current),
+            "cohort_demographics_and_flow": str(path_demo),
         },
         "metadata_stats": {
             "total_rows": int(len(meta_df)),

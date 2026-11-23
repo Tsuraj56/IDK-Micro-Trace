@@ -18,14 +18,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-import yaml
 from scipy import optimize, stats
-
-from micro_trace.c1.cohort import (
-    default_schema_mapping_path,
-    load_categorical_maps,
-    parse_categorical_series,
-)
 
 GUILD_FEATURE_COLS = [
     "guild_scfa_butyrate_log",
@@ -42,85 +35,49 @@ GUILD_FEATURE_COLS = [
 ]
 
 
-def _encode_binary_flag(series: pd.Series) -> pd.Series:
-    if series.dtype == bool:
-        return series.astype(float)
-    s = series.astype(str).str.strip().str.lower()
-    return s.isin({"yes", "true", "1", "1.0", "y"}).astype(float)
+CLEANED_COVARIATES = [
+    "consent_age", "consent_age_is_missing",
+    "age_at_diagnosis", "age_at_diagnosis_is_missing",
+    "sex_male", "sex_is_missing",
+    "site_name", "site_name_is_missing",
+    "antibiotics", "antibiotics_is_missing",
+    "immunosuppressants", "immunosuppressants_is_missing",
+    "log_read_depth", "log_read_depth_is_missing",
+]
 
 
-def _extract_metadata_covariates(metadata_path: Path) -> pd.DataFrame:
-    """Extract visit-level clinical covariates from raw HMP2 metadata."""
-    usecols = [
-        "site_sub_coll",
-        "Participant ID",
-        "data_type",
-        "consent_age",
-        "sex",
-        "Antibiotics",
-        "Immunosuppressants (e.g. oral corticosteroids)",
-    ]
-    raw = pd.read_csv(metadata_path, usecols=lambda c: c in usecols, low_memory=False)
-    mgx = raw[raw["data_type"] == "metagenomics"].copy()
-    mgx = mgx.drop_duplicates(subset=["site_sub_coll"], keep="first")
-    mgx = mgx.rename(
-        columns={
-            "site_sub_coll": "collection_event_id",
-            "Participant ID": "participant_id",
-            "Immunosuppressants (e.g. oral corticosteroids)": "immunosuppressants",
-            "Antibiotics": "antibiotics",
-        }
-    )
-    mgx["antibiotics_flag"] = _encode_binary_flag(mgx["antibiotics"])
-    mgx["immunosuppressants_flag"] = _encode_binary_flag(mgx["immunosuppressants"])
-    mgx["consent_age"] = pd.to_numeric(mgx["consent_age"], errors="coerce")
-    mgx["sex_male"] = (mgx["sex"].astype(str).str.strip().str.lower() == "male").astype(float)
-    return mgx[
-        [
-            "collection_event_id",
-            "consent_age",
-            "sex_male",
-            "antibiotics_flag",
-            "immunosuppressants_flag",
-        ]
-    ]
+def _require_columns(df: pd.DataFrame, cols: list[str], source: Path) -> None:
+    missing = [c for c in cols if c not in df.columns]
+    if missing:
+        raise KeyError(f"{source} is missing required cleaned columns: {missing}")
 
 
 def build_c2_current_fc_cohort(
-    trajectory_store_path: Path,
-    split_audit_path: Path,
-    metadata_path: Path | None = None,
+    current_fc_cohort_path: Path,
     dev_only: bool = True,
+    ibd_only: bool = False,
 ) -> pd.DataFrame:
-    """Build Current FC cohort (same-day MGX+FC visits, excluding zero-sum MGX)."""
-    store = pd.read_csv(trajectory_store_path, low_memory=False)
-    split = pd.read_csv(split_audit_path)
+    """Build the Current FC cohort from the cleaned c2_current_fc_cohort.csv.
 
-    same_day = store[store["has_mgx_sample"].astype(bool) & store["fc_log10"].notna()].copy()
-    same_day = same_day[~same_day["is_zero_sum_mgx_sample"].astype(bool)].copy()
-
-    if metadata_path is not None and metadata_path.exists():
-        covs = _extract_metadata_covariates(metadata_path)
-        same_day = same_day.merge(covs, on="collection_event_id", how="left")
-    else:
-        for col in ["consent_age", "sex_male", "antibiotics_flag", "immunosuppressants_flag"]:
-            if col not in same_day.columns:
-                same_day[col] = 0.0
-
-    same_day = same_day.merge(
-        split[["participant_id", "partition", "cv_fold"]],
-        on="participant_id",
-        how="left",
+    Excludes zero-sum MGX visits; no raw metadata is read and nothing is imputed.
+    """
+    path = Path(current_fc_cohort_path)
+    if not path.exists():
+        raise FileNotFoundError(f"Cleaned current-FC cohort table not found: {path}")
+    cur = pd.read_csv(path, low_memory=False)
+    _require_columns(
+        cur,
+        ["collection_event_id", "participant_id", "is_ibd", "partition", "cv_fold", "event_date",
+         "visit_num", "is_zero_sum_mgx_sample", "fc_log10"] + CLEANED_COVARIATES,
+        path,
     )
-    same_day["partition"] = same_day["partition"].fillna("unassigned")
-    same_day["cv_fold"] = same_day["cv_fold"].fillna(-2).astype(int)
-
+    cur = cur[~cur["is_zero_sum_mgx_sample"].astype(bool)].copy()
     if dev_only:
-        same_day = same_day[same_day["partition"] == "dev"].copy()
-
-    same_day["target_fc_log10"] = same_day["fc_log10"].astype(float)
-    same_day = same_day.sort_values(["participant_id", "event_date", "visit_num"]).reset_index(drop=True)
-    return same_day
+        cur = cur[cur["partition"] == "dev"].copy()
+    if ibd_only:
+        cur = cur[cur["is_ibd"].astype(bool)].copy()
+    cur["target_fc_log10"] = cur["fc_log10"].astype(float)
+    return cur.sort_values(["participant_id", "event_date", "visit_num"]).reset_index(drop=True)
 
 
 def build_c2_future_fc_cohort(
@@ -128,22 +85,17 @@ def build_c2_future_fc_cohort(
     trajectory_store_path: Path,
     dev_only: bool = True,
 ) -> pd.DataFrame:
-    """Build Future FC cohort (consecutive next-FC pairs, excluding zero-sum MGX)."""
+    """Build Future FC cohort (consecutive next-FC pairs, excluding zero-sum MGX).
+
+    Covariates are the cleaned columns persisted in the consecutive cohort table.
+    """
     consec = pd.read_csv(consecutive_cohort_path, low_memory=False)
     store = pd.read_csv(trajectory_store_path, low_memory=False)
+    _require_columns(consec, ["is_zero_sum_mgx_sample", "partition"] + CLEANED_COVARIATES, Path(consecutive_cohort_path))
 
     consec = consec[~consec["is_zero_sum_mgx_sample"].astype(bool)].copy()
     if dev_only:
         consec = consec[consec["partition"] == "dev"].copy()
-
-    consec["antibiotics_flag"] = _encode_binary_flag(consec["Antibiotics"])
-    consec["immunosuppressants_flag"] = _encode_binary_flag(
-        consec["Immunosuppressants (e.g. oral corticosteroids)"]
-    )
-    consec["consent_age"] = pd.to_numeric(consec["consent_age"], errors="coerce")
-    with open(default_schema_mapping_path(), "r", encoding="utf-8") as _f:
-        _sex_map = load_categorical_maps(yaml.safe_load(_f))["sex"]
-    consec["sex_male"] = parse_categorical_series(consec["sex"], _sex_map, "sex")
 
     guild_cols = ["collection_event_id", "clean_mgx_sample_id"] + [
         c for c in GUILD_FEATURE_COLS if c in store.columns

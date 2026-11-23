@@ -1,0 +1,179 @@
+{
+  "created_by": "micro_trace.c1.cohort",
+  "demographics": {
+    "dev": {
+      "all": {
+        "by_age_group": {
+          "<18": 36,
+          ">=18": 39,
+          "missing": 0
+        },
+        "by_diagnosis": {
+          "CD": 34,
+          "UC": 22,
+          "nonIBD": 19
+        },
+        "by_sex": {
+          "female": 39,
+          "male": 36,
+          "missing": 0
+        },
+        "by_site": {
+          "Cedars-Sinai": 19,
+          "Cincinnati": 24,
+          "Emory": 4,
+          "MGH": 20,
+          "MGH Pediatrics": 8
+        },
+        "n_pairs": 371,
+        "n_participants": 75,
+        "pairs_by_diagnosis": {
+          "CD": 178,
+          "UC": 108,
+          "nonIBD": 85
+        }
+      },
+      "ibd": {
+        "by_age_group": {
+          "<18": 26,
+          ">=18": 30,
+          "missing": 0
+        },
+        "by_diagnosis": {
+          "CD": 34,
+          "UC": 22
+        },
+        "by_sex": {
+          "female": 31,
+          "male": 25,
+          "missing": 0
+        },
+        "by_site": {
+          "Cedars-Sinai": 19,
+          "Cincinnati": 16,
+          "Emory": 3,
+          "MGH": 11,
+          "MGH Pediatrics": 7
+        },
+        "n_pairs": 286,
+        "n_participants": 56,
+        "pairs_by_diagnosis": {
+          "CD": 178,
+          "UC": 108
+        }
+      }
+    },
+    "test": {
+      "all": {
+        "by_age_group": {
+          "<18": 8,
+          ">=18": 7,
+          "missing": 3
+        },
+        "by_diagnosis": {
+          "CD": 8,
+          "UC": 5,
+          "nonIBD": 5
+        },
+        "by_sex": {
+          "female": 7,
+          "male": 11,
+          "missing": 0
+        },
+        "by_site": {
+          "Cedars-Sinai": 4,
+          "Cincinnati": 2,
+          "Emory": 3,
+          "MGH": 5,
+          "MGH Pediatrics": 4
+        },
+        "n_pairs": 74,
+        "n_participants": 18,
+        "pairs_by_diagnosis": {
+          "CD": 38,
+          "UC": 17,
+          "nonIBD": 19
+        }
+      },
+      "ibd": {
+        "by_age_group": {
+          "<18": 5,
+          ">=18": 5,
+          "missing": 3
+        },
+        "by_diagnosis": {
+          "CD": 8,
+          "UC": 5
+        },
+        "by_sex": {
+          "female": 4,
+          "male": 9,
+          "missing": 0
+        },
+        "by_site": {
+          "Cedars-Sinai": 3,
+          "Cincinnati": 1,
+          "Emory": 3,
+          "MGH": 4,
+          "MGH Pediatrics": 2
+        },
+        "n_pairs": 55,
+        "n_participants": 13,
+        "pairs_by_diagnosis": {
+          "CD": 38,
+          "UC": 17
+        }
+      }
+    }
+  },
+  "fc_dev": {
+    "all": {
+      "index_fc_iqr_ug_g": [
+        18.20554,
+        221.2
+      ],
+      "index_fc_median_ug_g": 76.92,
+      "n_pairs": 371
+    },
+    "ibd": {
+      "index_fc_iqr_ug_g": [
+        23.214344999999998,
+        235.991575
+      ],
+      "index_fc_median_ug_g": 149.19,
+      "n_pairs": 286
+    }
+  },
+  "fc_stats_partition": "dev",
+  "flow": {
+    "dev_participants": 75,
+    "ibd_dev_pairs": 286,
+    "ibd_dev_participants": 56,
+    "ibd_test_pairs": 55,
+    "ibd_test_participants": 13,
+    "metadata_participants": 131,
+    "pairs_dev": 371,
+    "pairs_test": 74,
+    "pairs_total": 445,
+    "participants_with_0d_mgx_fc_visit": 95,
+    "participants_with_any_fc_event": 98,
+    "participants_with_consecutive_pair": 93,
+    "test_participants": 18
+  },
+  "horizon_days_dev": {
+    "all": {
+      "iqr": [
+        21.0,
+        70.0
+      ],
+      "median": 56.0
+    },
+    "ibd": {
+      "iqr": [
+        16.0,
+        69.0
+      ],
+      "median": 54.0
+    }
+  }
+}
