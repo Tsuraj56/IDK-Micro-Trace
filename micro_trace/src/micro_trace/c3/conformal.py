@@ -12,15 +12,18 @@ Implements:
 
 from __future__ import annotations
 
+import json
 import warnings
-from typing import Any
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable
 
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.exceptions import ConvergenceWarning
-from sklearn.linear_model import ElasticNet, Ridge
+from sklearn.linear_model import ElasticNet, QuantileRegressor, Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 from sklearn.model_selection import GridSearchCV, GroupKFold, KFold
 from sklearn.pipeline import Pipeline
@@ -62,7 +65,7 @@ def participant_cluster_conformal_quantile(
     w_sorted = weights[order]
     cdf = np.cumsum(w_sorted)
     target = min(1.0, 1.0 - alpha + 1.0 / (len(unique_pids) + 1.0))
-    idx = int(np.searchsorted(cdf, target, side="left"))
+    idx = int(np.searchsorted(cdf, target - 1e-12, side="left"))  # float tolerance, as in the left quantile
     idx = min(idx, len(s_sorted) - 1)
     return float(s_sorted[idx])
 
@@ -168,6 +171,146 @@ def _crossfit_partition(groups: np.ndarray, seed: int) -> np.ndarray:
     return np.array([pid_fold[g] for g in groups], dtype=int)
 
 
+# ------------------------------------------------------------------------------
+# Pluggable base point model (Amendment 1 section 6.1)
+# ------------------------------------------------------------------------------
+
+# predictor(rows_fit, rows_pred) -> level predictions for rows_pred, fitted on rows_fit ONLY.
+BasePredictor = Callable[[np.ndarray, np.ndarray], np.ndarray]
+# sigma_features(rows_fit, rows_pred) -> (X_fit, X_pred); any preprocessing is fitted on rows_fit ONLY.
+SigmaFeatures = Callable[[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]
+
+SUPPORTED_FINAL_MODELS = ("LAD_AR1_horizon",)
+
+
+@dataclass(frozen=True)
+class BaseModel:
+    """A base point model bound to data later: `bind(y_index, elapsed_days, y_next) -> BasePredictor`."""
+
+    model_id: str
+    requires_fit: bool
+    bind: Callable[[np.ndarray, np.ndarray, np.ndarray], BasePredictor]
+
+
+def _lad_horizon_bind(y_index: np.ndarray, elapsed_days: np.ndarray, y_next: np.ndarray) -> BasePredictor:
+    yi = np.asarray(y_index, dtype=float)
+    h = np.log1p(np.asarray(elapsed_days, dtype=float))
+    X = np.column_stack([yi, h, yi * h])
+    yn = np.asarray(y_next, dtype=float)
+
+    def predict(rows_fit: np.ndarray, rows_pred: np.ndarray) -> np.ndarray:
+        model = QuantileRegressor(quantile=0.5, alpha=0.0, solver="highs")
+        model.fit(X[rows_fit], yn[rows_fit])
+        return np.asarray(model.predict(X[rows_pred]), dtype=float)
+
+    return predict
+
+
+def _persistence_bind(y_index: np.ndarray, elapsed_days: np.ndarray, y_next: np.ndarray) -> BasePredictor:
+    yi = np.asarray(y_index, dtype=float)
+
+    def predict(rows_fit: np.ndarray, rows_pred: np.ndarray) -> np.ndarray:  # nothing is fitted
+        return yi[rows_pred].copy()
+
+    return predict
+
+
+def persistence_model() -> BaseModel:
+    """Reference: y_hat = y_index (no fitting)."""
+    return BaseModel("Persistence", False, _persistence_bind)
+
+
+def final_model_from_json(path: str | Path) -> BaseModel:
+    """Base model of the committed final C1 model (`final_model.json`); unsupported ids raise."""
+    spec = json.loads(Path(path).read_text(encoding="utf-8"))
+    if "model_id" not in spec:
+        raise ValueError(f"{path}: no 'model_id' key")
+    model_id = spec["model_id"]
+    if model_id == "LAD_AR1_horizon":
+        return BaseModel(model_id, True, _lad_horizon_bind)
+    raise ValueError(f"Unsupported final model_id {model_id!r}; supported: {list(SUPPORTED_FINAL_MODELS)}")
+
+
+@dataclass(frozen=True)
+class FoldFit:
+    """Everything fitted on one outer-training fold and scored on the outer-validation rows."""
+
+    oof_tr_pred: np.ndarray  # inner GroupKFold OOF predictions on the training rows
+    y_hat_va: np.ndarray
+    sigma_tr: np.ndarray  # cross-fitted, floored
+    sigma_va: np.ndarray  # floored
+    sigma_va_raw: np.ndarray  # expm1(clip(pred)), before the floor
+    sigma_floor: float
+
+
+def fit_fold_base_and_sigma(
+    rows_tr: np.ndarray,
+    rows_va: np.ndarray,
+    y: np.ndarray,
+    groups: np.ndarray,
+    base_predict: BasePredictor,
+    sigma_features: SigmaFeatures,
+    seed: int = 42,
+) -> FoldFit:
+    """Base point model + residual-scale model sigma_hat(x) strictly on the training rows.
+
+    `y` and `groups` are universe-wide arrays indexed by row id; only `y[rows_tr]` is read (never `y[rows_va]`).
+    Inner OOF residuals use GroupKFold(3) on the training participants, each inner model refitted by
+    `base_predict(rows_inner_fit, rows_inner_cal)`. sigma_tr comes from a participant-shuffled 3-fold
+    cross-fitted Ridge (second partition, rng seed + 1) whose features are refitted on each cross-fit
+    training subset; sigma_va from the Ridge refit on all training residuals;
+    sigma_floor = max(0.05, 5th percentile of the in-sample full-Ridge training predictions).
+    """
+    rows_tr = np.asarray(rows_tr, dtype=int)
+    rows_va = np.asarray(rows_va, dtype=int)
+    y = np.asarray(y, dtype=float)
+    groups = np.asarray(groups)
+    y_tr = y[rows_tr]
+    p_tr = groups[rows_tr]
+    if not np.all(np.isfinite(y_tr)):
+        raise ValueError("Non-finite values in conformal inputs; impute upstream, not here.")
+    if set(p_tr.tolist()) & set(groups[rows_va].tolist()):
+        raise ValueError("Training and validation rows share participants.")
+    n_unique = len(np.unique(p_tr))
+    if n_unique < 2:
+        raise ValueError("OOF residuals need at least 2 training participants.")
+
+    y_hat_va = np.asarray(base_predict(rows_tr, rows_va), dtype=float)
+
+    oof_tr_pred = np.full(len(rows_tr), np.nan)
+    for in_tr, in_cal in GroupKFold(n_splits=min(3, n_unique)).split(np.zeros(len(rows_tr)), groups=p_tr):
+        oof_tr_pred[in_cal] = base_predict(rows_tr[in_tr], rows_tr[in_cal])
+    if not np.all(np.isfinite(oof_tr_pred)):
+        raise ValueError("Inner OOF predictions are incomplete or non-finite")
+
+    log_abs_res = np.log1p(np.abs(y_tr - oof_tr_pred))
+
+    part = _crossfit_partition(p_tr, seed)
+    pred_cf = np.full(len(rows_tr), np.nan)
+    for k in np.unique(part):
+        tr_idx = np.flatnonzero(part != k)
+        ho_idx = np.flatnonzero(part == k)
+        X_fit, X_ho = sigma_features(rows_tr[tr_idx], rows_tr[ho_idx])
+        m_k = _fit_grouped(_scale_search(), X_fit, log_abs_res[tr_idx], p_tr[tr_idx])
+        pred_cf[ho_idx] = m_k.predict(X_ho)
+
+    X_fit, X_pred = sigma_features(rows_tr, np.concatenate([rows_tr, rows_va]))
+    scale_full = _fit_grouped(_scale_search(), X_fit, log_abs_res, p_tr)
+    pred_full = scale_full.predict(X_pred)
+    sigma_in = np.expm1(np.clip(pred_full[: len(rows_tr)], 0.0, 10.0))
+    sigma_floor = max(0.05, float(np.percentile(sigma_in, 5)))
+    sigma_va_raw = np.expm1(np.clip(pred_full[len(rows_tr):], 0.0, 10.0))
+
+    return FoldFit(
+        oof_tr_pred=oof_tr_pred,
+        y_hat_va=y_hat_va,
+        sigma_tr=np.maximum(np.expm1(np.clip(pred_cf, 0.0, 10.0)), sigma_floor),
+        sigma_va=np.maximum(sigma_va_raw, sigma_floor),
+        sigma_va_raw=sigma_va_raw,
+        sigma_floor=sigma_floor,
+    )
+
+
 def _fit_base_point_and_sigma(
     X_tr: np.ndarray,
     y_tr: np.ndarray,
@@ -175,13 +318,10 @@ def _fit_base_point_and_sigma(
     X_va: np.ndarray,
     seed: int = 42,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Fit the default tabular base model and residual-scale model sigma_hat(x) strictly on training data.
+    """Default tabular base (ElasticNet grid search) + residual-scale model on matrices.
 
-    Returns (oof_tr_pred, y_hat_va, sigma_tr, sigma_va).
+    Returns (oof_tr_pred, y_hat_va, sigma_tr, sigma_va); see `fit_fold_base_and_sigma`.
     Every scaler lives inside a Pipeline so it is fit on the inner-training part only.
-    sigma_tr comes from a participant-shuffled 3-fold cross-fitted Ridge (second partition, rng seed + 1);
-    sigma_va from the Ridge refit on all training residuals; sigma_floor = max(0.05, 5th percentile of the
-    in-sample-fitted full-Ridge training predictions), computed on training data only.
     """
     X_tr = np.asarray(X_tr, dtype=float)
     X_va = np.asarray(X_va, dtype=float)
@@ -190,37 +330,22 @@ def _fit_base_point_and_sigma(
     if not (np.all(np.isfinite(X_tr)) and np.all(np.isfinite(X_va)) and np.all(np.isfinite(y_tr))):
         raise ValueError("Non-finite values in conformal inputs; impute upstream, not here.")
 
-    base = _fit_grouped(_base_search(seed), X_tr, y_tr, p_tr)
-    y_hat_va = base.predict(X_va)
+    n_tr = len(y_tr)
+    X_all = np.vstack([X_tr, X_va])
+    y_all = np.concatenate([y_tr, np.full(len(X_va), np.nan)])  # validation targets are never read
+    g_all = np.concatenate([p_tr.astype(object), np.full(len(X_va), "__validation__", dtype=object)])
+    rows_tr = np.arange(n_tr)
+    rows_va = np.arange(n_tr, n_tr + len(X_va))
 
-    n_unique = len(np.unique(p_tr))
-    if n_unique < 2:
-        raise ValueError("OOF residuals need at least 2 training participants.")
+    def base_predict(rows_fit: np.ndarray, rows_pred: np.ndarray) -> np.ndarray:
+        fitted = _fit_grouped(_base_search(seed), X_all[rows_fit], y_all[rows_fit], g_all[rows_fit])
+        return fitted.predict(X_all[rows_pred])
 
-    # Base inner OOF residuals: GroupKFold(3) partition; each inner model is the same grouped search.
-    oof_tr_pred = np.zeros(len(y_tr), dtype=float)
-    for in_tr, in_cal in GroupKFold(n_splits=min(3, n_unique)).split(X_tr, y_tr, groups=p_tr):
-        m_in = _fit_grouped(_base_search(seed), X_tr[in_tr], y_tr[in_tr], p_tr[in_tr])
-        oof_tr_pred[in_cal] = m_in.predict(X_tr[in_cal])
+    def sigma_features(rows_fit: np.ndarray, rows_pred: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        return X_all[rows_fit], X_all[rows_pred]
 
-    log_abs_res = np.log1p(np.abs(y_tr - oof_tr_pred))
-
-    # Cross-fitted sigma_hat for the training residuals (second, shuffled participant partition).
-    part = _crossfit_partition(p_tr, seed)
-    pred_cf = np.zeros(len(y_tr), dtype=float)
-    for k in np.unique(part):
-        tr_idx = np.flatnonzero(part != k)
-        ho_idx = np.flatnonzero(part == k)
-        m_k = _fit_grouped(_scale_search(), X_tr[tr_idx], log_abs_res[tr_idx], p_tr[tr_idx])
-        pred_cf[ho_idx] = m_k.predict(X_tr[ho_idx])
-
-    scale_full = _fit_grouped(_scale_search(), X_tr, log_abs_res, p_tr)
-    sigma_in = np.expm1(np.clip(scale_full.predict(X_tr), 0.0, 10.0))
-    sigma_floor = max(0.05, float(np.percentile(sigma_in, 5)))
-
-    sigma_tr = np.maximum(np.expm1(np.clip(pred_cf, 0.0, 10.0)), sigma_floor)
-    sigma_va = np.maximum(np.expm1(np.clip(scale_full.predict(X_va), 0.0, 10.0)), sigma_floor)
-    return oof_tr_pred, y_hat_va, sigma_tr, sigma_va
+    ff = fit_fold_base_and_sigma(rows_tr, rows_va, y_all, g_all, base_predict, sigma_features, seed=seed)
+    return ff.oof_tr_pred, ff.y_hat_va, ff.sigma_tr, ff.sigma_va
 
 
 _META_COLS = ("diagnosis", "index_fc_same_day", "future_fc", "elapsed_days", "consent_age", "site_name")
@@ -376,30 +501,69 @@ def evaluate_uncertainty_systems_cv(
     }
 
 
-def compute_subgroup_calibration_audit(oof_df: pd.DataFrame) -> pd.DataFrame:
-    """Audit U0, U1, U2 coverage, width, and MAE across diagnosis, FC range, and horizon."""
-    df = oof_df.copy()
+def participant_weighted_mean(values: np.ndarray, participant_ids: np.ndarray) -> float:
+    """Exact 1/m_p weighting: mean over participants of each participant's mean value."""
+    v = np.asarray(values, dtype=float)
+    if len(v) == 0 or not np.all(np.isfinite(v)):
+        raise ValueError("Participant-weighted mean needs a non-empty, finite value array.")
+    return float(pd.Series(v).groupby(np.asarray(participant_ids)).mean().mean())
 
+
+def _fc_strata(fc: pd.Series, prefix: str) -> list[tuple[str, pd.Series]]:
+    """Strata <50, 50 to <250, >=250 ug/g of an FC column (missing values raise)."""
+    v = pd.to_numeric(fc, errors="coerce")
+    if v.isna().any():
+        raise ValueError(f"Missing FC values for stratum {prefix}")
+    return [
+        (f"{prefix}=<50", v < 50.0),
+        (f"{prefix}=50_to_<250", (v >= 50.0) & (v < 250.0)),
+        (f"{prefix}=>=250", v >= 250.0),
+    ]
+
+
+def subgroup_masks(df: pd.DataFrame) -> list[tuple[str, pd.Series]]:
+    """Subgroups of the RQ3a audit; each requires its source column, absent columns are skipped.
+
+    `index_fc_stratum` uses the FC observable at prediction time; `retrospective_future_fc_stratum` uses the
+    outcome itself and is a retrospective error-regime diagnostic, not a prospective calibration guarantee.
+    """
     subgroups: list[tuple[str, pd.Series]] = [("overall", pd.Series(True, index=df.index))]
-
     if "diagnosis" in df.columns:
         for diag in ["CD", "UC", "nonIBD"]:
             subgroups.append((f"diagnosis={diag}", df["diagnosis"] == diag))
-
+    if "consent_age" in df.columns:
+        age = pd.to_numeric(df["consent_age"], errors="coerce")
+        if age.isna().any():
+            raise ValueError("Missing consent_age values")
+        subgroups.append(("age_group=<18", age < 18.0))
+        subgroups.append(("age_group=>=18", age >= 18.0))
+    if "site_name" in df.columns:
+        if df["site_name"].isna().any():
+            raise ValueError("Missing site_name values")
+        for site in sorted(df["site_name"].astype(str).unique()):
+            subgroups.append((f"site={site}", df["site_name"].astype(str) == site))
+    if "index_fc_same_day" in df.columns:
+        subgroups.extend(_fc_strata(df["index_fc_same_day"], "index_fc_stratum"))
     if "future_fc" in df.columns:
-        fc = pd.to_numeric(df["future_fc"], errors="coerce")
-        subgroups.append(("fc_range=remission_le50", fc <= 50.0))
-        subgroups.append(("fc_range=mild_50_250", (fc > 50.0) & (fc < 250.0)))
-        subgroups.append(("fc_range=flare_ge250", fc >= 250.0))
-
+        subgroups.extend(_fc_strata(df["future_fc"], "retrospective_future_fc_stratum"))
     if "elapsed_days" in df.columns:
         dt = pd.to_numeric(df["elapsed_days"], errors="coerce")
         subgroups.append(("horizon=short_le35d", dt <= 35.0))
         subgroups.append(("horizon=mid_36_70d", (dt > 35.0) & (dt <= 70.0)))
         subgroups.append(("horizon=long_gt70d", dt > 70.0))
+    return subgroups
 
+
+def compute_subgroup_calibration_audit(oof_df: pd.DataFrame) -> pd.DataFrame:
+    """Audit U0, U1, U2 coverage, width, and MAE across diagnosis, age, site, index-FC stratum,
+    retrospective future-FC stratum and horizon.
+
+    Besides the visit-level metrics, `participant_id` (when present) gives the exact 1/m_p-weighted
+    coverage, width and MAE (m_p counted inside the subgroup) and the participant count.
+    """
+    df = oof_df.copy()
     rows = []
-    for name, mask in subgroups:
+    for name, mask in subgroup_masks(df):
         sub = df[mask]
         if len(sub) == 0:
             continue
@@ -409,6 +573,14 @@ def compute_subgroup_calibration_audit(oof_df: pd.DataFrame) -> pd.DataFrame:
             ("U2", "y_pred_base", "u2_lo", "u2_hi"),
         ]:
             m = compute_interval_metrics(sub["y_true"], sub[pred_col], sub[lo_col], sub[hi_col])
+            if "participant_id" in sub.columns:
+                pid = sub["participant_id"].to_numpy()
+                y_t = sub["y_true"].to_numpy(dtype=float)
+                lo, hi = sub[lo_col].to_numpy(dtype=float), sub[hi_col].to_numpy(dtype=float)
+                m["n_participants"] = int(len(np.unique(pid)))
+                m["coverage_pw"] = participant_weighted_mean(((y_t >= lo) & (y_t <= hi)).astype(float), pid)
+                m["mean_width_pw"] = participant_weighted_mean(np.maximum(0.0, hi - lo), pid)
+                m["mae_pw"] = participant_weighted_mean(np.abs(y_t - sub[pred_col].to_numpy(dtype=float)), pid)
             m["subgroup"] = name
             m["system"] = sys_name
             rows.append(m)

@@ -1,0 +1,52 @@
+{
+  "primary_ibd": {
+    "n_pairs": 286,
+    "n_participants": 56,
+    "q_u0": 0.9060487415849499,
+    "q_u2": 4.012224943986014,
+    "sigma_floor": 0.18285285755044445,
+    "sigma_oof_definition": "each outer fold's inner-trained sigma_hat (before any floor) scored on that fold",
+    "spearman_gate": {
+      "spearman": -0.08947874798014732,
+      "spearman_pooled_floor_sigma": -0.08839472502126934,
+      "status": "dropped_by_gate",
+      "threshold": 0.2,
+      "u2_kept": false,
+      "u3_kept": false
+    },
+    "tau_grid": {
+      "0.5": 1.8988589096198265,
+      "0.6": 1.9380421806504096,
+      "0.7": 1.9711032100265835,
+      "0.8": 2.0195716972231006,
+      "0.9": 2.08740044674889,
+      "1.0": 4.3035570398895455
+    },
+    "tau_note": "left-continuous 1/m_p-weighted quantiles of 2*q_u2*max(sigma_oof, sigma_floor); level 1.0 is the largest dev width (fold-level scoring treats acceptance 1.0 as accept-all)"
+  },
+  "sensitivity_all": {
+    "n_pairs": 371,
+    "n_participants": 75,
+    "q_u0": 0.8214540521826272,
+    "q_u2": 3.819447968758695,
+    "sigma_floor": 0.18607734212531163,
+    "sigma_oof_definition": "each outer fold's inner-trained sigma_hat (before any floor) scored on that fold",
+    "spearman_gate": {
+      "spearman": -0.06968331481062583,
+      "spearman_pooled_floor_sigma": -0.06963010155251467,
+      "status": "dropped_by_gate",
+      "threshold": 0.2,
+      "u2_kept": false,
+      "u3_kept": false
+    },
+    "tau_grid": {
+      "0.5": 1.8017127501629049,
+      "0.6": 1.8449828997876794,
+      "0.7": 1.881304152653287,
+      "0.8": 1.9126440238317217,
+      "0.9": 1.9995873093682308,
+      "1.0": 3.085139739802529
+    },
+    "tau_note": "left-continuous 1/m_p-weighted quantiles of 2*q_u2*max(sigma_oof, sigma_floor); level 1.0 is the largest dev width (fold-level scoring treats acceptance 1.0 as accept-all)"
+  }
+}

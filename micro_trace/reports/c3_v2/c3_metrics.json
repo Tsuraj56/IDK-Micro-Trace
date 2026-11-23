@@ -1,0 +1,800 @@
+{
+  "all": {
+    "n_pairs": 371,
+    "n_participants": 75,
+    "reported_method": "U0",
+    "rq3c": {
+      "acceptance_range_observed": [
+        0.4339622641509434,
+        1.0
+      ],
+      "aurc_final": {
+        "ci": [
+          0.10874571093618651,
+          0.19400315104140964
+        ],
+        "value": 0.14813208544056705
+      },
+      "aurc_final_mean_risk_over_range": 0.26170001761166845,
+      "aurc_note": "trapezoid of pooled OOF MAE (log10(FC+1)) over observed acceptance points; x-range as listed",
+      "aurc_persistence": {
+        "ci": [
+          0.11185759981583274,
+          0.200224797886652
+        ],
+        "value": 0.15293993024756058
+      },
+      "aurc_persistence_minus_final": {
+        "ci": [
+          0.00028061336105529756,
+          0.009639856594416678
+        ],
+        "value": 0.004807844806993533
+      },
+      "grid": [
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5
+      ],
+      "mae_at_acceptance_final": {
+        "0.5": 0.2690862484104658,
+        "0.6": 0.26090910369012565,
+        "0.7": 0.2511599025038695,
+        "0.8": 0.2660161058994087,
+        "0.9": 0.2674213197562802,
+        "1.0": 0.2603991149494128
+      },
+      "mae_at_acceptance_persistence": {
+        "0.5": 0.27775929668544896,
+        "0.6": 0.27070687471680577,
+        "0.7": 0.25980213803395735,
+        "0.8": 0.27375736521406424,
+        "0.9": 0.2751379769860319,
+        "1.0": 0.26867296594447587
+      },
+      "observed_acceptance": [
+        1.0,
+        0.8975741239892183,
+        0.7978436657681941,
+        0.6630727762803235,
+        0.5444743935309974,
+        0.4339622641509434
+      ],
+      "status": "dropped_by_gate"
+    },
+    "spearman_gate": {
+      "spearman": -0.06968331481062583,
+      "spearman_pooled_floor_sigma": -0.06963010155251467,
+      "status": "dropped_by_gate",
+      "threshold": 0.2,
+      "u2_kept": false,
+      "u3_kept": false
+    },
+    "systems": {
+      "U0|Persistence": {
+        "coverage_participant_weighted": {
+          "ci_contains_0.90_descriptive": true,
+          "ci_high": 0.9471138888888889,
+          "ci_low": 0.8640277777777778,
+          "value": 0.9085079365079364
+        },
+        "coverage_visit_level": {
+          "ci_high": 0.9506883000224567,
+          "ci_low": 0.88268156424581,
+          "value": 0.9191374663072777
+        },
+        "label": "reference",
+        "median_width_log10": 1.7507516928444655,
+        "median_width_ug_per_g": 569.4254057899318,
+        "n_pairs": 371,
+        "n_participants": 75,
+        "participant_coverage_distribution": {
+          "ci_contains_nominal_0.90": true,
+          "iqr": 0.15476190476190477,
+          "mean": 0.9085079365079364,
+          "mean_ci_high": 0.9471138888888889,
+          "mean_ci_low": 0.8640277777777778,
+          "median": 1.0,
+          "median_ci_high": 1.0,
+          "median_ci_low": 1.0,
+          "n_participants": 75,
+          "q25": 0.8452380952380952,
+          "q75": 1.0,
+          "share_participants_full_coverage": 0.7066666666666667
+        },
+        "share_containing_150": {
+          "participant_weighted": {
+            "ci_high": 0.8060345238095238,
+            "ci_low": 0.6588059523809523,
+            "value": 0.7348571428571429
+          },
+          "visit": {
+            "ci_high": 0.8241771292840177,
+            "ci_low": 0.6792850378787879,
+            "value": 0.7547169811320755
+          }
+        },
+        "share_spanning_50_and_250": {
+          "participant_weighted": {
+            "ci_high": 0.6552412698412698,
+            "ci_low": 0.48604033189033186,
+            "value": 0.5696075036075036
+          },
+          "visit": {
+            "ci_high": 0.6944502801120448,
+            "ci_low": 0.5214667442951737,
+            "value": 0.6091644204851752
+          }
+        },
+        "width_log10": {
+          "participant_weighted": {
+            "ci_high": 1.792802492981259,
+            "ci_low": 1.7546898082518667,
+            "value": 1.7736511528637808
+          },
+          "visit": {
+            "ci_high": 1.7850402859084147,
+            "ci_low": 1.7446941690206628,
+            "value": 1.7644343050719853
+          }
+        },
+        "width_ug_per_g": {
+          "participant_weighted": {
+            "ci_high": 1121.5295455071328,
+            "ci_low": 757.0698648086778,
+            "value": 933.0106636767582
+          },
+          "visit": {
+            "ci_high": 1135.6821712823375,
+            "ci_low": 791.3425788769856,
+            "value": 961.5867459400383
+          }
+        }
+      },
+      "U0|final": {
+        "coverage_participant_weighted": {
+          "ci_contains_0.90_descriptive": true,
+          "ci_high": 0.9463976190476192,
+          "ci_low": 0.8576448412698414,
+          "value": 0.9057460317460317
+        },
+        "coverage_visit_level": {
+          "ci_high": 0.949580890290625,
+          "ci_low": 0.8753619173792605,
+          "value": 0.9164420485175202
+        },
+        "label": "primary",
+        "median_width_log10": 1.6864525173291742,
+        "median_width_ug_per_g": 511.0329437593672,
+        "n_pairs": 371,
+        "n_participants": 75,
+        "participant_coverage_distribution": {
+          "ci_contains_nominal_0.90": true,
+          "iqr": 0.15476190476190477,
+          "mean": 0.9057460317460317,
+          "mean_ci_high": 0.9463976190476192,
+          "mean_ci_low": 0.8576448412698414,
+          "median": 1.0,
+          "median_ci_high": 1.0,
+          "median_ci_low": 1.0,
+          "n_participants": 75,
+          "q25": 0.8452380952380952,
+          "q75": 1.0,
+          "share_participants_full_coverage": 0.6933333333333334
+        },
+        "share_containing_150": {
+          "participant_weighted": {
+            "ci_high": 0.7891551587301587,
+            "ci_low": 0.6411055555555556,
+            "value": 0.7166507936507936
+          },
+          "visit": {
+            "ci_high": 0.8184338009183201,
+            "ci_low": 0.6753794381025949,
+            "value": 0.7493261455525606
+          }
+        },
+        "share_spanning_50_and_250": {
+          "participant_weighted": {
+            "ci_high": 0.6576106782106782,
+            "ci_low": 0.4844095238095238,
+            "value": 0.5711630591630592
+          },
+          "visit": {
+            "ci_high": 0.6975028183023873,
+            "ci_low": 0.5243012486253151,
+            "value": 0.6118598382749326
+          }
+        },
+        "width_log10": {
+          "participant_weighted": {
+            "ci_high": 1.6981231616846635,
+            "ci_low": 1.6610257881563484,
+            "value": 1.6792966440950094
+          },
+          "visit": {
+            "ci_high": 1.6948626573537708,
+            "ci_low": 1.6533044141852522,
+            "value": 1.6732512163558757
+          }
+        },
+        "width_ug_per_g": {
+          "participant_weighted": {
+            "ci_high": 880.0974206777954,
+            "ci_low": 610.3626677654175,
+            "value": 742.8658977880542
+          },
+          "visit": {
+            "ci_high": 903.2414663738742,
+            "ci_low": 641.3669008528923,
+            "value": 770.7069286623187
+          }
+        }
+      },
+      "U1|final": {
+        "coverage_participant_weighted": {
+          "ci_contains_0.90_descriptive": false,
+          "ci_high": 0.800932251082251,
+          "ci_low": 0.6791002645502645,
+          "value": 0.7403641173641173
+        },
+        "coverage_visit_level": {
+          "ci_high": 0.7734411851415094,
+          "ci_low": 0.6498799449105702,
+          "value": 0.7115902964959568
+        },
+        "label": "diagnostic_uncalibrated",
+        "median_width_log10": 0.9105080442304319,
+        "median_width_ug_per_g": 171.41165234094726,
+        "n_pairs": 371,
+        "n_participants": 75,
+        "participant_coverage_distribution": {
+          "ci_contains_nominal_0.90": false,
+          "iqr": 0.4,
+          "mean": 0.7403641173641173,
+          "mean_ci_high": 0.800932251082251,
+          "mean_ci_low": 0.6791002645502645,
+          "median": 0.8,
+          "median_ci_high": 0.8571428571428571,
+          "median_ci_low": 0.75,
+          "n_participants": 75,
+          "q25": 0.6,
+          "q75": 1.0,
+          "share_participants_full_coverage": 0.32
+        },
+        "share_containing_150": {
+          "participant_weighted": {
+            "ci_high": 0.6997289321789321,
+            "ci_low": 0.5151383838383838,
+            "value": 0.6101981721981722
+          },
+          "visit": {
+            "ci_high": 0.7113986002277142,
+            "ci_low": 0.5295692259406017,
+            "value": 0.6226415094339622
+          }
+        },
+        "share_spanning_50_and_250": {
+          "participant_weighted": {
+            "ci_high": 0.3464595238095237,
+            "ci_low": 0.1863615079365079,
+            "value": 0.263031746031746
+          },
+          "visit": {
+            "ci_high": 0.3561324786324786,
+            "ci_low": 0.18404221868187154,
+            "value": 0.2641509433962264
+          }
+        },
+        "width_log10": {
+          "participant_weighted": {
+            "ci_high": 0.9403521082518584,
+            "ci_low": 0.8401093559247791,
+            "value": 0.8910611707022933
+          },
+          "visit": {
+            "ci_high": 0.9386514426002827,
+            "ci_low": 0.8382018851643356,
+            "value": 0.8894187031621241
+          }
+        },
+        "width_ug_per_g": {
+          "participant_weighted": {
+            "ci_high": 204.02632171758634,
+            "ci_low": 159.10684765893242,
+            "value": 181.41940150198064
+          },
+          "visit": {
+            "ci_high": 204.85108421725388,
+            "ci_low": 159.9717854783833,
+            "value": 182.15150768383867
+          }
+        }
+      },
+      "U2|final": {
+        "coverage_participant_weighted": {
+          "ci_contains_0.90_descriptive": true,
+          "ci_high": 0.9520583333333332,
+          "ci_low": 0.863202380952381,
+          "value": 0.91184126984127
+        },
+        "coverage_visit_level": {
+          "ci_high": 0.9554497453661814,
+          "ci_low": 0.8817473809326368,
+          "value": 0.921832884097035
+        },
+        "label": "dropped_by_gate",
+        "median_width_log10": 1.7840013412787856,
+        "median_width_ug_per_g": 581.9710113781165,
+        "n_pairs": 371,
+        "n_participants": 75,
+        "participant_coverage_distribution": {
+          "ci_contains_nominal_0.90": true,
+          "iqr": 0.125,
+          "mean": 0.91184126984127,
+          "mean_ci_high": 0.9520583333333332,
+          "mean_ci_low": 0.863202380952381,
+          "median": 1.0,
+          "median_ci_high": 1.0,
+          "median_ci_low": 1.0,
+          "n_participants": 75,
+          "q25": 0.875,
+          "q75": 1.0,
+          "share_participants_full_coverage": 0.7333333333333333
+        },
+        "share_containing_150": {
+          "participant_weighted": {
+            "ci_high": 0.809995238095238,
+            "ci_low": 0.6566214285714285,
+            "value": 0.7376190476190476
+          },
+          "visit": {
+            "ci_high": 0.8391713922771359,
+            "ci_low": 0.6881642737273914,
+            "value": 0.7681940700808625
+          }
+        },
+        "share_spanning_50_and_250": {
+          "participant_weighted": {
+            "ci_high": 0.6902081529581526,
+            "ci_low": 0.515832756132756,
+            "value": 0.6043694083694083
+          },
+          "visit": {
+            "ci_high": 0.7237870518297073,
+            "ci_low": 0.5537549712770657,
+            "value": 0.6415094339622641
+          }
+        },
+        "width_log10": {
+          "participant_weighted": {
+            "ci_high": 1.8834532540774733,
+            "ci_low": 1.7604370928653639,
+            "value": 1.8195403868022795
+          },
+          "visit": {
+            "ci_high": 1.891632944252366,
+            "ci_low": 1.746227941564495,
+            "value": 1.8150934438402329
+          }
+        },
+        "width_ug_per_g": {
+          "participant_weighted": {
+            "ci_high": 1281.7759200416674,
+            "ci_low": 766.0353482426801,
+            "value": 1011.9793538685805
+          },
+          "visit": {
+            "ci_high": 1344.3317953940953,
+            "ci_low": 801.8531259034718,
+            "value": 1061.6713423343501
+          }
+        }
+      }
+    },
+    "u2_status": "dropped_by_gate",
+    "u3_status": "dropped_by_gate"
+  },
+  "ibd": {
+    "n_pairs": 286,
+    "n_participants": 56,
+    "reported_method": "U0",
+    "rq3c": {
+      "acceptance_range_observed": [
+        0.458041958041958,
+        1.0
+      ],
+      "aurc_final": {
+        "ci": [
+          0.09601010804175449,
+          0.19319935828402018
+        ],
+        "value": 0.13979128784647643
+      },
+      "aurc_final_mean_risk_over_range": 0.2579374730586597,
+      "aurc_note": "trapezoid of pooled OOF MAE (log10(FC+1)) over observed acceptance points; x-range as listed",
+      "aurc_persistence": {
+        "ci": [
+          0.0986162453922145,
+          0.19957909366756413
+        ],
+        "value": 0.14403055568543194
+      },
+      "aurc_persistence_minus_final": {
+        "ci": [
+          -0.00034481892053854664,
+          0.009403057726983296
+        ],
+        "value": 0.004239267838955507
+      },
+      "grid": [
+        1.0,
+        0.9,
+        0.8,
+        0.7,
+        0.6,
+        0.5
+      ],
+      "mae_at_acceptance_final": {
+        "0.5": 0.26938215493822165,
+        "0.6": 0.25812607051640407,
+        "0.7": 0.2554433286686513,
+        "0.8": 0.25536192325758617,
+        "0.9": 0.25918545304122503,
+        "1.0": 0.2568805714902065
+      },
+      "mae_at_acceptance_persistence": {
+        "0.5": 0.2753880071873166,
+        "0.6": 0.2652348622267714,
+        "0.7": 0.26416671125176844,
+        "0.8": 0.2628708722790366,
+        "0.9": 0.26776801456749655,
+        "1.0": 0.26622806313069625
+      },
+      "observed_acceptance": [
+        1.0,
+        0.9545454545454546,
+        0.8531468531468531,
+        0.6993006993006993,
+        0.5629370629370629,
+        0.458041958041958
+      ],
+      "status": "dropped_by_gate"
+    },
+    "spearman_gate": {
+      "spearman": -0.08947874798014732,
+      "spearman_pooled_floor_sigma": -0.08839472502126934,
+      "status": "dropped_by_gate",
+      "threshold": 0.2,
+      "u2_kept": false,
+      "u3_kept": false
+    },
+    "systems": {
+      "U0|Persistence": {
+        "coverage_participant_weighted": {
+          "ci_contains_0.90_descriptive": true,
+          "ci_high": 0.9653066539115647,
+          "ci_low": 0.8846678358843538,
+          "value": 0.9281037414965986
+        },
+        "coverage_visit_level": {
+          "ci_high": 0.965520203815618,
+          "ci_low": 0.8896797153024911,
+          "value": 0.9300699300699301
+        },
+        "label": "reference",
+        "median_width_log10": 1.8720353786662522,
+        "median_width_ug_per_g": 1337.9007212737745,
+        "n_pairs": 286,
+        "n_participants": 56,
+        "participant_coverage_distribution": {
+          "ci_contains_nominal_0.90": true,
+          "iqr": 0.03125,
+          "mean": 0.9281037414965986,
+          "mean_ci_high": 0.9653066539115647,
+          "mean_ci_low": 0.8846678358843538,
+          "median": 1.0,
+          "median_ci_high": 1.0,
+          "median_ci_low": 1.0,
+          "n_participants": 56,
+          "q25": 0.96875,
+          "q75": 1.0,
+          "share_participants_full_coverage": 0.75
+        },
+        "share_containing_150": {
+          "participant_weighted": {
+            "ci_high": 0.9050674957482991,
+            "ci_low": 0.7770742984693878,
+            "value": 0.8432397959183673
+          },
+          "visit": {
+            "ci_high": 0.9058002575367369,
+            "ci_low": 0.7670217596628888,
+            "value": 0.8391608391608392
+          }
+        },
+        "share_spanning_50_and_250": {
+          "participant_weighted": {
+            "ci_high": 0.7787342976963513,
+            "ci_low": 0.5900305832560296,
+            "value": 0.6875135281385282
+          },
+          "visit": {
+            "ci_high": 0.8033496677740863,
+            "ci_low": 0.6215100294299877,
+            "value": 0.7167832167832168
+          }
+        },
+        "width_log10": {
+          "participant_weighted": {
+            "ci_high": 1.8934077845370907,
+            "ci_low": 1.882720314051546,
+            "value": 1.8879911372766967
+          },
+          "visit": {
+            "ci_high": 1.893242021504391,
+            "ci_low": 1.8817851179523126,
+            "value": 1.8873190030913418
+          }
+        },
+        "width_ug_per_g": {
+          "participant_weighted": {
+            "ci_high": 1509.6968813944604,
+            "ci_low": 1021.906954772055,
+            "value": 1267.8428656706144
+          },
+          "visit": {
+            "ci_high": 1511.6608452554342,
+            "ci_low": 1055.0564315213915,
+            "value": 1291.9006022698486
+          }
+        }
+      },
+      "U0|final": {
+        "coverage_participant_weighted": {
+          "ci_contains_0.90_descriptive": true,
+          "ci_high": 0.9661787840136055,
+          "ci_low": 0.8782488307823129,
+          "value": 0.9269132653061225
+        },
+        "coverage_visit_level": {
+          "ci_high": 0.9719691069574247,
+          "ci_low": 0.914172308984877,
+          "value": 0.9440559440559441
+        },
+        "label": "primary",
+        "median_width_log10": 1.8641162513084484,
+        "median_width_ug_per_g": 1228.126253860419,
+        "n_pairs": 286,
+        "n_participants": 56,
+        "participant_coverage_distribution": {
+          "ci_contains_nominal_0.90": true,
+          "iqr": 0.0,
+          "mean": 0.9269132653061225,
+          "mean_ci_high": 0.9661787840136055,
+          "mean_ci_low": 0.8782488307823129,
+          "median": 1.0,
+          "median_ci_high": 1.0,
+          "median_ci_low": 1.0,
+          "n_participants": 56,
+          "q25": 1.0,
+          "q75": 1.0,
+          "share_participants_full_coverage": 0.7678571428571429
+        },
+        "share_containing_150": {
+          "participant_weighted": {
+            "ci_high": 0.9026445578231292,
+            "ci_low": 0.7615508078231292,
+            "value": 0.8344812925170066
+          },
+          "visit": {
+            "ci_high": 0.9158459595959595,
+            "ci_low": 0.7805712862142719,
+            "value": 0.8496503496503497
+          }
+        },
+        "share_spanning_50_and_250": {
+          "participant_weighted": {
+            "ci_high": 0.7884495786951142,
+            "ci_low": 0.5959868777056277,
+            "value": 0.6971861471861472
+          },
+          "visit": {
+            "ci_high": 0.808179365844837,
+            "ci_low": 0.6278103346601799,
+            "value": 0.7237762237762237
+          }
+        },
+        "width_log10": {
+          "participant_weighted": {
+            "ci_high": 1.8548751816603817,
+            "ci_low": 1.8384314889272277,
+            "value": 1.846838463827094
+          },
+          "visit": {
+            "ci_high": 1.8545227141135097,
+            "ci_low": 1.8366788646079513,
+            "value": 1.8456420012004737
+          }
+        },
+        "width_ug_per_g": {
+          "participant_weighted": {
+            "ci_high": 1308.425626558032,
+            "ci_low": 903.3922158048903,
+            "value": 1108.2238341485777
+          },
+          "visit": {
+            "ci_high": 1312.0694846186218,
+            "ci_low": 932.7946226978426,
+            "value": 1129.6070937361278
+          }
+        }
+      },
+      "U1|final": {
+        "coverage_participant_weighted": {
+          "ci_contains_0.90_descriptive": false,
+          "ci_high": 0.75879222711812,
+          "ci_low": 0.6198453604926819,
+          "value": 0.6903396206967637
+        },
+        "coverage_visit_level": {
+          "ci_high": 0.7354261240812797,
+          "ci_low": 0.5845356002721374,
+          "value": 0.6608391608391608
+        },
+        "label": "diagnostic_uncalibrated",
+        "median_width_log10": 0.8597539256267315,
+        "median_width_ug_per_g": 188.82239200539985,
+        "n_pairs": 286,
+        "n_participants": 56,
+        "participant_coverage_distribution": {
+          "ci_contains_nominal_0.90": false,
+          "iqr": 0.41666666666666663,
+          "mean": 0.6903396206967637,
+          "mean_ci_high": 0.75879222711812,
+          "mean_ci_low": 0.6198453604926819,
+          "median": 0.696969696969697,
+          "median_ci_high": 0.8,
+          "median_ci_low": 0.6666666666666666,
+          "n_participants": 56,
+          "q25": 0.5,
+          "q75": 0.9166666666666666,
+          "share_participants_full_coverage": 0.25
+        },
+        "share_containing_150": {
+          "participant_weighted": {
+            "ci_high": 0.8073368409863946,
+            "ci_low": 0.6239535501700679,
+            "value": 0.7180059523809524
+          },
+          "visit": {
+            "ci_high": 0.79064004211793,
+            "ci_low": 0.5848145085960971,
+            "value": 0.6888111888111889
+          }
+        },
+        "share_spanning_50_and_250": {
+          "participant_weighted": {
+            "ci_high": 0.4411702806122448,
+            "ci_low": 0.24725233843537414,
+            "value": 0.34368622448979597
+          },
+          "visit": {
+            "ci_high": 0.42642138364779875,
+            "ci_low": 0.23505277978139047,
+            "value": 0.32867132867132864
+          }
+        },
+        "width_log10": {
+          "participant_weighted": {
+            "ci_high": 0.9314456480273411,
+            "ci_low": 0.8272314413046039,
+            "value": 0.8793860018109962
+          },
+          "visit": {
+            "ci_high": 0.9098885322233311,
+            "ci_low": 0.8114049373312531,
+            "value": 0.8615685987466795
+          }
+        },
+        "width_ug_per_g": {
+          "participant_weighted": {
+            "ci_high": 225.28520380820729,
+            "ci_low": 178.4635036865356,
+            "value": 201.9547837888049
+          },
+          "visit": {
+            "ci_high": 218.44407699984285,
+            "ci_low": 170.57458285759105,
+            "value": 194.7188403542174
+          }
+        }
+      },
+      "U2|final": {
+        "coverage_participant_weighted": {
+          "ci_contains_0.90_descriptive": true,
+          "ci_high": 0.9613169642857142,
+          "ci_low": 0.875891794217687,
+          "value": 0.9213860544217687
+        },
+        "coverage_visit_level": {
+          "ci_high": 0.9613130473339984,
+          "ci_low": 0.8776959551240127,
+          "value": 0.9230769230769231
+        },
+        "label": "dropped_by_gate",
+        "median_width_log10": 1.8380306238985837,
+        "median_width_ug_per_g": 1050.0746112261777,
+        "n_pairs": 286,
+        "n_participants": 56,
+        "participant_coverage_distribution": {
+          "ci_contains_nominal_0.90": true,
+          "iqr": 0.125,
+          "mean": 0.9213860544217687,
+          "mean_ci_high": 0.9613169642857142,
+          "mean_ci_low": 0.875891794217687,
+          "median": 1.0,
+          "median_ci_high": 1.0,
+          "median_ci_low": 1.0,
+          "n_participants": 56,
+          "q25": 0.875,
+          "q75": 1.0,
+          "share_participants_full_coverage": 0.7321428571428571
+        },
+        "share_containing_150": {
+          "participant_weighted": {
+            "ci_high": 0.9265120110544217,
+            "ci_low": 0.7997459608843538,
+            "value": 0.8657950680272108
+          },
+          "visit": {
+            "ci_high": 0.9248449379751901,
+            "ci_low": 0.7967741935483871,
+            "value": 0.8636363636363636
+          }
+        },
+        "share_spanning_50_and_250": {
+          "participant_weighted": {
+            "ci_high": 0.8013804499072356,
+            "ci_low": 0.6256465967068646,
+            "value": 0.7171053648732221
+          },
+          "visit": {
+            "ci_high": 0.8154362416107382,
+            "ci_low": 0.6428506962351728,
+            "value": 0.7342657342657343
+          }
+        },
+        "width_log10": {
+          "participant_weighted": {
+            "ci_high": 2.0699730163942633,
+            "ci_low": 1.814524660173987,
+            "value": 1.927384678498505
+          },
+          "visit": {
+            "ci_high": 2.108064375370657,
+            "ci_low": 1.78259586154791,
+            "value": 1.9206323836265287
+          }
+        },
+        "width_ug_per_g": {
+          "participant_weighted": {
+            "ci_high": 2749.0484784005243,
+            "ci_low": 990.5387212823109,
+            "value": 1742.0149197714666
+          },
+          "visit": {
+            "ci_high": 3266.700115781598,
+            "ci_low": 982.7084753731953,
+            "value": 1926.529654497103
+          }
+        }
+      }
+    },
+    "u2_status": "dropped_by_gate",
+    "u3_status": "dropped_by_gate"
+  }
+}
