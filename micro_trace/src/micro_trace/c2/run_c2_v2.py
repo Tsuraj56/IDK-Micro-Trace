@@ -7,7 +7,8 @@ are retained when non-zero in >= 10% of the analysis visits (Amendment O-5); dro
 listed in the summary and never enter a BH family. Development rows only; FC values are never printed.
 Stage `robustness` (Amendment 1 section 5.2 items 1-4 and P-1): zero-handling/transform sweep, LOO,
 all-participant, half-sample stability, FC-floor, and the per-hit robust / method-sensitive label.
-Later tasks add the stages `rq2b`, `rq2c`.
+Stage `rq2b`: scope record only (no qualifying RQ2a pathway). Stage `rq2c`: exploratory next-visit
+GEE (main and CD/UC heterogeneity), cross-subtype slope correlation with a participant-label permutation test.
 """
 
 from __future__ import annotations
@@ -24,7 +25,9 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+import statsmodels.api as sm
 from joblib import Parallel, delayed
+from scipy import stats as scipy_stats
 
 from micro_trace.c1.features import (
     compute_guilds,
@@ -33,6 +36,7 @@ from micro_trace.c1.features import (
     pathway_token,
 )
 from micro_trace.c2.lme_signatures import (
+    benjamini_hochberg,
     build_c2_current_fc_cohort,
     fit_transform_clr_train_only,
     run_lme_family_scan,
@@ -745,9 +749,504 @@ def run_robustness(
     return summary
 
 
+# ---------------------------------------------------------------------------------------------
+# RQ2b scope record and RQ2c (Amendment 1 sections 5.3, 5.4, 11.2 P-5(c)); exploratory
+# ---------------------------------------------------------------------------------------------
+
+RQ2B_RELDIR = Path("rq2b")
+RQ2C_RELDIR = Path("rq2c")
+MAX_RQ2C_JOBS = 2
+N_PERM = 2000
+MIN_NONZERO_PARTICIPANTS = 3
+EXPECTED_PAIRS = {"pairs": 286, "participants": 56}
+BINARY_COVARIATES = ("antibiotics", "immunosuppressants", "sex_male")
+PAIR_COLUMNS = (
+    "participant_id", "diagnosis", "index_mgx_sample_id", "index_log10_fc_same_day",
+    "future_log10_fc_plus_1", "elapsed_days", "site_name", "log_read_depth", "consent_age",
+    *BINARY_COVARIATES,
+)
+_TOL = 1e-12
+_COLLINEAR_TOL = 1e-8
+RQ2C_COLUMNS = [
+    "feature", "family", "coef", "se", "ci_low", "ci_high", "z", "p", "fdr_bh", "cov_type_used",
+    "fallback_reason", "n_obs", "n_participants", "dropped_columns", "pathway_label",
+]
+
+
+def assert_contiguous_clusters(groups: np.ndarray) -> None:
+    """Raise unless every participant's rows form one contiguous block."""
+    g = np.asarray(groups)
+    if len(g) == 0:
+        raise ValueError("no rows")
+    blocks = int(1 + (g[1:] != g[:-1]).sum())
+    if blocks != len(np.unique(g)):
+        raise AssertionError("rows are not contiguous by participant")
+
+
+def sort_pairs_by_participant(pairs: pd.DataFrame) -> pd.DataFrame:
+    """Stable sort by participant (original order kept within a participant); asserts contiguity."""
+    out = (
+        pairs.assign(participant_id=pairs["participant_id"].astype(str))
+        .sort_values("participant_id", kind="stable")
+        .reset_index(drop=True)
+    )
+    assert_contiguous_clusters(out["participant_id"].to_numpy())
+    return out
+
+
+def _feature_scale(x: np.ndarray) -> float:
+    if not np.isfinite(x).all():
+        raise ValueError("feature has missing or non-finite values in the fit sample")
+    sd = float(np.std(x, ddof=1))
+    if not sd > _TOL:
+        raise ValueError("feature has zero variance in the fit sample")
+    return sd
+
+
+def build_rq2c_design(
+    rows: pd.DataFrame, x: np.ndarray, interaction: bool = False
+) -> tuple[np.ndarray, list[str], list[dict[str, str]]]:
+    """Design matrix of the RQ2c models (section 5.4) for `rows` (sorted by participant) and feature `x`.
+
+    Columns: intercept, `feature_t` (x divided by its sample SD, not centred), `y_index`,
+    `log1p_elapsed_days`, `diagnosis_UC`, index-visit `log_read_depth`, `antibiotics`,
+    `immunosuppressants`, `consent_age`, `sex_male` (all uncentered), `drop_first` site dummies over
+    the observed levels, `<cov>_is_missing` for covariates with missing values (a numeric value is
+    mean-filled only together with its indicator), and `feature_t:diagnosis_UC` when `interaction`.
+    A binary or missingness-indicator column needs >= 3 participants with a non-zero value;
+    sparse, zero-variance and exactly collinear columns are dropped and returned as
+    `[{column, reason}]`. A required column that would be dropped raises.
+    """
+    n = len(rows)
+    if len(x) != n:
+        raise ValueError("feature length differs from the number of rows")
+    sd = _feature_scale(np.asarray(x, dtype=float))
+    dx = rows["diagnosis"].astype(str)
+    if not set(dx) <= {"CD", "UC"}:
+        raise ValueError(f"diagnosis must be CD or UC, got {sorted(set(dx))}")
+    cols: dict[str, np.ndarray] = {
+        "intercept": np.ones(n),
+        "feature_t": np.asarray(x, dtype=float) / sd,
+        "y_index": rows["index_log10_fc_same_day"].to_numpy(dtype=float),
+        "log1p_elapsed_days": np.log1p(rows["elapsed_days"].to_numpy(dtype=float)),
+        "diagnosis_UC": (dx == "UC").to_numpy(dtype=float),
+    }
+    if not (np.isfinite(cols["y_index"]).all() and np.isfinite(cols["log1p_elapsed_days"]).all()):
+        raise ValueError("y_index or elapsed_days is missing or non-finite")
+    flags: dict[str, np.ndarray] = {}
+    binary = {"diagnosis_UC"}
+
+    def _numeric(col: str) -> np.ndarray:
+        vals = pd.to_numeric(rows[col], errors="coerce").to_numpy(dtype=float)
+        miss = ~np.isfinite(vals)
+        if miss.all():
+            raise ValueError(f"covariate {col!r} is entirely missing in the fit sample")
+        if miss.any():
+            flags[col] = miss.astype(float)
+            vals = np.where(miss, vals[~miss].mean(), vals)
+        return vals
+
+    for col in ("log_read_depth", "antibiotics", "immunosuppressants", "consent_age", "sex_male"):
+        cols[col] = _numeric(col)
+        if col in BINARY_COVARIATES:
+            binary.add(col)
+    site = rows["site_name"]
+    site_miss = site.isna().to_numpy()
+    if site_miss.all():
+        raise ValueError("covariate 'site_name' is entirely missing in the fit sample")
+    if site_miss.any():
+        flags["site_name"] = site_miss.astype(float)
+    as_str = site.astype(str).to_numpy()
+    for level in sorted(site[~site_miss].astype(str).unique())[1:]:
+        name = f"site_{level}"
+        cols[name] = ((as_str == level) & ~site_miss).astype(float)
+        binary.add(name)
+    for col, flag in flags.items():
+        cols[f"{col}_is_missing"] = flag
+        binary.add(f"{col}_is_missing")
+    if interaction:
+        cols["feature_t:diagnosis_UC"] = cols["feature_t"] * cols["diagnosis_UC"]
+
+    pid = rows["participant_id"].astype(str).to_numpy()
+    protected = {"feature_t", "y_index", "log1p_elapsed_days", "diagnosis_UC", "feature_t:diagnosis_UC"}
+    dropped: list[dict[str, str]] = []
+    kept: list[str] = []
+    basis = np.empty((n, 0))
+    for name, v in cols.items():
+        reason = ""
+        if name != "intercept" and not float(np.std(v)) > _TOL:
+            reason = "zero_variance"
+        elif name in binary and len(np.unique(pid[v != 0.0])) < MIN_NONZERO_PARTICIPANTS:
+            reason = f"fewer_than_{MIN_NONZERO_PARTICIPANTS}_nonzero_participants"
+        elif kept:
+            coef, *_ = np.linalg.lstsq(basis, v, rcond=None)
+            if float(np.linalg.norm(v - basis @ coef)) <= _COLLINEAR_TOL * max(float(np.linalg.norm(v)), 1.0):
+                reason = "collinear"
+        if reason:
+            if name in protected:
+                raise ValueError(f"required column {name!r} cannot be used in the fit sample: {reason}")
+            dropped.append({"column": name, "reason": reason})
+            continue
+        kept.append(name)
+        basis = np.column_stack([basis, v])
+    return basis, kept, dropped
+
+
+def fit_gee_independence(
+    y: np.ndarray, X: np.ndarray, groups: np.ndarray, names: list[str], target: str
+) -> dict[str, Any]:
+    """Gaussian independence-working-correlation GEE; bias-reduced covariance with a logged fallback.
+
+    Falls back to `cov_type="robust"` only when statsmodels raises `numpy.linalg.LinAlgError`
+    (from `np.linalg.solve(I - H_i, resid_i)` in `GEE._bc_covmat` when `I - H_i` is singular).
+    """
+    assert_contiguous_clusters(groups)
+    model = sm.GEE(y, X, groups=groups, family=sm.families.Gaussian(), cov_struct=sm.cov_struct.Independence())
+    fallback = ""
+    try:
+        res = model.fit(cov_type="bias_reduced")
+        used = "bias_reduced"
+    except np.linalg.LinAlgError as exc:
+        fallback = f"bias_reduced failed, (I - H_i) singular ({exc}); refit with robust"
+        logger.warning("GEE %s: %s", target, fallback)
+        res = model.fit(cov_type="robust")
+        used = "robust"
+    k = names.index(target)
+    coef = float(res.params[k])
+    se = float(res.bse[k])
+    z = coef / se
+    half = float(scipy_stats.norm.ppf(0.975)) * se
+    return {
+        "coef": coef, "se": se, "z": float(z), "p": float(2.0 * scipy_stats.norm.sf(abs(z))),
+        "ci_low": coef - half, "ci_high": coef + half, "cov_type_used": used,
+        "fallback_reason": fallback, "params": np.asarray(res.params, dtype=float),
+    }
+
+
+def ols_coefficients(y: np.ndarray, X: np.ndarray) -> np.ndarray:
+    """Closed-form OLS; equals the independence-working-correlation Gaussian GEE point estimates."""
+    return np.linalg.solve(X.T @ X, X.T @ y)
+
+
+def permutation_pvalue(r_obs: float, r_perm: np.ndarray) -> float:
+    """Two-sided `(1 + sum 1(|r_perm| >= |r_obs|)) / (B + 1)` (Amendment 1 section 5.4)."""
+    r = np.asarray(r_perm, dtype=float)
+    return float((1 + int((np.abs(r) >= abs(r_obs)).sum())) / (len(r) + 1))
+
+
+def permute_participant_labels(labels: np.ndarray, n_perm: int, seed: int = SEED) -> np.ndarray:
+    """(n_perm, G) participant-level shuffles of the diagnosis labels (per-row counts preserved)."""
+    rng = np.random.default_rng(seed)
+    labels = np.asarray(labels)
+    return np.stack([rng.permutation(labels) for _ in range(n_perm)])
+
+
+def _pearson_columns(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Pearson r of each column of `a` with the same column of `b` (features along axis 0)."""
+    ac = a - a.mean(axis=0)
+    bc = b - b.mean(axis=0)
+    return (ac * bc).sum(axis=0) / np.sqrt((ac**2).sum(axis=0) * (bc**2).sum(axis=0))
+
+
+def cross_subtype_permutation(designs: list[dict[str, Any]], perm_labels: np.ndarray, chunk: int = 250) -> np.ndarray:
+    """Pearson r(CD slope, UC slope) across features under each participant-label permutation.
+
+    Each design dict holds `y`, `X` (interaction model), `f_col`, `dx_col`, `int_col`, `feature_t`
+    and `pidx` (row -> column of `perm_labels`; 1 = UC). Only the diagnosis and interaction columns
+    change; the kept column set is the observed one.
+    """
+    n_perm = perm_labels.shape[0]
+    cd = np.empty((len(designs), n_perm))
+    uc = np.empty((len(designs), n_perm))
+    for j, d in enumerate(designs):
+        X, y = d["X"], d["y"]
+        for s in range(0, n_perm, chunk):
+            dx = perm_labels[s:s + chunk][:, d["pidx"]].astype(float)  # (b, n)
+            Xb = np.broadcast_to(X, (dx.shape[0], *X.shape)).copy()
+            Xb[:, :, d["dx_col"]] = dx
+            Xb[:, :, d["int_col"]] = d["feature_t"][None, :] * dx
+            beta = np.linalg.solve(np.einsum("bnp,bnq->bpq", Xb, Xb), np.einsum("bnp,n->bp", Xb, y)[:, :, None])[:, :, 0]
+            cd[j, s:s + chunk] = beta[:, d["f_col"]]
+            uc[j, s:s + chunk] = beta[:, d["f_col"]] + beta[:, d["int_col"]]
+    return _pearson_columns(cd, uc)
+
+
+def _fit_rq2c_feature(rows: pd.DataFrame, x: np.ndarray, delta: np.ndarray) -> dict[str, Any]:
+    """Main and heterogeneity GEE fits and the OLS slopes for one feature on its finite rows."""
+    groups = rows["participant_id"].to_numpy()
+    Xm, nm, dm = build_rq2c_design(rows, x, interaction=False)
+    main = fit_gee_independence(delta, Xm, groups, nm, "feature_t")
+    Xh, nh, dh = build_rq2c_design(rows, x, interaction=True)
+    het = fit_gee_independence(delta, Xh, groups, nh, "feature_t:diagnosis_UC")
+    ols = ols_coefficients(delta, Xh)
+    kf, ki = nh.index("feature_t"), nh.index("feature_t:diagnosis_UC")
+    return {
+        "main": main, "het": het, "n_obs": int(len(rows)), "n_participants": int(len(np.unique(groups))),
+        "dropped_main": dm, "dropped_het": dh,
+        "slope_cd": float(ols[kf]), "slope_uc": float(ols[kf] + ols[ki]),
+        "gee_slope_cd": float(het["params"][kf]), "gee_slope_uc": float(het["params"][kf] + het["params"][ki]),
+        "design": {
+            "y": delta, "X": Xh, "f_col": kf, "dx_col": nh.index("diagnosis_UC"), "int_col": ki,
+            "feature_t": Xh[:, kf].copy(),
+        },
+    }
+
+
+def _fmt_dropped(dropped: list[dict[str, str]]) -> str:
+    return ";".join(f"{d['column']}:{d['reason']}" for d in dropped)
+
+
+def build_rq2c_features(
+    pairs: pd.DataFrame, species: pd.DataFrame, pathways: pd.DataFrame, guilds_cfg: dict[str, Any]
+) -> tuple[dict[str, dict[str, Any]], dict[str, list[str]]]:
+    """Index-visit feature tables for the pairs: retention and half-min CLR on the index visits only.
+
+    Per family, a pair whose index profile sums to 0 (ledger I-038) gets NaN for that family's
+    features. Guilds as in RQ2a (`_guild_features`). Returns (tables by family, valid index ids).
+    """
+    ids = pairs["index_mgx_sample_id"].astype(str).tolist()
+    if len(set(ids)) != len(ids):
+        raise ValueError("index_mgx_sample_id is not unique among the pairs")
+    species = species.copy()
+    pathways = pathways.copy()
+    species.index = species.index.astype(str)
+    pathways.index = pathways.index.astype(str)
+    for name, table in (("species", species), ("pathway", pathways)):
+        absent = sorted(set(ids) - set(table.index))
+        if absent:
+            raise ValueError(f"{len(absent)} index samples missing from the {name} table: {absent[:5]}")
+    valid = {"species": valid_profile_ids(species, ids), "pathway": valid_profile_ids(pathways, ids)}
+    sp_clr, sp_prev, sp_kept, _ = transform_family(species, valid["species"])
+    pw_clr, pw_prev, pw_kept, _ = transform_family(pathways, valid["pathway"])
+    g_table, g_prev, g_kept = _guild_features(species, pathways, guilds_cfg, valid, ids)
+    raw = {
+        "species": (sp_clr, sp_prev, len(species.columns), sp_kept),
+        "pathway": (pw_clr, pw_prev, len(pathways.columns), pw_kept),
+        "guild": (g_table, g_prev, len(g_table.columns), g_kept),
+    }
+    out: dict[str, dict[str, Any]] = {}
+    for fam, (table, prev, n_cand, kept) in raw.items():
+        feats = table[kept].reindex(ids)
+        feats.index = pairs.index
+        out[fam] = {"features": feats, "n_candidates": int(n_cand), "kept": list(kept), "prevalence": prev}
+    return out, valid
+
+
+def fit_rq2c(
+    pairs: pd.DataFrame,
+    feature_tables: dict[str, dict[str, Any]],
+    labels: pd.DataFrame,
+    n_jobs: int = MAX_RQ2C_JOBS,
+    n_perm: int = N_PERM,
+    seed: int = SEED,
+) -> dict[str, Any]:
+    """Fit the main and heterogeneity GEEs per feature, BH within family, and the permutation test.
+
+    `pairs` must already be sorted by participant (`sort_pairs_by_participant`) and share its index
+    with the `features` tables.
+    """
+    if not 1 <= n_jobs <= MAX_RQ2C_JOBS:
+        raise ValueError(f"n_jobs must be in [1, {MAX_RQ2C_JOBS}], got {n_jobs}")
+    assert_contiguous_clusters(pairs["participant_id"].to_numpy())
+    y_i = pairs["index_log10_fc_same_day"].to_numpy(dtype=float)
+    y_n = pairs["future_log10_fc_plus_1"].to_numpy(dtype=float)
+    if not (np.isfinite(y_i).all() and np.isfinite(y_n).all()):
+        raise ValueError("missing or non-finite index/next log10(FC+1)")
+    delta = y_n - y_i
+    parts = pairs.drop_duplicates("participant_id")[["participant_id", "diagnosis"]]
+    part_dx = (parts["diagnosis"].astype(str) == "UC").to_numpy(dtype=int)
+    pidx_all = pd.Index(parts["participant_id"]).get_indexer(pairs["participant_id"])
+
+    tasks = [(fam, feat) for fam in FAMILIES for feat in feature_tables[fam]["kept"]]
+    cols = {(fam, feat): feature_tables[fam]["features"][feat].to_numpy(dtype=float) for fam, feat in tasks}
+
+    def _task(key: tuple[str, str]) -> dict[str, Any]:
+        x_all = cols[key]
+        ok = np.isfinite(x_all)
+        out = _fit_rq2c_feature(pairs.loc[ok].reset_index(drop=True), x_all[ok], delta[ok])
+        out["design"]["pidx"] = pidx_all[ok]
+        return out
+
+    fits = Parallel(n_jobs=n_jobs)(delayed(_task)(t) for t in tasks)
+
+    main_rows, int_rows, slope_rows, designs = [], [], [], {}
+    for (fam, feat), f in zip(tasks, fits):
+        common = {"feature": feat, "family": fam, "n_obs": f["n_obs"], "n_participants": f["n_participants"]}
+        for rows_list, key, drop_key in ((main_rows, "main", "dropped_main"), (int_rows, "het", "dropped_het")):
+            r = f[key]
+            rows_list.append({
+                **common,
+                **{k: r[k] for k in ("coef", "se", "ci_low", "ci_high", "z", "p", "cov_type_used", "fallback_reason")},
+                "dropped_columns": _fmt_dropped(f[drop_key]),
+            })
+        slope_rows.append({
+            **common, "slope_cd": f["slope_cd"], "slope_uc": f["slope_uc"],
+            "gee_slope_cd": f["gee_slope_cd"], "gee_slope_uc": f["gee_slope_uc"],
+        })
+        designs[(fam, feat)] = f["design"]
+
+    fam_order = {f: i for i, f in enumerate(FAMILIES)}
+
+    def _ordered(df: pd.DataFrame) -> pd.DataFrame:
+        df = df.assign(_o=df["family"].map(fam_order))
+        return df.sort_values(["_o", "feature"], kind="stable").drop(columns="_o").reset_index(drop=True)
+
+    def _finish(rows_list: list[dict[str, Any]]) -> pd.DataFrame:
+        df = pd.DataFrame(rows_list)
+        df["fdr_bh"] = np.nan
+        for fam in FAMILIES:
+            m = (df["family"] == fam).to_numpy()
+            if m.any():
+                df.loc[m, "fdr_bh"] = benjamini_hochberg(df.loc[m, "p"].to_numpy())
+        df["pathway_label"] = pd.Series([None] * len(df), index=df.index, dtype=object)
+        pw = (df["family"] == "pathway").to_numpy()
+        if pw.any():
+            lab = attach_pathway_labels(df.loc[pw, ["feature"]], labels)
+            df.loc[pw, "pathway_label"] = lab["pathway_label"].to_numpy()
+        return _ordered(df)[RQ2C_COLUMNS]
+
+    main = _finish(main_rows)
+    inter = _finish(int_rows)
+    slopes = _ordered(pd.DataFrame(slope_rows))
+    r_obs = float(np.corrcoef(slopes["slope_cd"], slopes["slope_uc"])[0, 1])
+    perm_labels = permute_participant_labels(part_dx, n_perm, seed)
+    r_perm = cross_subtype_permutation([designs[(r.family, r.feature)] for r in slopes.itertuples()], perm_labels)
+    diff = np.r_[slopes["slope_cd"] - slopes["gee_slope_cd"], slopes["slope_uc"] - slopes["gee_slope_uc"]]
+    return {
+        "main": main, "interaction": inter, "slopes": slopes, "r_obs": r_obs, "r_perm": r_perm,
+        "p_perm": permutation_pvalue(r_obs, r_perm), "n_perm": int(n_perm), "seed": int(seed),
+        "max_abs_ols_gee_diff": float(np.max(np.abs(diff))),
+    }
+
+
+def _rq2c_hits(df: pd.DataFrame) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for fam in FAMILIES:
+        sub = df[df["family"] == fam]
+        entry: dict[str, Any] = {
+            "n_features": int(len(sub)),
+            "hits_fdr_0.05": int((sub["fdr_bh"] < 0.05).sum()),
+            "hits_fdr_0.10": int((sub["fdr_bh"] < 0.10).sum()),
+        }
+        if fam == "pathway":
+            for thr in (0.05, 0.10):
+                entry[f"hits_fdr_{thr:.2f}_by_label"] = {
+                    str(k): int(v)
+                    for k, v in sub.loc[sub["fdr_bh"] < thr, "pathway_label"].value_counts().sort_index().items()
+                }
+        out[fam] = entry
+    return out
+
+
+def run_rq2c(
+    cfg_path: str | Path | None = None, out_dir: str | Path | None = None, n_jobs: int = MAX_RQ2C_JOBS,
+    n_perm: int = N_PERM,
+) -> dict[str, Any]:
+    """RQ2c on the IBD development pairs (read only through `load_dev_pairs`); writes `rq2c/*`."""
+    from micro_trace.c1.run_c1_v2 import load_dev_pairs  # local import: the C1 runner pulls in heavy dependencies
+
+    paths = resolve_project_paths(cfg_path, strict=True)
+    pairs = load_dev_pairs(cfg_path, population="ibd")
+    missing = [c for c in PAIR_COLUMNS if c not in pairs.columns]
+    if missing:
+        raise KeyError(f"pairs frame is missing columns {missing}")
+    pairs = sort_pairs_by_participant(pairs[list(PAIR_COLUMNS)])
+    got = {"pairs": int(len(pairs)), "participants": int(pairs["participant_id"].nunique())}
+    if got != EXPECTED_PAIRS:
+        raise ValueError(f"IBD development pairs {got} differ from the frozen {EXPECTED_PAIRS}")
+    species = pd.read_csv(paths.processed_c1_dir / "species_relab.csv.gz", index_col=0)
+    pathways = pd.read_csv(paths.processed_c1_dir / "pathways_unstrat_relab.csv.gz", index_col=0)
+    labels = pd.read_csv(paths.repo_root / LABELS_RELPATH)
+    guilds_cfg = load_guilds_v2(guilds_v2_path_from_config(cfg_path))
+    tables, valid = build_rq2c_features(pairs, species, pathways, guilds_cfg)
+    res = fit_rq2c(pairs, tables, labels, n_jobs, n_perm)
+
+    target = Path(out_dir) if out_dir is not None else paths.repo_root / DEFAULT_OUT_RELPATH / RQ2C_RELDIR
+    target.mkdir(parents=True, exist_ok=True)
+    _write_csv(res["main"], target / "c2_rq2c_main.csv")
+    _write_csv(res["interaction"], target / "c2_rq2c_interaction.csv")
+    _write_csv(res["slopes"], target / "c2_rq2c_slopes.csv")
+    main = res["main"]
+    top = main.sort_values(["p", "family", "feature"]).head(5)
+    n_pairs = len(pairs)
+    fam_info: dict[str, Any] = {
+        fam: {"n_candidates": tables[fam]["n_candidates"], "n_retained": len(tables[fam]["kept"])}
+        for fam in FAMILIES
+    }
+    for fam in ("species", "pathway"):
+        fam_info[fam]["n_pairs_excluded_failed_profile"] = int(n_pairs - len(valid[fam]))
+    fam_info["guild"]["n_pairs_excluded_failed_profile_by_basis"] = {k: int(n_pairs - len(v)) for k, v in valid.items()}
+    summary = {
+        "stage": "rq2c", "status": "exploratory", "population": "ibd",
+        "outcome": "future_log10_fc_plus_1 - index_log10_fc_same_day",
+        "cohort": {
+            **got, "CD_pairs": int((pairs["diagnosis"] == "CD").sum()),
+            "UC_pairs": int((pairs["diagnosis"] == "UC").sum()),
+        },
+        "seed": res["seed"], "n_perm": res["n_perm"],
+        "gee": {
+            "family": "Gaussian", "working_correlation": "Independence", "cov_type": "bias_reduced",
+            "fallback_cov_type": "robust", "fallback_trigger": "numpy.linalg.LinAlgError from singular (I - H_i)",
+        },
+        "families": fam_info,
+        "main": _rq2c_hits(main),
+        "interaction": _rq2c_hits(res["interaction"]),
+        "n_robust_fallback_fits": {
+            "main": int((main["cov_type_used"] == "robust").sum()),
+            "interaction": int((res["interaction"]["cov_type_used"] == "robust").sum()),
+        },
+        "top5_main_by_p": _records(top[["family", "feature", "coef", "ci_low", "ci_high", "p", "fdr_bh"]]),
+        "cross_subtype": {
+            "n_features": int(len(res["slopes"])), "r_obs": res["r_obs"], "p_perm": res["p_perm"],
+            "B": res["n_perm"], "seed": res["seed"],
+            "r_perm_mean": float(res["r_perm"].mean()), "r_perm_sd": float(res["r_perm"].std(ddof=1)),
+            "max_abs_ols_gee_slope_difference": res["max_abs_ols_gee_diff"],
+        },
+        "environment": _versions(),
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    safe_json_dump(summary, target / "c2_rq2c_summary.json")
+    return summary
+
+
+def run_rq2b(
+    cfg_path: str | Path | None = None, out_dir: str | Path | None = None, rq2a_path: str | Path | None = None
+) -> dict[str, Any]:
+    """RQ2b scope record (Amendment 1 section 5.3; orchestrator decision 2026-11-23).
+
+    Scope is the RQ2a pathways at FDR < 0.05. The corrected RQ2a has none, so RQ2b is not run and no
+    stratified data are read; the stage raises if RQ2a has any pathway hit, so it can never silently
+    skip real hits.
+    """
+    paths = resolve_project_paths(cfg_path, strict=True)
+    src = Path(rq2a_path) if rq2a_path is not None else paths.repo_root / DEFAULT_OUT_RELPATH / "c2_lme_all.csv"
+    if not src.exists():
+        raise FileNotFoundError(f"RQ2a result table not found: {src}")
+    lme = pd.read_csv(src, usecols=["family", "feature", "fdr_bh"])
+    pw = lme[lme["family"] == "pathway"]
+    if pw.empty:
+        raise ValueError(f"{src} has no pathway rows")
+    n_hits = int((pw["fdr_bh"] < FDR_ALPHA).sum())
+    if n_hits != 0:
+        raise ValueError(f"RQ2a has {n_hits} pathway hit(s) at FDR < {FDR_ALPHA}: RQ2b must be run on them")
+    summary = {
+        "stage": "rq2b", "status": "not_run_no_qualifying_pathways",
+        "scope_rule": "RQ2b is restricted to the RQ2a pathways with BH-FDR < 0.05 (Amendment 1 section 5.3)",
+        "rq2a_source": src.name, "n_rq2a_pathways_tested": int(len(pw)), "n_rq2a_pathway_hits": n_hits,
+        "alpha": FDR_ALPHA, "stratified_data_read": False,
+        "note": "No stratified HUMAnN3 data were read; no contributor analysis was performed.",
+        "environment": _versions(),
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    target = Path(out_dir) if out_dir is not None else paths.repo_root / DEFAULT_OUT_RELPATH / RQ2B_RELDIR
+    target.mkdir(parents=True, exist_ok=True)
+    safe_json_dump(summary, target / "c2_rq2b_summary.json")
+    return summary
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="MICRO-TRACE C2 v2 runner")
-    parser.add_argument("--stage", required=True, choices=["rq2a", "robustness"])
+    parser.add_argument("--stage", required=True, choices=["rq2a", "robustness", "rq2b", "rq2c"])
     parser.add_argument("--population", default="ibd", choices=["ibd", "all"])
     parser.add_argument("--out-dir", default=None)
     parser.add_argument("--config", default=None)
@@ -755,6 +1254,19 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--parts", nargs="+", default=list(ROBUSTNESS_PARTS), choices=list(ROBUSTNESS_PARTS))
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    if args.stage == "rq2b":
+        summary = run_rq2b(args.config, args.out_dir)
+        print("rq2b", summary["status"], "n_rq2a_pathway_hits", summary["n_rq2a_pathway_hits"])
+        return 0
+    if args.stage == "rq2c":
+        n_jobs = MAX_RQ2C_JOBS if args.n_jobs is None else args.n_jobs
+        summary = run_rq2c(args.config, args.out_dir, n_jobs)
+        for key in ("main", "interaction"):
+            for fam, counts in summary[key].items():
+                print(key, fam, {k: v for k, v in counts.items() if not isinstance(v, dict)})
+        print("cross_subtype", summary["cross_subtype"])
+        print("robust_fallback_fits", summary["n_robust_fallback_fits"])
+        return 0
     if args.stage == "robustness":
         summary = run_robustness(
             args.config, args.out_dir, MAX_ROBUSTNESS_JOBS if args.n_jobs is None else args.n_jobs, tuple(args.parts)

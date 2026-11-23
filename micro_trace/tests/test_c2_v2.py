@@ -328,3 +328,217 @@ def test_all_zero_profile_never_enters_retention():
     sp.loc[ids[0], SP[:]] = 0.0  # failed visit removes one positive: 11/119 < ... still >= 0.10? 11/119=0.092
     _, fam, dropped, _ = fit_rq2a(cohort, sp, pathways, labels, GUILDS, "ibd", n_jobs=1)
     assert SP[5] in {d["feature"] for d in dropped["species"]}
+
+
+# ---------------------------------------------------------------------------------------------
+# T-4.4: RQ2b scope record and RQ2c (Amendment 1 sections 5.3, 5.4, 11.2 P-5(c))
+# ---------------------------------------------------------------------------------------------
+
+import statsmodels.api as sm  # noqa: E402
+
+from micro_trace.c2 import run_c2_v2 as r2  # noqa: E402
+
+
+def _pairs(seed: int = 3, n_p: int = 24, shuffle: bool = False) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    rows = []
+    for i in range(n_p):
+        k = int(rng.integers(1, 6))
+        for j in range(k):
+            rows.append({
+                "participant_id": f"P{i:02d}", "diagnosis": "CD" if i % 3 else "UC",
+                "index_mgx_sample_id": f"S{i:02d}_{j}",
+                "index_log10_fc_same_day": rng.normal(2.0, 0.5), "future_log10_fc_plus_1": rng.normal(2.0, 0.5),
+                "elapsed_days": float(rng.integers(10, 120)),
+                "site_name": ["Boston", "Cedars", "Emory"][i % 3] if i < n_p - 2 else "Rare",
+                "log_read_depth": rng.normal(7, 0.3), "consent_age": 20.0 + i,
+                "antibiotics": float(rng.integers(0, 2)), "immunosuppressants": float(rng.integers(0, 2)),
+                "sex_male": float(i % 2),
+            })
+    df = pd.DataFrame(rows)
+    if shuffle:
+        df = df.sample(frac=1.0, random_state=1).reset_index(drop=True)
+    return df
+
+
+def _xy(df: pd.DataFrame, seed: int = 5):
+    rng = np.random.default_rng(seed)
+    return rng.normal(size=len(df)), (df["future_log10_fc_plus_1"] - df["index_log10_fc_same_day"]).to_numpy()
+
+
+def test_rows_sorted_and_contiguous_even_for_unsorted_input():
+    df = _pairs(shuffle=True)
+    with pytest.raises(AssertionError):
+        r2.assert_contiguous_clusters(df["participant_id"].to_numpy())
+    out = r2.sort_pairs_by_participant(df)
+    r2.assert_contiguous_clusters(out["participant_id"].to_numpy())
+    assert out["participant_id"].is_monotonic_increasing and len(out) == len(df)
+    with pytest.raises(AssertionError):
+        r2.fit_gee_independence(np.zeros(len(df)), np.ones((len(df), 1)), df["participant_id"].to_numpy(), ["a"], "a")
+
+
+def test_design_terms_standardisation_and_binary_floor():
+    df = r2.sort_pairs_by_participant(_pairs())
+    x, _ = _xy(df)
+    X, names, dropped = r2.build_rq2c_design(df, x * 3.0 + 10.0, interaction=True)
+    assert names[:5] == ["intercept", "feature_t", "y_index", "log1p_elapsed_days", "diagnosis_UC"]
+    for c in ("log_read_depth", "antibiotics", "immunosuppressants", "consent_age", "sex_male", "feature_t:diagnosis_UC"):
+        assert c in names
+    xs = X[:, names.index("feature_t")]
+    assert np.allclose(xs, (x * 3.0 + 10.0) / np.std(x * 3.0 + 10.0, ddof=1))  # divided by SD, not centred
+    assert xs.mean() > 1.0
+    assert np.allclose(X[:, names.index("feature_t:diagnosis_UC")], xs * X[:, names.index("diagnosis_UC")])
+    # 'Rare' site: the last 2 participants only (< 3 non-zero participants) -> dropped and logged
+    assert "site_Rare" not in names
+    assert {"column": "site_Rare", "reason": "fewer_than_3_nonzero_participants"} in dropped
+    assert "site_Cedars" in names and "site_Emory" in names  # drop_first: Boston is the reference
+
+
+def test_missing_covariate_gets_indicator_not_zero():
+    df = r2.sort_pairs_by_participant(_pairs())
+    rows = [0, 3, 7, 11, 15]
+    df.loc[rows, "log_read_depth"] = np.nan
+    assert df.loc[rows, "participant_id"].nunique() >= 3
+    x, _ = _xy(df)
+    X, names, _ = r2.build_rq2c_design(df, x)
+    assert "log_read_depth_is_missing" in names
+    col = X[:, names.index("log_read_depth")]
+    assert np.isfinite(col).all() and not (col[rows] == 0.0).any()
+    df2 = df.copy()
+    df2["log_read_depth"] = df2["log_read_depth"].fillna(7.0)
+    assert "log_read_depth_is_missing" not in r2.build_rq2c_design(df2, x)[1]
+
+
+def test_sparse_missing_indicator_dropped():
+    df = r2.sort_pairs_by_participant(_pairs())
+    first = df["participant_id"].iloc[0]
+    df.loc[df["participant_id"] == first, "antibiotics"] = np.nan  # one participant only
+    x, _ = _xy(df)
+    _, names, dropped = r2.build_rq2c_design(df, x)
+    assert "antibiotics_is_missing" not in names
+    assert any(d["column"] == "antibiotics_is_missing" for d in dropped)
+
+
+def test_bias_reduced_falls_back_to_robust_on_singular(monkeypatch):
+    df = r2.sort_pairs_by_participant(_pairs())
+    x, delta = _xy(df)
+    X, names, _ = r2.build_rq2c_design(df, x)
+    groups = df["participant_id"].to_numpy()
+    ok = r2.fit_gee_independence(delta, X, groups, names, "feature_t")
+    assert ok["cov_type_used"] == "bias_reduced" and ok["fallback_reason"] == ""
+
+    def _singular(self, cov_naive):
+        np.linalg.solve(np.zeros((2, 2)), np.ones(2))  # raises numpy.linalg.LinAlgError: Singular matrix
+
+    monkeypatch.setattr(sm.GEE, "_bc_covmat", _singular)
+    fb = r2.fit_gee_independence(delta, X, groups, names, "feature_t")
+    assert fb["cov_type_used"] == "robust" and "singular" in fb["fallback_reason"]
+    robust = sm.GEE(delta, X, groups=groups, family=sm.families.Gaussian(),
+                    cov_struct=sm.cov_struct.Independence()).fit(cov_type="robust")
+    assert fb["se"] == pytest.approx(float(robust.bse[names.index("feature_t")]))
+    assert fb["coef"] == pytest.approx(ok["coef"])
+
+    def _other(self, cov_naive):
+        raise ValueError("not a singularity")
+
+    monkeypatch.setattr(sm.GEE, "_bc_covmat", _other)
+    with pytest.raises(ValueError):  # only LinAlgError is caught
+        r2.fit_gee_independence(delta, X, groups, names, "feature_t")
+
+
+def test_ols_equals_independence_gee_point_estimates():
+    df = r2.sort_pairs_by_participant(_pairs())
+    x, delta = _xy(df)
+    for inter in (False, True):
+        X, names, _ = r2.build_rq2c_design(df, x, interaction=inter)
+        gee = sm.GEE(delta, X, groups=df["participant_id"].to_numpy(), family=sm.families.Gaussian(),
+                     cov_struct=sm.cov_struct.Independence()).fit(cov_type="bias_reduced")
+        np.testing.assert_allclose(r2.ols_coefficients(delta, X), np.asarray(gee.params), rtol=1e-8, atol=1e-10)
+    f = r2._fit_rq2c_feature(df, x, delta)
+    assert f["slope_cd"] == pytest.approx(f["gee_slope_cd"], abs=1e-10)
+    assert f["slope_uc"] == pytest.approx(f["gee_slope_uc"], abs=1e-10)
+
+
+def test_permutation_p_formula_and_participant_level_shuffle():
+    r_perm = np.array([0.5, -0.9, 0.1, 0.9, -0.2])
+    assert r2.permutation_pvalue(0.9, r_perm) == pytest.approx((1 + 2) / 6)  # |r| >= 0.9 counts ties
+    assert r2.permutation_pvalue(-0.95, r_perm) == pytest.approx(1 / 6)
+    assert r2.permutation_pvalue(0.0, r_perm) == pytest.approx(1.0)
+    labels = np.array([0] * 7 + [1] * 5)
+    perms = r2.permute_participant_labels(labels, 50, seed=42)
+    assert perms.shape == (50, 12) and (perms.sum(axis=1) == 5).all()  # counts preserved
+    assert not (perms == labels).all(axis=1).all()
+    np.testing.assert_array_equal(perms, r2.permute_participant_labels(labels, 50, seed=42))
+    df = r2.sort_pairs_by_participant(_pairs())  # all rows of a participant share the permuted label
+    parts = df.drop_duplicates("participant_id")
+    pidx = pd.Index(parts["participant_id"]).get_indexer(df["participant_id"])
+    dx = r2.permute_participant_labels((parts["diagnosis"] == "UC").to_numpy(dtype=int), 3, seed=1)[:, pidx]
+    for b in range(3):
+        assert df.assign(d=dx[b]).groupby("participant_id")["d"].nunique().eq(1).all()
+
+
+def test_cross_subtype_permutation_matches_direct_refit():
+    df = r2.sort_pairs_by_participant(_pairs())
+    parts = df.drop_duplicates("participant_id")
+    pidx = pd.Index(parts["participant_id"]).get_indexer(df["participant_id"])
+    dx0 = (parts["diagnosis"] == "UC").to_numpy(dtype=int)
+    perms = r2.permute_participant_labels(dx0, 4, seed=9)
+    designs = []
+    for s in range(6):
+        x, delta = _xy(df, seed=20 + s)
+        f = r2._fit_rq2c_feature(df, x, delta)
+        f["design"]["pidx"] = pidx
+        designs.append(f["design"])
+    r = r2.cross_subtype_permutation(designs, perms, chunk=3)
+    direct = []
+    for b in range(4):
+        cd, uc = [], []
+        for s in range(6):
+            x, delta = _xy(df, seed=20 + s)
+            d2 = df.assign(diagnosis=np.where(perms[b][pidx] == 1, "UC", "CD"))
+            g = r2._fit_rq2c_feature(d2, x, delta)
+            cd.append(g["slope_cd"])
+            uc.append(g["slope_uc"])
+        direct.append(np.corrcoef(cd, uc)[0, 1])
+    np.testing.assert_allclose(r, direct, atol=1e-8)
+
+
+def test_fit_rq2c_end_to_end_small():
+    _, _, _, labels = _synthetic()
+    df = r2.sort_pairs_by_participant(_pairs(n_p=30))
+    ids = [f"S{i:03d}" for i in range(len(df))]
+    df["index_mgx_sample_id"] = ids
+    rng = np.random.default_rng(0)
+    sp = pd.DataFrame(rng.dirichlet(np.ones(12), len(df)), index=ids, columns=SP)
+    pw = pd.DataFrame(rng.dirichlet(np.ones(10), len(df)), index=ids, columns=PW)
+    tables, _ = r2.build_rq2c_features(df, sp, pw, GUILDS)
+    res = r2.fit_rq2c(df, tables, labels, n_jobs=1, n_perm=50)
+    assert set(res["main"]["family"]) == {"species", "pathway", "guild"}
+    assert res["main"]["fdr_bh"].between(0, 1).all() and res["interaction"]["fdr_bh"].between(0, 1).all()
+    assert res["max_abs_ols_gee_diff"] < 1e-8
+    assert 1 / 51 <= res["p_perm"] <= 1.0
+    again = r2.fit_rq2c(df, tables, labels, n_jobs=1, n_perm=50)
+    assert res["p_perm"] == again["p_perm"] and res["r_obs"] == again["r_obs"]
+    pd.testing.assert_frame_equal(res["main"], again["main"])
+    with pytest.raises(ValueError):
+        r2.fit_rq2c(df, tables, labels, n_jobs=3, n_perm=5)
+
+
+def test_rq2b_records_scope_and_raises_on_pathway_hits(tmp_path, monkeypatch):
+    lme = pd.DataFrame({
+        "family": ["pathway"] * 3 + ["species"], "feature": list("abcd"), "fdr_bh": [0.4, 0.9, 0.06, 0.001],
+    })
+    src = tmp_path / "c2_lme_all.csv"
+    lme.to_csv(src, index=False)
+    monkeypatch.setattr(r2, "resolve_project_paths", lambda cfg, strict=True: type("P", (), {"repo_root": tmp_path})())
+    out = r2.run_rq2b(None, tmp_path / "rq2b", src)
+    assert out["status"] == "not_run_no_qualifying_pathways" and out["n_rq2a_pathway_hits"] == 0
+    saved = json.loads((tmp_path / "rq2b" / "c2_rq2b_summary.json").read_text(encoding="utf-8"))
+    assert saved["stratified_data_read"] is False and saved["n_rq2a_pathway_hits"] == 0
+    lme.loc[0, "fdr_bh"] = 0.01
+    lme.to_csv(src, index=False)
+    with pytest.raises(ValueError, match="pathway hit"):
+        r2.run_rq2b(None, tmp_path / "rq2b2", src)
+    lme[lme["family"] == "species"].to_csv(src, index=False)
+    with pytest.raises(ValueError, match="no pathway rows"):
+        r2.run_rq2b(None, tmp_path / "rq2b3", src)

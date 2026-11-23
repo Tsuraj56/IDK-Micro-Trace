@@ -1,0 +1,22 @@
+{
+  "alpha": 0.05,
+  "created_at": "2026-11-23T13:31:21+00:00",
+  "environment": {
+    "PyYAML": "6.0.3",
+    "joblib": "1.6.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0"
+  },
+  "n_rq2a_pathway_hits": 0,
+  "n_rq2a_pathways_tested": 361,
+  "note": "No stratified HUMAnN3 data were read; no contributor analysis was performed.",
+  "rq2a_source": "c2_lme_all.csv",
+  "scope_rule": "RQ2b is restricted to the RQ2a pathways with BH-FDR < 0.05 (Amendment 1 section 5.3)",
+  "stage": "rq2b",
+  "status": "not_run_no_qualifying_pathways",
+  "stratified_data_read": false
+}

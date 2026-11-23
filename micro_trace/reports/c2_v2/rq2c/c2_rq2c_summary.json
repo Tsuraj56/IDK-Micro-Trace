@@ -1,0 +1,151 @@
+{
+  "cohort": {
+    "CD_pairs": 178,
+    "UC_pairs": 108,
+    "pairs": 286,
+    "participants": 56
+  },
+  "created_at": "2026-11-23T13:35:52+00:00",
+  "cross_subtype": {
+    "B": 2000,
+    "max_abs_ols_gee_slope_difference": 1.0352829704629585e-14,
+    "n_features": 487,
+    "p_perm": 0.30334832583708143,
+    "r_obs": -0.206428525218515,
+    "r_perm_mean": -0.14568205902168646,
+    "r_perm_sd": 0.14690975953889393,
+    "seed": 42
+  },
+  "environment": {
+    "PyYAML": "6.0.3",
+    "joblib": "1.6.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0"
+  },
+  "families": {
+    "guild": {
+      "n_candidates": 8,
+      "n_pairs_excluded_failed_profile_by_basis": {
+        "pathway": 3,
+        "species": 2
+      },
+      "n_retained": 7
+    },
+    "pathway": {
+      "n_candidates": 476,
+      "n_pairs_excluded_failed_profile": 3,
+      "n_retained": 361
+    },
+    "species": {
+      "n_candidates": 578,
+      "n_pairs_excluded_failed_profile": 2,
+      "n_retained": 119
+    }
+  },
+  "gee": {
+    "cov_type": "bias_reduced",
+    "fallback_cov_type": "robust",
+    "fallback_trigger": "numpy.linalg.LinAlgError from singular (I - H_i)",
+    "family": "Gaussian",
+    "working_correlation": "Independence"
+  },
+  "interaction": {
+    "guild": {
+      "hits_fdr_0.05": 0,
+      "hits_fdr_0.10": 0,
+      "n_features": 7
+    },
+    "pathway": {
+      "hits_fdr_0.05": 0,
+      "hits_fdr_0.05_by_label": {},
+      "hits_fdr_0.10": 0,
+      "hits_fdr_0.10_by_label": {},
+      "n_features": 361
+    },
+    "species": {
+      "hits_fdr_0.05": 2,
+      "hits_fdr_0.10": 3,
+      "n_features": 119
+    }
+  },
+  "main": {
+    "guild": {
+      "hits_fdr_0.05": 0,
+      "hits_fdr_0.10": 0,
+      "n_features": 7
+    },
+    "pathway": {
+      "hits_fdr_0.05": 0,
+      "hits_fdr_0.05_by_label": {},
+      "hits_fdr_0.10": 0,
+      "hits_fdr_0.10_by_label": {},
+      "n_features": 361
+    },
+    "species": {
+      "hits_fdr_0.05": 0,
+      "hits_fdr_0.10": 0,
+      "n_features": 119
+    }
+  },
+  "n_perm": 2000,
+  "n_robust_fallback_fits": {
+    "interaction": 0,
+    "main": 0
+  },
+  "outcome": "future_log10_fc_plus_1 - index_log10_fc_same_day",
+  "population": "ibd",
+  "seed": 42,
+  "stage": "rq2c",
+  "status": "exploratory",
+  "top5_main_by_p": [
+    {
+      "ci_high": -0.027968953687861238,
+      "ci_low": -0.11885910957065976,
+      "coef": -0.0734140316292605,
+      "family": "pathway",
+      "fdr_bh": 0.5575173692491174,
+      "feature": "PWY-6859: all-trans-farnesol biosynthesis",
+      "p": 0.0015443694439033725
+    },
+    {
+      "ci_high": -0.018523749312499643,
+      "ci_low": -0.1530819854639457,
+      "coef": -0.08580286738822267,
+      "family": "species",
+      "fdr_bh": 0.9887669101285751,
+      "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Barnesiellaceae|g__Barnesiella|s__Barnesiella_intestinihominis",
+      "p": 0.012433544785748266
+    },
+    {
+      "ci_high": 0.11652189616638357,
+      "ci_low": 0.008052712864748762,
+      "coef": 0.06228730451556617,
+      "family": "species",
+      "fdr_bh": 0.9887669101285751,
+      "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_adolescentis",
+      "p": 0.024386929766813087
+    },
+    {
+      "ci_high": -0.006831604805944885,
+      "ci_low": -0.09972079609973476,
+      "coef": -0.053276200452839824,
+      "family": "pathway",
+      "fdr_bh": 0.999622077105395,
+      "feature": "PWY0-1261: anhydromuropeptides recycling",
+      "p": 0.02455974264545233
+    },
+    {
+      "ci_high": 0.08567157606632052,
+      "ci_low": 0.003262013096476002,
+      "coef": 0.04446679458139826,
+      "family": "pathway",
+      "fdr_bh": 0.999622077105395,
+      "feature": "P23-PWY: reductive TCA cycle I",
+      "p": 0.034419186535576886
+    }
+  ]
+}
