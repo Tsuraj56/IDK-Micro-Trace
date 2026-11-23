@@ -1,6 +1,6 @@
 # MICRO-TRACE | Project Tracker
 
-> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phase 0 complete (R0-01..R0-05); v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
+> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-1 complete (R0-01..R1-03); Protocol Amendment 1 frozen; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
 
 ## Master Plan: MICRO-TRACE | Master Execution Plan
 *Update Status, Owner, Due date, and evidence as work progresses. Dropdowns are included.*
@@ -54,6 +54,9 @@
 | R0-03 | R0 Reframe v2 | Audit check | Cross-check both 2026-11-21 audits vs plan Appendix A and bugs.md | 32/32 first-audit + 49 second-audit claims mapped; 29 gaps (orchestrator evidence T-0.3) | High | None | Done | Orchestrator (Claude) | 2026-11-22 |
 | R0-04 | R0 Reframe v2 | Housekeeping | Commit reframe baseline (plan, audits, bugs.md, execution prompt) | Commit 04a8da6 on reframe-v2 | High | None | Done | Orchestrator (Claude) | 2026-11-22 |
 | R0-05 | R0 Reframe v2 | Audit check | Apply audit gaps to Appendix A and bugs.md | A2-F8..A2-F13, A1-F20/A2-F2 split, 5 bugs.md entries (commit 48454fb) | Medium | R0-03 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R1-01 | R1 Reframe v2 | Guilds | Curate cited guild_v2 member allowlist (exact IDs, HMP2 v3 existence, evidence-independence rule) | 48 members (16/13/7/1/1/6/4), 67 fetched citations; frozen in Amendment 1 §7 (commit 74877d6) | Critical | R0-02 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R1-02 | R1 Reframe v2 | Protocol | Write and freeze Protocol Amendment 1 (science only) | docs/MICRO_TRACE_Protocol_Amendment_1.md v1.0 FROZEN, owner-approved Gate 1 2026-11-23 (commit 74877d6) | Critical | R1-01 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R1-03 | R1 Reframe v2 | Docs | Update CLAUDE.md and AGENTS.md overviews to C1-C3 scope | Commit 32e6c8a | Medium | None | Done | Orchestrator (Claude) | 2026-11-23 |
 
 ## Dataset Audit: MICRO-TRACE | Dataset Feasibility Audit
 *Record evidence, not just a yes/no. Status dropdown: Pending / Pass / Fail / N/A.*
@@ -139,6 +142,7 @@
 | D-020 | 2026-11-22 | Web app research demo (RD-5) | Offline indefinitely; disconnected sliders; raw HMP2 IDs vs research demo bound to frozen final model | Keep web/ as a research demonstration: rewritten copy matching manuscript evidence, visible 'research-use-only, not for clinical decisions' banner, removal of the 'attention' 3D chapter and all C4 placeholder copy, live /api/simulate bound to the frozen final C1 model (final_model.json, Phase 3) with sliders adapted to its active inputs (zero dead sliders), and site_data.json restricted to anonymized/relative-day 56 IBD dev records plus 13 count-only IBD test stubs (full contract in §8.2). | docs/MICRO_TRACE_Reframe_Plan.md §7; ADR-016 | Confirmed |
 | D-021 | 2026-11-22 | Nested family selection and Holm multiplicity (confirmatory families) | Best-of-four family picked on outer folds vs nested per-arm selection; uncorrected vs Holm within claim family | Each arm is a full nested procedure: inside every outer training fold the family is chosen among ElasticNet, QuantileRegressor(0.5), HGB-L2, HGB-L1 by inner participant-grouped CV (middle GroupKFold(3); lowest middle-OOF MAE; ties within +0.002 go to the simpler family), refit, and scored once on the outer fold. Holm within each claim family: Microbiome (4 contrasts: M2, M3, M4 vs M1; M5 vs M1_traj) and Clinical (2 contrasts: M1 vs LAD AR(1), M1 vs LAD AR(1)+horizon); two-sided participant-cluster bootstrap p (B = 2,000), family-wise alpha = 0.05; unadjusted 95% CIs reported. Fixed-family, RandomForest and MicroTrace-Attn results descriptive only; test-set replication is same-sign point estimate on 13 IBD test participants. | docs/MICRO_TRACE_Reframe_Plan.md §4.2, §5.3; ADR-016 | Confirmed |
 | D-022 | 2026-11-22 | C2 Wald-t degrees of freedom | Asymptotic z reference vs Wald-t with cluster-level df | Wald-t inference on the 56 IBD dev participants: t = beta_within / SE, referred to a t-distribution with df = G − p_between (G = participants in the fit; p_between = intercept + time-invariant covariates and dummies + all _between terms + _is_missing indicators). Conservative approximation, not Satterthwaite or Kenward-Roger; stated limitation. Replaces the asymptotic z reference; stays pure Python. | docs/MICRO_TRACE_Reframe_Plan.md §5.4; ADR-016 | Confirmed |
+| D-023 | 2026-11-23 | Protocol Amendment 1 frozen (Gate 1) | Approve as drafted vs revise; guild options G-1..G-3 | Owner approved Amendment 1 v1.0 incl. P-1..P-6 (LLOQ 15.6 sensitivity, pathway annotation flag, Montreal descriptive stratum, P1-09 229-pair rescoring, audit items, schema keys), O-1..O-13 clarifications (Holm p<0.05 dev criterion, MDE method, IBD folds, ratio formula), G-1 keep single-member guilds, G-2 keep nested pathways (disclosed), G-3 extra citation search + evidence-independence rule (no HMP2-only citations). | docs/MICRO_TRACE_Protocol_Amendment_1.md; commit 74877d6 | Confirmed |
 
 ## Sources: MICRO-TRACE | Source Register
 *Starting references. Verify current versions, exact variables, access conditions, and claims before manuscript use.*
@@ -165,11 +169,11 @@
 ### Execution & Audit KPIs
 | Project KPI | Current Value |
 | --- | --- |
-| Total execution tasks | 47 |
-| Tasks completed | 34 |
+| Total execution tasks | 50 |
+| Tasks completed | 37 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Task completion | 72.3% (34/47) |
+| Task completion | 74.0% (37/50) |
 | Dataset checks total | 29 |
 | Dataset checks passed | 25 |
 | Dataset checks failed | 0 |

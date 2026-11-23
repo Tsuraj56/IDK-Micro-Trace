@@ -137,6 +137,15 @@ This file tracks completed and upcoming phase workstreams for **MICRO-TRACE** (a
   - Audit cross-check: 32/32 first-audit findings and 49 second-audit claims mapped; 29 gaps, bookkeeping ones applied to Appendix A and `bugs.md` (`48454fb`); science gaps (lower-LOQ censoring, non-gut pathway exclusion for RQ2a, Montreal location covariate, P1-09 design, leave-one-site-out, 150 µg/g cutoff, FDR stance) routed to Protocol Amendment 1.
 - **Artifacts**: `docs/project_notes/{decisions,key_facts,bugs}.md`, `docs/MICRO_TRACE_Reframe_Plan.md`, `MICRO_TRACE_Project_Tracker.{md,xlsx}`; orchestrator evidence in `.orchestrator/v2/` (local, git-ignored).
 
+### 2026-11-23 - Reframe v2 Phase 1 (`R1-01` to `R1-03`): Protocol Amendment 1 Frozen
+- **Status**: Completed (Gate 1 passed; owner approval 2026-11-23; plan §8.2 Phase 1)
+- **Description**:
+  - `docs/MICRO_TRACE_Protocol_Amendment_1.md` v1.0 frozen (`74877d6`) before any analysis code change (`git diff 04a8da6 -- micro_trace/ web/` empty). Science only: RQs and tiers, IBD-only primary (56 dev / 13 test; IBD folds 12/11/11/11/11 participants), nested family selection, Holm families, Wald-t `df = G − p_between`, selection and Phase 6 scoring rules, MDE method, and all Appendix B deviations.
+  - Owner-approved Phase 0 dispositions: P-1 FC below nominal LLOQ 15.6 µg/g sensitivity (no upper-censoring analysis); P-2 non-bacterial pathway flag decided before C2 results; P-3 Montreal location as descriptive CD stratum only; P-4 P1-09 rescoring on 229 pairs without medication-status change; P-5 audit items; P-6 undated drugs unavailable.
+  - Guild allowlist v2: 48 members (butyrate taxa 16, pathobiont taxa 13, SCFA pathways 7, sulfur/H2S 1, glutathione 1, mucin-glycan/hexuronide 6, LPS/ECA 4), 67 fetched citations, all members present in HMP2 v3 tables; evidence-independence rule (no member supported only by HMP2-derived papers) rejected 5 Citrobacter species. Single-member sulfur guild (nonzero in 33/1,638 samples) expected to fail the 10% retention rule.
+  - `CLAUDE.md` / `AGENTS.md` overviews updated to C1–C3 (`32e6c8a`).
+- **Artifacts**: `docs/MICRO_TRACE_Protocol_Amendment_1.md`, `CLAUDE.md`, `AGENTS.md`, `MICRO_TRACE_Project_Tracker.{md,xlsx}` (R1-01..R1-03, D-023).
+
 ---
 
 ## Upcoming Workstreams

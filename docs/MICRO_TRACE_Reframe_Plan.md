@@ -465,8 +465,8 @@ Effort is in working days for one researcher, with the existing code base. Depen
 
 #### Phase 1 — Protocol Amendment 1 (1 day)
 
-- [ ] Write `docs/MICRO_TRACE_Protocol_Amendment_1.md`: research questions/tiers (`§4`), IBD-only primary population, verified covariates, LOQ sensitivity rule, & conditional `P1-09` disposition from Phase 0, verbatim frozen `guilds_v2.yaml` species/pathway member allowlist with per-member citations, locked `§5.3`–`§5.5` comparators/estimators, `§4.2` confirmatory family + Holm rule, `§5.4` Wald-`t` df rule, `§5.2` selection & test-scoring rules, and all `Appendix B` exclusions/additions. Per `§6` scope of the freeze, write the science only: no code line references or function names in the Amendment.
-- [ ] Update `CLAUDE.md` and `AGENTS.md` project overviews to the `C1–C3` scope (`C4` deferred).
+- [x] (done 2026-11-23: v1.0 frozen, owner-approved Gate 1, commit 74877d6; 48-member cited guild allowlist) Write `docs/MICRO_TRACE_Protocol_Amendment_1.md`: research questions/tiers (`§4`), IBD-only primary population, verified covariates, LOQ sensitivity rule, & conditional `P1-09` disposition from Phase 0, verbatim frozen `guilds_v2.yaml` species/pathway member allowlist with per-member citations, locked `§5.3`–`§5.5` comparators/estimators, `§4.2` confirmatory family + Holm rule, `§5.4` Wald-`t` df rule, `§5.2` selection & test-scoring rules, and all `Appendix B` exclusions/additions. Per `§6` scope of the freeze, write the science only: no code line references or function names in the Amendment.
+- [x] (done 2026-11-23, commit 32e6c8a) Update `CLAUDE.md` and `AGENTS.md` project overviews to the `C1–C3` scope (`C4` deferred).
 
 **Gate 1:** Amendment 1 dated and committed *before* any analysis code changes, with frozen `guilds_v2` member allowlist and `P1-09` disposition; zero open `A or B` forks remain in `§5`; issues/tracker updated.
 
