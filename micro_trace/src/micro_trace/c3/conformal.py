@@ -533,15 +533,16 @@ def subgroup_masks(df: pd.DataFrame) -> list[tuple[str, pd.Series]]:
             subgroups.append((f"diagnosis={diag}", df["diagnosis"] == diag))
     if "consent_age" in df.columns:
         age = pd.to_numeric(df["consent_age"], errors="coerce")
-        if age.isna().any():
-            raise ValueError("Missing consent_age values")
         subgroups.append(("age_group=<18", age < 18.0))
         subgroups.append(("age_group=>=18", age >= 18.0))
+        if age.isna().any():  # own stratum, never imputed (post-freeze fix, ledger I-043)
+            subgroups.append(("age_group=missing", age.isna()))
     if "site_name" in df.columns:
-        if df["site_name"].isna().any():
-            raise ValueError("Missing site_name values")
-        for site in sorted(df["site_name"].astype(str).unique()):
-            subgroups.append((f"site={site}", df["site_name"].astype(str) == site))
+        site = df["site_name"]
+        for name in sorted(site.dropna().astype(str).unique()):
+            subgroups.append((f"site={name}", site.notna() & (site.astype(str) == name)))
+        if site.isna().any():  # own stratum, never imputed (post-freeze fix, ledger I-043)
+            subgroups.append(("site=missing", site.isna()))
     if "index_fc_same_day" in df.columns:
         subgroups.extend(_fc_strata(df["index_fc_same_day"], "index_fc_stratum"))
     if "future_fc" in df.columns:

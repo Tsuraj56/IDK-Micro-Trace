@@ -223,3 +223,16 @@ def test_bootstrap_ci_follows_the_less_than_ten_rule():
     block = r3.mean_block(boot, many, np.tile([0.0, 1.0], 12))
     assert block["visit"]["ci_low"] <= 0.5 <= block["visit"]["ci_high"]
     assert r3.mean_block(boot, many, np.tile([0.0, 1.0], 12)) == block  # deterministic
+
+
+def test_subgroup_masks_missing_age_and_site_become_own_strata():
+    """Post-freeze fix (ledger I-043): a missing covariate is its own stratum, never imputed or dropped."""
+    df = pd.DataFrame({"consent_age": [12.0, 30.0, np.nan], "site_name": ["A", None, "B"]})
+    masks = dict(cf.subgroup_masks(df))
+    assert masks["age_group=<18"].tolist() == [True, False, False]
+    assert masks["age_group=>=18"].tolist() == [False, True, False]
+    assert masks["age_group=missing"].tolist() == [False, False, True]
+    assert masks["site=missing"].tolist() == [False, True, False]
+    assert "site=None" not in masks and "site=nan" not in masks
+    complete = dict(cf.subgroup_masks(pd.DataFrame({"consent_age": [12.0], "site_name": ["A"]})))
+    assert "age_group=missing" not in complete and "site=missing" not in complete
