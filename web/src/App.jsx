@@ -7,7 +7,7 @@ import { chapters, NAV_RANGES } from "./world/chapters";
 import { rig, ui, useUI, motionPref } from "./world/store";
 import { loop } from "./world/loop";
 import { initQuality, sampleFrame } from "./world/quality";
-import { loadSiteData, coverage, acceptance } from "./world/data";
+import { loadSiteData, coverage, acceptance, spanning, hasU2, hasU3, boardModels } from "./world/data";
 import * as copy from "./content/story";
 import Simulator from "./dom/Simulator";
 
@@ -38,7 +38,7 @@ function goTo(id) {
   };
 }
 
-/* only the nav listens to the chapter, so a chapter change re-renders four links, not the page */
+/* only the nav listens to the chapter, so a chapter change re-renders the links, not the page */
 function Nav() {
   const chapter = useUI((s) => s.chapter);
   return (
@@ -157,21 +157,22 @@ export default function App() {
         <Nav />
         <MotionToggle />
       </header>
+      <p className="research-banner" role="note">{copy.banner}</p>
 
       <main>
         <Hero />
-        <Cohort />
-        <Data />
-        <Locked />
-        <Forecast />
-        <Board />
-        <Discovery />
-        {site && <Safety rows={site.c3.rows} />}
-        <Proof />
-        <section id="simulator" data-cam className="sim" aria-labelledby="sim-h">
-          {site && <Simulator site={site} />}
-        </section>
-        <Footer />
+        {site && <>
+          <Cohort site={site} />
+          <Data site={site} />
+          <Locked site={site} />
+          <Forecast site={site} />
+          <Board site={site} />
+          <Discovery site={site} />
+          <Safety site={site} />
+          <Proof site={site} />
+          <section id="simulator" data-cam className="sim" aria-labelledby="sim-h"><Simulator site={site} /></section>
+        </>}
+        <Footer site={site} />
       </main>
     </>
   );
@@ -194,8 +195,8 @@ function Hero() {
   );
 }
 
-function Cohort() {
-  const c = copy.cohort;
+function Cohort({ site }) {
+  const c = copy.cohort(site);
   return (
     <section id="cohort" data-cam className="split" aria-labelledby="cohort-h">
       <div className="col scrim" data-reveal-group>
@@ -205,15 +206,15 @@ function Cohort() {
         <Figures items={c.visits} two />
         <p className="small" data-reveal>{c.extra}</p>
         <p className="legend" data-reveal>
-          <span style={{ "--c": "#ff488b" }}>{c.legend.CD}</span><span style={{ "--c": "#f6d7de" }}>{c.legend.UC}</span><span style={{ "--c": "#8a6f80" }}>{c.legend.nonIBD}</span>
+          <span style={{ "--c": "#ff488b" }}>{c.legend.CD}</span><span style={{ "--c": "#f6d7de" }}>{c.legend.UC}</span>
         </p>
       </div>
     </section>
   );
 }
 
-function Data() {
-  const d = copy.data;
+function Data({ site }) {
+  const d = copy.data(site);
   return (
     <section data-cam className="split right" aria-labelledby="data-h">
       <div className="col scrim" data-reveal-group>
@@ -221,8 +222,8 @@ function Data() {
         <p className="lead" data-reveal style={{ maxWidth: "42ch" }}>{d.body}</p>
         <Figures items={d.figures} />
         <div data-reveal>
-          <h3 className="sub">{d.guildsTitle}</h3>
-          <ul className="guilds">{d.guilds.map(([name, n]) => <li key={name}><span>{name}</span><span className="num">{n}</span></li>)}</ul>
+          <h3 className="sub">{d.armsTitle}</h3>
+          <ul className="guilds">{d.arms.map(([name, n]) => <li key={name}><span>{name}</span><span>{n}</span></li>)}</ul>
         </div>
         <p className="small" data-reveal>{d.note}</p>
       </div>
@@ -230,8 +231,8 @@ function Data() {
   );
 }
 
-function Locked() {
-  const l = copy.locked;
+function Locked({ site }) {
+  const l = copy.locked(site);
   return (
     <section data-cam className="split" aria-labelledby="locked-h">
       <div className="col scrim" data-reveal-group>
@@ -239,14 +240,14 @@ function Locked() {
         <p className="lead" data-reveal style={{ maxWidth: "40ch" }}>{l.body}</p>
         <Figures items={l.figures} two />
         <p className="small" data-reveal>{l.note}</p>
-        <p className="legend" data-reveal><span style={{ "--c": "#d4dbf2" }}>Locked test participants: no values shown</span></p>
+        <p className="legend" data-reveal><span style={{ "--c": "#d4dbf2" }}>{l.legend}</span></p>
       </div>
     </section>
   );
 }
 
-function Forecast() {
-  const f = copy.forecast;
+function Forecast({ site }) {
+  const f = copy.forecast(site);
   return (
     <div id="forecast">
       {f.steps.map((s, i) => (
@@ -268,37 +269,39 @@ function Forecast() {
 }
 
 /* C1 scoreboard: the ranked list is the accessible version of the pillars standing in the 3D crypt plain */
-function Board() {
+function Board({ site }) {
   const b = copy.board;
+  const bc = copy.boardCopy(site);
+  const models = useMemo(() => boardModels(site, b), [site]);
   return (
     <section data-cam className="board" aria-labelledby="board-h">
       <div className="board-copy scrim" data-reveal-group>
         <h2 id="board-h" className="head" data-reveal>{b.heading}</h2>
-        <p className="lead" data-reveal>{b.body}</p>
+        <p className="lead" data-reveal>{bc.body}</p>
         <ol className="ranking" data-reveal>
-          {[...b.models].reverse().map((m) => <li key={m.name} data-ours={m.ours ? "true" : undefined}><span>{m.name}</span><span className="num">{m.label}</span></li>)}
+          {[...models].reverse().map((m) => <li key={m.key} data-ours={m.ours ? "true" : undefined}><span>{m.name}</span><span className="num">{m.label}</span></li>)}
         </ol>
-        <p className="small" data-reveal>{b.note}</p>
+        <p className="small" data-reveal>{bc.note}</p>
       </div>
       <div className="board-side scrim" data-reveal-group>
         <div data-reveal>
-          <h3 className="sub">What moved it</h3>
-          <dl className="stack num">{b.breakthroughs.map((x) => <div key={x.label}><dt>{x.value}</dt><dd>{x.label}</dd></div>)}</dl>
+          <h3 className="sub">{bc.contrastsTitle}</h3>
+          <dl className="stack num">{bc.contrasts.map((x) => <div key={x.label}><dt>{x.value}</dt><dd>{x.label}</dd></div>)}</dl>
         </div>
         <div data-reveal>
-          <h3 className="sub">By disease</h3>
-          <dl className="stack num">{b.byDisease.map((x) => <div key={x.label}><dt>{x.value}</dt><dd>{x.label}</dd></div>)}</dl>
+          <h3 className="sub">{bc.clinicalTitle}</h3>
+          <dl className="stack num">{bc.clinical.map((x) => <div key={x.label}><dt>{x.value}</dt><dd>{x.label}</dd></div>)}</dl>
         </div>
       </div>
     </section>
   );
 }
 
-function Discovery() {
-  const d = copy.discovery;
+function Discovery({ site }) {
+  const d = useMemo(() => copy.discovery(site), [site]);
   const subtype = useUI((s) => s.subtype);
   const hover = useUI((s) => s.hoverSpecies);
-  const stage = d.stages.find((s) => s.id === subtype) ?? d.stages[1];
+  const stage = d.stages.find((s) => s.id === subtype) ?? d.stages[0];
   return (
     <div id="discovery" className="pinned" style={{ height: `${d.stages.length * 100}svh` }}>
       {d.stages.map((s, k) => <div key={s.id} data-cam className="marker" style={{ top: `${k * 100}svh` }} />)}
@@ -312,7 +315,6 @@ function Discovery() {
           <div className="disc-caption scrim">
             <p className="lead" key={stage.id}>{stage.body}</p>
             <ul className="details" key={`d-${stage.id}`}>{stage.details.map((x) => <li key={x}>{x}</li>)}</ul>
-            <p className="legend"><span style={{ "--c": "#f3e6e9" }}>{d.streams.protective}</span><span style={{ "--c": "#ff488b" }}>{d.streams.pathobiont}</span></p>
           </div>
           <div className="disc-side scrim">
             <div className="pill-group" role="group" aria-label="What the scene shows">
@@ -327,58 +329,72 @@ function Discovery() {
 }
 
 const ACC_LEVELS = [1, 0.9, 0.8, 0.7, 0.6, 0.5];
+const pctText = (v, d = 1) => `${(v * 100).toFixed(d)}%`;
 
-function Safety({ rows }) {
-  const s = copy.safety;
+/* Intervals chapter. The default export is U0 only: the U2 toggle and the abstention (U3) controls render only when
+ * the exported rows carry U2 bounds / rejection levels (c3.conformalMode "U2"). */
+function Safety({ site }) {
+  const rows = site.c3.rows;
+  const s = useMemo(() => copy.safety(site), [site]);
   const uMode = useUI((x) => x.uMode);
   const u3 = useUI((x) => x.u3);
   const acc = useUI((x) => x.acc);
   const which = useUI((x) => x.safety);
-  const st = s.stages[which];
-  const live = useMemo(() => ({ flareU1: coverage(rows, "U1", { flareOnly: true }), flareU2: coverage(rows, "U2", { flareOnly: true }), allU1: coverage(rows, "U1"), allU2: coverage(rows, "U2") }), [rows]);
-  const kept = useMemo(() => acceptance(rows, u3 ? acc : 1), [rows, acc, u3]);
-  const abstain = which === "abstain";
-  const fig = abstain ? st.figure : st.figure[uMode];
-  const sentence = abstain ? st.sentence : st.sentence[uMode];
-  const liveLine = abstain
-    ? `On the wall (${rows.length} M_guild_delta forecasts): keeping ${(kept.share * 100).toFixed(0)}% gives MAE ${kept.mae.toFixed(4)} at ${(kept.cov * 100).toFixed(1)}% coverage.`
-    : which === "flare"
-      ? `Live from the wall: flare coverage U1 ${(live.flareU1.cov * 100).toFixed(1)}% and U2 ${(live.flareU2.cov * 100).toFixed(1)}% across ${live.flareU1.n} flare visits.`
-      : `Live from the wall: U1 ${(live.allU1.cov * 100).toFixed(1)}% and U2 ${(live.allU2.cov * 100).toFixed(1)}% of ${rows.length} next visits inside the interval.`;
+  const st = s.stages[which] ?? s.stages.coverage;
+  const canU2 = hasU2(rows), canU3 = hasU3(rows);
+  const mode = canU2 && uMode === "U2" ? "U2" : "U0";
+  const live = useMemo(() => ({
+    all: coverage(rows, mode), low: coverage(rows, mode, { maxFc: 50 }), mid: coverage(rows, mode, { minFc: 50, maxFc: 250 }),
+    high: coverage(rows, mode, { minFc: 250 }), span: spanning(rows, mode),
+  }), [rows, mode]);
+  const kept = useMemo(() => acceptance(rows, canU3 && u3 ? acc : 1), [rows, acc, u3, canU3]);
+  const fig = which === "strata" ? pctText(live.high.cov) : which === "width" ? pctText(live.span.share, 0) : pctText(live.all.cov);
+  const supports = which === "strata"
+    ? [{ value: pctText(live.low.cov), label: `today's FC under 50 µg/g (${live.low.n} visits)` },
+       { value: pctText(live.mid.cov), label: `50 to under 250 µg/g (${live.mid.n} visits)` },
+       { value: pctText(live.high.cov), label: `250 µg/g or more (${live.high.n} visits)` }]
+    : st.supports;
+  const liveLine = which === "strata"
+    ? `Live from the wall: ${live.all.n} development visits, ${mode} intervals, grouped by the index-visit calprotectin.`
+    : which === "width"
+      ? `Live from the wall: ${live.span.n} of ${rows.length} intervals contain both 50 and 250 µg/g.${canU3 && u3 ? ` Keeping ${(kept.share * 100).toFixed(0)}% gives MAE ${kept.mae.toFixed(4)}.` : ""}`
+      : `Live from the wall: ${(live.all.cov * 100).toFixed(1)}% of ${rows.length} next visits inside the ${mode} interval.`;
   return (
     <div id="safety" className="pinned safety" style={{ height: "300svh" }}>
       {[0, 1, 2].map((k) => <div key={k} data-cam className="marker" style={{ top: `${k * 100}svh` }} />)}
       <section className="stage-sticky" aria-labelledby="safety-h">
         <div className="safety-top">
           <h2 id="safety-h" className="scrim">{s.heading}</h2>
-          <div className="controls">
-            <div className="pill-group" role="group" aria-label="Uncertainty method">
-              {["U1", "U2"].map((m) => <button key={m} type="button" aria-pressed={uMode === m} onClick={() => ui.set({ uMode: m })}>{s.toggle[m]}</button>)}
-              <button type="button" aria-pressed={u3} onClick={() => ui.set({ u3: !u3 })}>{s.toggle.U3}</button>
-            </div>
-            {abstain && (
-              <div className="pill-group" role="group" aria-label={s.accept}>
-                {ACC_LEVELS.map((a) => <button key={a} type="button" aria-pressed={u3 && acc === a} onClick={() => ui.set({ u3: true, acc: a })}>{Math.round(a * 100)}%</button>)}
+          {(canU2 || canU3) && (
+            <div className="controls">
+              <div className="pill-group" role="group" aria-label="Uncertainty method">
+                {canU2 && ["U0", "U2"].map((m) => <button key={m} type="button" aria-pressed={mode === m} onClick={() => ui.set({ uMode: m })}>{s.toggle[m]}</button>)}
+                {canU3 && <button type="button" aria-pressed={u3} onClick={() => ui.set({ u3: !u3 })}>U3 safety gates</button>}
               </div>
-            )}
-          </div>
+              {canU3 && which === "width" && (
+                <div className="pill-group" role="group" aria-label={s.accept}>
+                  {ACC_LEVELS.map((a) => <button key={a} type="button" aria-pressed={u3 && acc === a} onClick={() => ui.set({ u3: true, acc: a })}>{Math.round(a * 100)}%</button>)}
+                </div>
+              )}
+            </div>
+          )}
         </div>
         <div />
         <div className="safety-figure scrim">
           <p className="display" aria-live="polite">{fig}</p>
-          <p>{sentence}</p>
+          <p>{st.sentence}</p>
         </div>
         <dl className="supports num scrim">
-          {st.supports.map((x) => <div key={x.label}><dt>{x.value}</dt><dd>{x.label}</dd></div>)}
-          <p className="small" style={{ gridColumn: "1 / -1" }}>{liveLine}{abstain ? ` ${st.note}` : ""}</p>
+          {supports.map((x) => <div key={x.label}><dt>{x.value}</dt><dd>{x.label}</dd></div>)}
+          <p className="small" style={{ gridColumn: "1 / -1" }}>{liveLine}{st.note ? ` ${st.note}` : ""}</p>
         </dl>
       </section>
     </div>
   );
 }
 
-function Proof() {
-  const p = copy.proof;
+function Proof({ site }) {
+  const p = copy.proof(site);
   return (
     <section id="proof" data-cam className="proof" aria-labelledby="proof-h">
       <h2 id="proof-h">{p.heading}</h2>
@@ -394,8 +410,8 @@ function Proof() {
   );
 }
 
-function Footer() {
-  const f = copy.footer;
+function Footer({ site }) {
+  const f = site ? copy.footer(site) : { columns: [], legal: "" };
   return (
     <footer data-cam className="footer">
       <div className="cols">{f.columns.map((c) => <ul key={c.title}><li>{c.title}</li>{c.items.map((i) => <li key={i}>{i}</li>)}</ul>)}</div>

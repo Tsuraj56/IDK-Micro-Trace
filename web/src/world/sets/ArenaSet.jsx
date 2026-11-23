@@ -7,8 +7,10 @@ import { PALETTE, filamentMaterial, syncFog } from "../materials";
 import { getSiteData } from "../data";
 import { ui } from "../store";
 
-/* 371 real out-of-fold forecasts (c3_oof_intervals_M_guild_delta.csv), sorted by forecast, wrapped on a curved wall.
- * The ribbon morphs between U1 quantile-regression bounds and U2 locally weighted CV+ bounds on the GPU. */
+/* The IBD development out-of-fold forecasts of the final model (site_data.c3.rows), sorted by forecast, wrapped on
+ * a curved wall. The ribbon shows the U0 cross-conformal bounds; when the export carries U2 bounds (conformalMode
+ * "U2") it can morph to them on the GPU. U2 and U3 are absent from the default export: every U2 attribute then
+ * falls back to the U0 bounds and the abstention gates are not built. */
 const R = 10, TH0 = -1.95, TH1 = 1.95;
 const Y = (v) => (v - 0.2) * 2.05 + 0.3;
 const FLARE = Math.log10(251);
@@ -30,9 +32,10 @@ export function ArenaSet() {
     const th = A(1), lo1 = A(1), hi1 = A(1), lo2 = A(1), hi2 = A(1), edge = A(1), miss1 = A(1), miss2 = A(1), pos = A(3);
     rows.forEach((r, i) => {
       const t = THREE.MathUtils.lerp(TH0, TH1, i / (n - 1));
+      const [l2, h2] = [r.u2Lo ?? r.u0Lo, r.u2Hi ?? r.u0Hi];
       for (let e = 0; e < 2; e++) {
-        const k = i * 2 + e; th[k] = t; lo1[k] = r.u1Lo; hi1[k] = r.u1Hi; lo2[k] = r.u2Lo; hi2[k] = r.u2Hi; edge[k] = e;
-        miss1[k] = r.y < r.u1Lo || r.y > r.u1Hi ? 1 : 0; miss2[k] = r.y < r.u2Lo || r.y > r.u2Hi ? 1 : 0;
+        const k = i * 2 + e; th[k] = t; lo1[k] = r.u0Lo; hi1[k] = r.u0Hi; lo2[k] = l2; hi2[k] = h2; edge[k] = e;
+        miss1[k] = r.y < r.u0Lo || r.y > r.u0Hi ? 1 : 0; miss2[k] = r.y < l2 || r.y > h2 ? 1 : 0;
       }
     });
     const idx = []; for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
@@ -68,7 +71,11 @@ export function ArenaSet() {
     const n = rows.length; if (!n) return null;
     const g = new THREE.InstancedBufferGeometry().copy(new THREE.IcosahedronGeometry(1, 2)); g.instanceCount = n;
     const th = new Float32Array(n), y = new Float32Array(n), m1 = new Float32Array(n), m2 = new Float32Array(n), fl = new Float32Array(n);
-    rows.forEach((r, i) => { th[i] = THREE.MathUtils.lerp(TH0, TH1, i / (n - 1)); y[i] = r.y; m1[i] = r.y < r.u1Lo || r.y > r.u1Hi ? 1 : 0; m2[i] = r.y < r.u2Lo || r.y > r.u2Hi ? 1 : 0; fl[i] = r.fc >= 250 ? 1 : 0; });
+    rows.forEach((r, i) => {
+      const [l2, h2] = [r.u2Lo ?? r.u0Lo, r.u2Hi ?? r.u0Hi];
+      th[i] = THREE.MathUtils.lerp(TH0, TH1, i / (n - 1)); y[i] = r.y; m1[i] = r.y < r.u0Lo || r.y > r.u0Hi ? 1 : 0; m2[i] = r.y < l2 || r.y > h2 ? 1 : 0;
+      fl[i] = r.indexFc >= 250 ? 1 : 0;   // stratified by the index-visit FC (known at forecast time), never the outcome
+    });
     Object.entries({ iTh: th, iY: y, iM1: m1, iM2: m2, iFl: fl }).forEach(([k, v]) => g.setAttribute(k, new THREE.InstancedBufferAttribute(v, 1)));
     const m = new THREE.ShaderMaterial({
       uniforms: { ...uniforms, uInk: { value: PALETTE.ink.clone() }, uHot: { value: PALETTE.accent.clone() } },
@@ -93,11 +100,11 @@ export function ArenaSet() {
   }, [rows, uniforms]);
 
   const gates = useMemo(() => {
-    // every forecast that U3 withholds at some acceptance target gets a gate; it closes once the target drops to its level
-    const abst = rows.map((r, i) => ({ r, i })).filter(({ r }) => (r.rej ?? (r.acc50 ? 0 : 0.5)) > 0); if (!abst.length) return null;
+    // only when the export carries U3 (rej + U2 bounds): every forecast withheld at some acceptance target gets a gate
+    const abst = rows.map((r, i) => ({ r, i })).filter(({ r }) => r.rej != null && r.u2Lo != null && r.rej > 0); if (!abst.length) return null;
     const g = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)); g.instanceCount = abst.length;
     const th = new Float32Array(abst.length), lo = new Float32Array(abst.length), hi = new Float32Array(abst.length), rej = new Float32Array(abst.length);
-    abst.forEach(({ r, i }, k) => { th[k] = THREE.MathUtils.lerp(TH0, TH1, i / (rows.length - 1)); lo[k] = r.u2Lo; hi[k] = r.u2Hi; rej[k] = r.rej ?? 0.5; });
+    abst.forEach(({ r, i }, k) => { th[k] = THREE.MathUtils.lerp(TH0, TH1, i / (rows.length - 1)); lo[k] = r.u2Lo; hi[k] = r.u2Hi; rej[k] = r.rej; });
     Object.entries({ iTh: th, iLo: lo, iHi: hi, iRej: rej }).forEach(([k, v]) => g.setAttribute(k, new THREE.InstancedBufferAttribute(v, 1)));
     const w = ((TH1 - TH0) * R) / rows.length;
     const m = new THREE.ShaderMaterial({

@@ -3,25 +3,25 @@ import { ui, useUI } from "../world/store";
 import { log2fc } from "../world/data";
 import { simulator as copy } from "../content/story";
 
-const SLIDERS = ["scfa_butyrate", "pathobiont", "butanoate_pathways", "current_fc"];
 const fmtFc = (v) => `${Math.round(v)} µg/g`;
-const signed = (v, d = 2) => `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(d)}`; // true minus: the face's hyphen is too thin to read as a sign
-const GATE = { accept: "Accept", caution: "Caution", abstain: "Abstain" };
+const LOG10_50 = Math.log10(51), LOG10_250 = Math.log10(251);
+const fmtSlider = (k, v) => (k === "current_fc" ? fmtFc(log2fc(v)) : `${Math.round(v)} days`);
+const DRIVERS_OFF = { drivers: null, available: false, reason: "The final model is a one-input autoregressive baseline: it has no microbiome features to rank." };
 
 /* Static baseline in the API's response shape, used before the API answers or when it is offline. */
 function baselineFrom(visit, pid) {
   const b = visit.baseline;
   return { participantId: pid, pairIndex: visit.pairIndex, offline: true,
     c1: { yHat: b.yHat, fcUgG: log2fc(b.yHat), observedFutureLog: Math.log10(visit.futureFc + 1), elapsedDays: visit.elapsedDays },
-    c2: { drivers: b.drivers.map((d) => ({ ...d, label: d.feature.replaceAll("_", " ") })) },
-    c3: { lo: b.lo, hi: b.hi, loUgG: log2fc(b.lo), hiUgG: log2fc(b.hi), gate: { tier: b.gate, label: GATE[b.gate] } } };
+    c2: DRIVERS_OFF,
+    c3: { mode: "U0", lo: b.lo, hi: b.hi, loUgG: log2fc(b.lo), hiUgG: log2fc(b.hi), spans50and250: b.lo <= LOG10_50 && b.hi >= LOG10_250 } };
 }
 
 export default function Simulator({ site }) {
   const pid = useUI((s) => s.simParticipant);
   const sim = useUI((s) => s.sim);
   const parts = site.simulator.participants;
-  const ranges = site.simulator.sliderRanges;
+  const schema = site.simulator.sliderSchema;
   const part = parts.find((p) => p.id === pid) ?? parts[0];
   const [visitIdx, setVisitIdx] = useState(part.visits.length - 1);
   const visit = part.visits[Math.min(visitIdx, part.visits.length - 1)];
@@ -41,7 +41,7 @@ export default function Simulator({ site }) {
       abortRef.current?.abort(); const ac = new AbortController(); abortRef.current = ac;
       try {
         const r = await fetch("/api/simulate", { method: "POST", headers: { "Content-Type": "application/json" }, signal: ac.signal,
-          body: JSON.stringify({ participant_id: part.id, pair_index: visit.pairIndex, ...vals }) });
+          body: JSON.stringify({ participant_id: part.id, pair_index: visit.pairIndex, overrides: vals }) });
         if (r.ok) ui.set({ sim: await r.json() });
       } catch (e) { if (e.name !== "AbortError") setOnline(false); }
     }, 110);
@@ -50,7 +50,7 @@ export default function Simulator({ site }) {
 
   const sorted = useMemo(() => [...parts].sort((a, b) => a.dx.localeCompare(b.dx) || a.id.localeCompare(b.id)), [parts]);
   const show = sim && sim.participantId === part.id ? sim : baselineFrom(visit, part.id);
-  const gate = show.c3.gate;
+  const drivers = show.c2 ?? DRIVERS_OFF;
 
   return (
     <div className="sim-card" data-lenis-prevent>
@@ -64,20 +64,19 @@ export default function Simulator({ site }) {
         </label>
         <label style={{ display: "grid", gap: 6 }}>Visit
           <select value={visitIdx} onChange={(e) => setVisitIdx(Number(e.target.value))}>
-            {part.visits.map((v, i) => <option key={v.pairIndex} value={i}>{v.indexDate} · next in {v.elapsedDays} d</option>)}
+            {part.visits.map((v, i) => <option key={v.pairIndex} value={i}>Day {v.indexDay} · next in {v.elapsedDays} d</option>)}
           </select>
         </label>
       </div>
 
-      {SLIDERS.map((k) => {
-        const r = ranges[k];
+      {Object.entries(schema).map(([k, s]) => {
         const v = vals[k];
-        const lo = Math.min(r.min, visit.features[k]), hi = Math.max(r.max, visit.features[k]);
+        const lo = Math.min(s.uiMin, visit.features[k]), hi = Math.max(s.uiMax, visit.features[k]);
         return (
           <div key={k}>
-            <label htmlFor={`s-${k}`}><span>{copy.sliders[k]}</span><span className="num">{k === "current_fc" ? fmtFc(log2fc(v)) : `log10 ${signed(v)}`}</span></label>
-            <input id={`s-${k}`} type="range" min={lo} max={hi} step={(hi - lo) / 200} value={v} disabled={!online}
-              aria-describedby="sim-caveat" onChange={(e) => setVals((s) => ({ ...s, [k]: Number(e.target.value) }))} />
+            <label htmlFor={`s-${k}`}><span>{s.label}</span><span className="num">{fmtSlider(k, v)}</span></label>
+            <input id={`s-${k}`} type="range" min={Math.max(s.min, lo)} max={Math.min(s.max, hi)} step={k === "elapsed_days" ? 1 : (hi - lo) / 200}
+              value={v} disabled={!online} aria-describedby="sim-caveat" onChange={(e) => setVals((st) => ({ ...st, [k]: Number(e.target.value) }))} />
           </div>
         );
       })}
@@ -85,10 +84,12 @@ export default function Simulator({ site }) {
 
       <dl className="sim-out" aria-live="polite">
         <div className="o"><dt>{copy.outputs.c1}</dt><dd><span className="big num">{fmtFc(show.c1.fcUgG)}</span><br /><span className="num">log10(FC+1) = {show.c1.yHat.toFixed(3)}; measured next visit {fmtFc(log2fc(show.c1.observedFutureLog))}</span></dd></div>
-        <div className="o"><dt>{copy.outputs.c3}</dt><dd className="num">{fmtFc(show.c3.loUgG)} to {fmtFc(show.c3.hiUgG)} <span className="gate" data-tier={gate.tier}>{GATE[gate.tier] ?? gate.tier}</span></dd></div>
-        <div className="o"><dt>{copy.outputs.c2}</dt><dd><ul className="drivers">{show.c2.drivers.slice(0, 4).map((d) => <li key={d.feature}><span>{d.label}</span><span className="num">{d.contribution > 0 ? "+" : ""}{signed(d.contribution, 3)}</span></li>)}</ul></dd></div>
-        <div className="o c4"><dt>{copy.outputs.c4}</dt><dd>{copy.c4Placeholder}<ul>{copy.c4Planned.map((x) => <li key={x}>{x}</li>)}</ul></dd></div>
+        <div className="o"><dt>{copy.outputs.c3}</dt><dd className="num">{fmtFc(show.c3.loUgG)} to {fmtFc(show.c3.hiUgG)}{show.c3.spans50and250 && <><br /><span className="small">{copy.spans}</span></>}</dd></div>
+        {drivers.available && drivers.drivers && (
+          <div className="o"><dt>{copy.outputs.c2}</dt><dd><ul className="drivers">{drivers.drivers.slice(0, 4).map((d) => <li key={d.feature}><span>{d.label}</span><span className="num">{d.contribution.toFixed(3)}</span></li>)}</ul></dd></div>
+        )}
       </dl>
+      {!drivers.available && <p className="sim-note">{drivers.reason}</p>}
       <p id="sim-caveat" className="sim-note">{online === false ? copy.offline + " " : ""}{copy.caveat}</p>
     </div>
   );

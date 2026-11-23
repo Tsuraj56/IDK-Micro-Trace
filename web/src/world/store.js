@@ -20,11 +20,11 @@ export const motionPref = {
 /* UI state shared by DOM and 3D (low frequency). */
 let state = {
   chapter: 0,
-  subtype: "current",    // current | pooled | CD | UC | attention
-  uMode: "U1",           // U1 | U2
+  subtype: "scan",       // scan | fragile | replication
+  uMode: "U0",           // U0 | U2 (U2 only when the export carries it)
   u3: false,
   acc: 0.5,              // U3 acceptance target (share of forecasts kept)
-  safety: "arena",       // arena | flare | abstain
+  safety: "coverage",    // coverage | strata | width
   quality: 0,            // index into quality TIERS
   sim: null,             // latest simulator response (or static baseline)
   simParticipant: null,

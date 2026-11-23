@@ -5,10 +5,10 @@ import { useGLTF, Html } from "@react-three/drei";
 import { world } from "../director";
 import { SETS } from "../chapters";
 import { PALETTE, filamentMaterial, patchMucosa, patchVilli, syncFog } from "../materials";
-import { getSiteData, fc2log } from "../data";
+import { getSiteData, fc2log, boardModels } from "../data";
 import { rig, ui, useUI } from "../store";
 import { TIERS } from "../quality";
-import { board as boardCopy } from "../../content/story";
+import { board as boardSpec } from "../../content/story";
 
 const H = (y) => 1.15 + y * 0.82;          // log10(FC+1) -> height above the mucosa
 const X0 = -6.2, X1 = 5.4, ZR = -1.9;      // trajectory runs from the ileal villi to the colonic crypts
@@ -77,13 +77,15 @@ function Trajectory({ visits, override, visibleWhen }) {
   );
 }
 
-/* C1 scoreboard: one giant villus per model, its height the 5-fold MAE (shorter is better), on the crypt plain. */
-const PILLAR_K = 6.2, PX0 = -0.55, PSTEP = 0.98, PZ = 1.3;
-function Pillars({ villusGeometry, floor }) {
+/* C1 scoreboard: one giant villus per model, its height the pooled out-of-fold MAE (shorter is better), on the
+ * crypt plain. The row spans PSPAN units whatever the number of models in story.js `board.models`; the board
+ * camera frames x -0.55..6.3. */
+const PILLAR_K = 6.2, PX0 = -0.55, PSPAN = 6.86, PZ = 1.3;
+function Pillars({ villusGeometry, floor, models }) {
   const group = useRef();
   const labels = useRef([]);
   const scene = useThree((s) => s.scene);
-  const models = boardCopy.models;
+  const PSTEP = models.length > 1 ? PSPAN / (models.length - 1) : 0;
   const items = useMemo(() => {
     const ray = new THREE.Raycaster();
     return models.map((m, k) => {
@@ -94,13 +96,13 @@ function Pillars({ villusGeometry, floor }) {
       const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0, emissive: color, emissiveIntensity: m.ours ? 0.55 : m.ref ? 0.25 : 0.08 });
       return { ...m, x, y: y - 0.05, h: m.mae * PILLAR_K, mat };
     });
-  }, [models, floor]);
+  }, [models, floor, PSTEP]);
   const line = useMemo(() => {
     const ref = items.find((m) => m.ref); if (!ref) return null;
     const y = Math.max(...items.map((m) => m.y)) + ref.h;
     const pts = [new THREE.Vector3(PX0 - 0.6, y, PZ), new THREE.Vector3(PX0 + (items.length - 1) * PSTEP + 0.6, y, PZ)];
     return { g: new THREE.TubeGeometry(new THREE.LineCurve3(pts[0], pts[1]), 8, 0.014, 6, false), m: filamentMaterial({ color: PALETTE.bone, intensity: 1.4 }) };
-  }, [items]);
+  }, [items, PSTEP]);
   const rise = useRef(0);
   useFrame((state, dt) => {
     rise.current = THREE.MathUtils.damp(rise.current, world.ch.board, 3.2, dt);
@@ -165,6 +167,7 @@ export function MucosaSet() {
   useEffect(() => { if (parts.villi) parts.villi.count = Math.floor(parts.villi.userData.full * villiShare); }, [parts, villiShare]);
 
   const featured = site?.featured;
+  const models = useMemo(() => (site ? boardModels(site, boardSpec) : null), [site]);
   const simVisits = useMemo(() => {
     const p = site?.simulator.participants.find((x) => x.id === simPid);
     if (!p) return null;
@@ -191,7 +194,7 @@ export function MucosaSet() {
       <primitive object={scene} />
       {featured && <Trajectory visits={featured.visits} visibleWhen={() => 1 - world.ch.inflamDriven} />}
       {simVisits && <Trajectory visits={simVisits} override={override} visibleWhen={() => world.ch.inflamDriven} />}
-      {parts.villi && <Pillars villusGeometry={parts.villi.geometry} floor={parts.floor} />}
+      {parts.villi && models && <Pillars villusGeometry={parts.villi.geometry} floor={parts.floor} models={models} />}
     </group>
   );
 }

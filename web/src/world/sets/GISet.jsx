@@ -17,7 +17,7 @@ const TRANSIT = [
 ].map((p) => new THREE.Vector3(...p));
 export const transitCurve = new THREE.CatmullRomCurve3(TRANSIT, false, "centripetal", 0.5);
 
-const ROUTE = { CD: [0.0, 0.6], UC: [0.4, 1.0], nonIBD: [0.0, 1.0] };
+const ROUTE = { CD: [0.0, 0.6], UC: [0.4, 1.0] };
 const SEGMENT_DX = { small_ileum_terminal: "CD", colon_cecum: "CD", colon_appendix: "CD", colon_rectum: "UC", colon_descending: "UC" };
 /* Semi-transparent serosa with a fresnel rim: the silhouette reads against the dark ground and the cohort threads
  * stay visible inside the lumen, without the cost of a transmission pass. */
@@ -40,7 +40,8 @@ function buildThreads(threads) {
   const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
   const geoms = [];
   threads.forEach((th, i) => {
-    const [u0, u1] = ROUTE[th.dx] ?? ROUTE.nonIBD;
+    if (!ROUTE[th.dx]) throw new Error(`unexpected diagnosis ${th.dx} in cohort threads`);
+    const [u0, u1] = ROUTE[th.dx];
     const phi = rnd(i, 1) * Math.PI * 2, r = 0.04 + rnd(i, 2) * 0.1, twist = 1.5 + rnd(i, 3) * 2;
     const pts = [];
     const start = transitCurve.getPoint(u0);
