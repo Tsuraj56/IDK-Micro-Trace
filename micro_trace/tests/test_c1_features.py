@@ -361,23 +361,23 @@ def test_c1_real_run_artifacts_on_disk():
     assert not ts_str.endswith(".000000+00:00"), f"Timestamp {ts_str} appears fabricated with .000000 microseconds"
 
     # Exact cohort numbers
-    assert audit_data["total_consecutive_pairs"] == 445
-    assert audit_data["dev_pairs"] == 371
-    assert audit_data["test_pairs"] == 74
-    assert audit_data["total_unique_participants"] == 93
-    assert audit_data["dev_unique_participants"] == 75
-    assert audit_data["test_unique_participants"] == 18
+    assert audit_data["total_consecutive_pairs"] == 341
+    assert audit_data["ibd_only_primary"] is True
+    assert audit_data["dev_pairs"] == 286
+    assert audit_data["test_pairs"] == 55
+    assert audit_data["total_unique_participants"] == 69
+    assert audit_data["dev_unique_participants"] == 56
+    assert audit_data["test_unique_participants"] == 13
 
     # Exact arm feature dimensions
     expected_dims = {
-        "M0": 2,
-        "M1": 29,
-        "M2": 158,
-        "M3": 396,
-        "M4": 524,
-        "M5": 646,
-        "B3": 130,
-        "B4": 368,
+        "M1": 30,
+        "M1+seq": 34,
+        "M1_traj": 61,
+        "M2": 156,
+        "M3": 397,
+        "M4": 522,
+        "M5": 652,
     }
     assert audit_data["arms_feature_dimensions"] == expected_dims
 
@@ -385,16 +385,16 @@ def test_c1_real_run_artifacts_on_disk():
     assert audit_data["prevalence_filtering_threshold"] == 0.10
     assert audit_data["metaphlan3_species_total"] == 578
     assert audit_data["metaphlan3_genus_total"] == 187
-    assert audit_data["dev_prevalence_retained_species"] == 120
+    assert audit_data["dev_prevalence_retained_species"] == 119
     assert audit_data["humann3_pathways_unstratified_total"] == 476
     assert audit_data["dev_prevalence_retained_pathways"] == 361
 
     # 5-fold cross-validation retained counts
     assert audit_data["5fold_retained_species_counts"] == {
-        "fold_0": 122, "fold_1": 121, "fold_2": 124, "fold_3": 121, "fold_4": 122,
+        "fold_0": 120, "fold_1": 119, "fold_2": 119, "fold_3": 121, "fold_4": 116,
     }
     assert audit_data["5fold_retained_pathway_counts"] == {
-        "fold_0": 363, "fold_1": 360, "fold_2": 363, "fold_3": 358, "fold_4": 361,
+        "fold_0": 361, "fold_1": 360, "fold_2": 366, "fold_3": 363, "fold_4": 361,
     }
 
     # Leakage verification flags
@@ -407,17 +407,13 @@ def test_c1_real_run_artifacts_on_disk():
 
     # MicroTrace-Attn sequence tensors
     assert audit_data["microtrace_attn_sequence_tensors"]["max_seq_len"] == 25
-    assert audit_data["microtrace_attn_sequence_tensors"]["d_seq"] == 15
-    assert audit_data["microtrace_attn_sequence_tensors"]["d_anchor"] == 6
+    assert audit_data["microtrace_attn_sequence_tensors"]["d_seq"] == 16
+    assert audit_data["microtrace_attn_sequence_tensors"]["d_anchor"] == 5
     assert audit_data["microtrace_attn_sequence_tensors"]["strictly_causal_temporal_deltas"] is True
     assert audit_data["microtrace_attn_sequence_tensors"]["seq_time_deltas_min_days"] >= 0.0
 
 
 @pytest.mark.requires_raw_data
-@pytest.mark.xfail(
-    reason="reports/c1 still hold v1 guild artifacts until T-2.9 regenerates them (ADR-017)",
-    strict=False,
-)
 def test_c1_guild_artifacts_match_v2_allowlist():
     """On-disk audit/definitions must describe the v2 allowlist (members from guilds_v2.yaml)."""
     cfg = default_guilds_cfg()

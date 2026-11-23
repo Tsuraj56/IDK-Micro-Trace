@@ -1735,6 +1735,9 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
         raise FileNotFoundError(f"Cohort table missing: {cohort_path}")
     pairs_df = pd.read_csv(cohort_path)
 
+    ibd_only = bool(cfg["analysis"]["ibd_only_primary"])  # Amendment 1 §2.4: IBD-only primary
+    if ibd_only:
+        pairs_df = pairs_df[pairs_df["diagnosis"].isin(["CD", "UC"])].copy()
     dev_pairs = pairs_df[pairs_df["partition"] == "dev"].copy()
     test_pairs = pairs_df[pairs_df["partition"] == "test"].copy()
 
@@ -1764,7 +1767,7 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
     # 6. Fit & Transform across all arms on Development set
     arm_dims: dict[str, int] = {}
     for arm in ["M1", "M1+seq", "M1_traj", "M2", "M3", "M4", "M5"]:
-        pipe = C1FeaturePipeline(arm=arm, prevalence_threshold=0.10, guilds_cfg=guilds_cfg)
+        pipe = C1FeaturePipeline(arm=arm, prevalence_threshold=0.10, ibd_only=ibd_only, guilds_cfg=guilds_cfg)
         pipe.fit(dev_pairs, visit_store_df, omics_dict)
         X_dev, dev_feats = pipe.transform(dev_pairs, visit_store_df, omics_dict)
         X_test, test_feats = pipe.transform(test_pairs, visit_store_df, omics_dict)
@@ -1800,6 +1803,7 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
         "execution_timestamp": datetime.now(timezone.utc).isoformat(),
         "cohort_scope": "Phase P1 (C1: Future FC Prediction) Train-Only Feature Engineering & Trajectory Engine",
         "total_consecutive_pairs": len(pairs_df),
+        "ibd_only_primary": ibd_only,
         "dev_pairs": len(dev_pairs),
         "test_pairs": len(test_pairs),
         "total_unique_participants": int(pairs_df["participant_id"].nunique()),
