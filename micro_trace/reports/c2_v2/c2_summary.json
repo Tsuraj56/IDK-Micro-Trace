@@ -1,0 +1,2400 @@
+{
+  "cohort": {
+    "CD": 34,
+    "UC": 22,
+    "participants": 56,
+    "visits": 317,
+    "visits_by_diagnosis": {
+      "CD": 196,
+      "UC": 121
+    }
+  },
+  "created_at": "2026-11-23T07:56:04+00:00",
+  "dropped_features": {
+    "guild": [
+      {
+        "feature": "fguild_sulfur_h2s_log",
+        "prevalence": 0.022082018927444796
+      }
+    ],
+    "pathway": [
+      {
+        "feature": "3-HYDROXYPHENYLACETATE-DEGRADATION-PWY: 4-hydroxyphenylacetate degradation",
+        "prevalence": 0.09779179810725552
+      },
+      {
+        "feature": "7ALPHADEHYDROX-PWY: cholate degradation (bacteria, anaerobic)",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "AEROBACTINSYN-PWY: aerobactin biosynthesis",
+        "prevalence": 0.04416403785488959
+      },
+      {
+        "feature": "CATECHOL-ORTHO-CLEAVAGE-PWY: catechol degradation to &beta;-ketoadipate",
+        "prevalence": 0.056782334384858045
+      },
+      {
+        "feature": "CODH-PWY: reductive acetyl coenzyme A pathway",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "CRNFORCAT-PWY: creatinine degradation I",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "DENITRIFICATION-PWY: nitrate reduction I (denitrification)",
+        "prevalence": 0.056782334384858045
+      },
+      {
+        "feature": "DHGLUCONATE-PYR-CAT-PWY: glucose degradation (oxidative)",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "LIPASYN-PWY: phospholipases",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "METHANOGENESIS-PWY: methanogenesis from H2 and CO2",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "P125-PWY: superpathway of (R,R)-butanediol biosynthesis",
+        "prevalence": 0.07570977917981073
+      },
+      {
+        "feature": "P165-PWY: superpathway of purines degradation in plants",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "P241-PWY: coenzyme B biosynthesis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "P562-PWY: myo-inositol degradation I",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "P621-PWY: nylon-6 oligomer degradation",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "PHOTOALL-PWY: oxygenic photosynthesis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PROPFERM-PWY: L-alanine fermentation to propanoate and acetate",
+        "prevalence": 0.05362776025236593
+      },
+      {
+        "feature": "PROTOCATECHUATE-ORTHO-CLEAVAGE-PWY: protocatechuate degradation II (ortho-cleavage pathway)",
+        "prevalence": 0.08832807570977919
+      },
+      {
+        "feature": "PWY-101: photosynthesis light reactions",
+        "prevalence": 0.04416403785488959
+      },
+      {
+        "feature": "PWY-1501: mandelate degradation I",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-1541: superpathway of taurine degradation",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "PWY-1622: formaldehyde assimilation I (serine pathway)",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "PWY-181: photorespiration",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "PWY-2221: Entner-Doudoroff pathway III (semi-phosphorylative)",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "PWY-3801: sucrose degradation II (sucrose synthase)",
+        "prevalence": 0.04416403785488959
+      },
+      {
+        "feature": "PWY-4321: L-glutamate degradation IV",
+        "prevalence": 0.05362776025236593
+      },
+      {
+        "feature": "PWY-4361: S-methyl-5-thio-&alpha;-D-ribose 1-phosphate degradation",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "PWY-4722: creatinine degradation II",
+        "prevalence": 0.031545741324921134
+      },
+      {
+        "feature": "PWY-5004: superpathway of L-citrulline metabolism",
+        "prevalence": 0.050473186119873815
+      },
+      {
+        "feature": "PWY-5028: L-histidine degradation II",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "PWY-5044: purine nucleotides degradation I (plants)",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-5055: nicotinate degradation III",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "PWY-5101: L-isoleucine biosynthesis II",
+        "prevalence": 0.031545741324921134
+      },
+      {
+        "feature": "PWY-5178: toluene degradation IV (aerobic) (via catechol)",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-5180: toluene degradation I (aerobic) (via o-cresol)",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-5181: toluene degradation III (aerobic) (via p-cresol)",
+        "prevalence": 0.0473186119873817
+      },
+      {
+        "feature": "PWY-5182: toluene degradation II (aerobic) (via 4-methylcatechol)",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-5198: factor 420 biosynthesis",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-5265: peptidoglycan biosynthesis II (staphylococci)",
+        "prevalence": 0.056782334384858045
+      },
+      {
+        "feature": "PWY-5392: reductive TCA cycle II",
+        "prevalence": 0.07255520504731862
+      },
+      {
+        "feature": "PWY-5415: catechol degradation I (meta-cleavage pathway)",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "PWY-5417: catechol degradation III (ortho-cleavage pathway)",
+        "prevalence": 0.050473186119873815
+      },
+      {
+        "feature": "PWY-5419: catechol degradation to 2-oxopent-4-enoate II",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-5420: catechol degradation II (meta-cleavage pathway)",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-5431: aromatic compounds degradation via &beta;-ketoadipate",
+        "prevalence": 0.050473186119873815
+      },
+      {
+        "feature": "PWY-5509: adenosylcobalamin biosynthesis from cobyrinate a,c-diamide I",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "PWY-5514: UDP-N-acetyl-D-galactosamine biosynthesis II",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "PWY-5534: propylene degradation",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "PWY-5647: 2-nitrobenzoate degradation I",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-5654: 2-amino-3-carboxymuconate semialdehyde degradation to 2-oxopentenoate",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "PWY-5754: 4-hydroxybenzoate biosynthesis I (eukaryotes)",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "PWY-5910: superpathway of geranylgeranyldiphosphate biosynthesis I (via mevalonate)",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "PWY-5994: palmitate biosynthesis I (animals and fungi)",
+        "prevalence": 0.03785488958990536
+      },
+      {
+        "feature": "PWY-6071: superpathway of phenylethylamine degradation",
+        "prevalence": 0.050473186119873815
+      },
+      {
+        "feature": "PWY-6107: chlorosalicylate degradation",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-6138: CMP-N-acetylneuraminate biosynthesis I (eukaryotes)",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-6145: superpathway of sialic acids and CMP-sialic acids biosynthesis",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-6165: chorismate biosynthesis II (archaea)",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-6167: flavin biosynthesis II (archaea)",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-6174: mevalonate pathway II (archaea)",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-6182: superpathway of salicylate degradation",
+        "prevalence": 0.031545741324921134
+      },
+      {
+        "feature": "PWY-6185: 4-methylcatechol degradation (ortho cleavage)",
+        "prevalence": 0.04100946372239748
+      },
+      {
+        "feature": "PWY-6210: 2-aminophenol degradation",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "PWY-6215: 4-chlorobenzoate degradation",
+        "prevalence": 0.04416403785488959
+      },
+      {
+        "feature": "PWY-6269: adenosylcobalamin salvage from cobinamide II",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "PWY-6307: L-tryptophan degradation X (mammalian, via tryptamine)",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "PWY-6313: serotonin degradation",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "PWY-6344: L-ornithine degradation II (Stickland reaction)",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-6349: CDP-archaeol biosynthesis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-6396: superpathway of 2,3-butanediol biosynthesis",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "PWY-6435: 4-hydroxybenzoate biosynthesis V",
+        "prevalence": 0.05362776025236593
+      },
+      {
+        "feature": "PWY-6467: Kdo transfer to lipid IVA III (Chlamydia)",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "PWY-6562: norspermidine biosynthesis",
+        "prevalence": 0.056782334384858045
+      },
+      {
+        "feature": "PWY-6596: adenosine nucleotides degradation I",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-6641: superpathway of sulfolactate degradation",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "PWY-6660: 2-heptyl-3-hydroxy-4(1H)-quinolone biosynthesis",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-6662: superpathway of quinolone and alkylquinolone biosynthesis",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-6748: nitrate reduction VII (denitrification)",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-6785: hydrogen production VIII",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "PWY-6906: chitin derivatives degradation",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "PWY-6992: 1,5-anhydrofructose degradation",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-7031: protein N-glycosylation (bacterial)",
+        "prevalence": 0.04100946372239748
+      },
+      {
+        "feature": "PWY-7039: phosphatidate metabolism, as a signaling molecule",
+        "prevalence": 0.08832807570977919
+      },
+      {
+        "feature": "PWY-7118: chitin degradation to ethanol",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-7165: L-ascorbate biosynthesis VI (engineered pathway)",
+        "prevalence": 0.0473186119873817
+      },
+      {
+        "feature": "PWY-7200: superpathway of pyrimidine deoxyribonucleoside salvage",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "PWY-7218: photosynthetic 3-hydroxybutanoate biosynthesis (engineered)",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-7245: superpathway NAD/NADP - NADH/NADPH interconversion (yeast)",
+        "prevalence": 0.031545741324921134
+      },
+      {
+        "feature": "PWY-7268: NAD/NADP-NADH/NADPH cytosolic interconversion (yeast)",
+        "prevalence": 0.03470031545741325
+      },
+      {
+        "feature": "PWY-7286: 7-(3-amino-3-carboxypropyl)-wyosine biosynthesis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-7290: Escherichia coli serotype O86 O-antigen biosynthesis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-7294: xylose degradation IV",
+        "prevalence": 0.05362776025236593
+      },
+      {
+        "feature": "PWY-7317: superpathway of dTDP-glucose-derived O-antigen building blocks biosynthesis",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-7345: superpathway of anaerobic sucrose degradation",
+        "prevalence": 0.04416403785488959
+      },
+      {
+        "feature": "PWY-7374: 1,4-dihydroxy-6-naphthoate biosynthesis I",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-7384: anaerobic energy metabolism (invertebrates, mitochondrial)",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "PWY-7389: superpathway of anaerobic energy metabolism (invertebrates)",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-7391: isoprene biosynthesis II (engineered)",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-7399: methylphosphonate degradation II",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "PWY-7409: phospholipid remodeling (phosphatidylethanolamine, yeast)",
+        "prevalence": 0.08517350157728706
+      },
+      {
+        "feature": "PWY-7431: aromatic biogenic amine degradation (bacteria)",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "PWY-7527: L-methionine salvage cycle III",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "PWY-7528: L-methionine salvage cycle I (bacteria and plants)",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY-7616: methanol oxidation to carbon dioxide",
+        "prevalence": 0.0914826498422713
+      },
+      {
+        "feature": "PWY-922: mevalonate pathway I",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "PWY0-321: phenylacetate degradation I (aerobic)",
+        "prevalence": 0.050473186119873815
+      },
+      {
+        "feature": "PWY1G-0: mycothiol biosynthesis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "PWY3DJ-35471: L-ascorbate biosynthesis IV",
+        "prevalence": 0.0946372239747634
+      },
+      {
+        "feature": "PWY3O-1109: superpathway of 4-hydroxybenzoate biosynthesis (yeast)",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "PWY5F9-12: biphenyl degradation",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "PWY66-388: fatty acid &alpha;-oxidation III",
+        "prevalence": 0.06624605678233439
+      },
+      {
+        "feature": "TYRFUMCAT-PWY: L-tyrosine degradation I",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "UDPNACETYLGALSYN-PWY: UDP-N-acetyl-D-glucosamine biosynthesis II",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "URSIN-PWY: ureide biosynthesis",
+        "prevalence": 0.03785488958990536
+      },
+      {
+        "feature": "VALDEG-PWY: L-valine degradation I",
+        "prevalence": 0.006309148264984227
+      }
+    ],
+    "species": [
+      {
+        "feature": "k__Archaea|p__Euryarchaeota|c__Methanobacteria|o__Methanobacteriales|f__Methanobacteriaceae|g__Methanobrevibacter|s__Methanobrevibacter_smithii",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Archaea|p__Euryarchaeota|c__Thermoplasmata|o__Methanomassiliicoccales|f__Methanomassiliicoccaceae|g__Methanomassiliicoccus|s__Candidatus_Methanomassiliicoccus_intestinalis",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Actinobaculum|s__Actinobaculum_sp_oral_taxon_183",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Actinomyces|s__Actinomyces_europaeus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Actinomyces|s__Actinomyces_graevenitzii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Actinomyces|s__Actinomyces_odontolyticus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Actinomyces|s__Actinomyces_sp_HMSC035G02",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Actinomyces|s__Actinomyces_sp_HPA0247",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Actinomyces|s__Actinomyces_sp_ICM47",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Actinomyces|s__Actinomyces_sp_oral_taxon_180",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Actinomyces|s__Actinomyces_sp_oral_taxon_181",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Actinomyces|s__Actinomyces_turicensis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Actinomyces|s__Actinomyces_urogenitalis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Actinotignum|s__Actinotignum_timonense",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Actinomycetales|f__Actinomycetaceae|g__Varibaculum|s__Varibaculum_cambriense",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Aeriscardovia|s__Aeriscardovia_aeriphila",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Alloscardovia|s__Alloscardovia_omnicolens",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_angulatum",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_animalis",
+        "prevalence": 0.04100946372239748
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_asteroides",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_breve",
+        "prevalence": 0.056782334384858045
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_catenulatum",
+        "prevalence": 0.06309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_dentium",
+        "prevalence": 0.04416403785488959
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_gallinarum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_pseudolongum",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_pullorum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_saeculare",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Scardovia|s__Scardovia_wiggsiae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Corynebacteriales|f__Corynebacteriaceae|g__Corynebacterium|s__Corynebacterium_accolens",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Corynebacteriales|f__Corynebacteriaceae|g__Corynebacterium|s__Corynebacterium_amycolatum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Corynebacteriales|f__Corynebacteriaceae|g__Corynebacterium|s__Corynebacterium_kroppenstedtii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Corynebacteriales|f__Corynebacteriaceae|g__Corynebacterium|s__Corynebacterium_matruchotii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Corynebacteriales|f__Corynebacteriaceae|g__Corynebacterium|s__Corynebacterium_oculi",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Corynebacteriales|f__Corynebacteriales_unclassified|g__Lawsonella|s__Lawsonella_clevelandensis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Micrococcales|f__Microbacteriaceae|g__Frigoribacterium|s__Frigoribacterium_sp_Leaf8",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Micrococcales|f__Micrococcaceae|g__Kocuria|s__Kocuria_palustris",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Micrococcales|f__Micrococcaceae|g__Micrococcus|s__Micrococcus_aloeverae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Micrococcales|f__Micrococcaceae|g__Micrococcus|s__Micrococcus_luteus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Micrococcales|f__Micrococcaceae|g__Micrococcus|s__Micrococcus_lylae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Micrococcales|f__Micrococcaceae|g__Rothia|s__Rothia_mucilaginosa",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Propionibacteriales|f__Propionibacteriaceae|g__Cutibacterium|s__Cutibacterium_acnes",
+        "prevalence": 0.07255520504731862
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Atopobiaceae|g__Atopobium|s__Atopobium_deltae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Atopobiaceae|g__Atopobium|s__Atopobium_minutum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Atopobiaceae|g__Atopobium|s__Atopobium_parvulum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Atopobiaceae|g__Atopobium|s__Atopobium_rimae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Atopobiaceae|g__Atopobium|s__Atopobium_vaginae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Atopobiaceae|g__Olsenella|s__Olsenella_scatoligenes",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Coriobacteriaceae|g__Collinsella|s__Collinsella_intestinalis",
+        "prevalence": 0.0914826498422713
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Coriobacteriaceae|g__Enorma|s__Enorma_massiliensis",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Coriobacteriaceae|g__Enorma|s__[Collinsella]_massiliensis",
+        "prevalence": 0.04100946372239748
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Eggerthellales|f__Eggerthellaceae|g__Adlercreutzia|s__Adlercreutzia_equolifaciens",
+        "prevalence": 0.050473186119873815
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Eggerthellales|f__Eggerthellaceae|g__Asaccharobacter|s__Asaccharobacter_celatus",
+        "prevalence": 0.05362776025236593
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Eggerthellales|f__Eggerthellaceae|g__Enterorhabdus|s__Enterorhabdus_caecimuris",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Eggerthellales|f__Eggerthellaceae|g__Gordonibacter|s__Gordonibacter_pamelaeae",
+        "prevalence": 0.07255520504731862
+      },
+      {
+        "feature": "k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Eggerthellales|f__Eggerthellaceae|g__Slackia|s__Slackia_isoflavoniconvertens",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidetes_unclassified|o__Bacteroidetes_unclassified|f__Bacteroidetes_unclassified|g__Bacteroidetes_unclassified|s__Bacteroidetes_oral_taxon_274",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_clarus",
+        "prevalence": 0.03785488958990536
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_coprocola",
+        "prevalence": 0.056782334384858045
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_eggerthii",
+        "prevalence": 0.08201892744479496
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_faecis_CAG_32",
+        "prevalence": 0.08517350157728706
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_fluxus",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_galacturonicus",
+        "prevalence": 0.04100946372239748
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_nordii",
+        "prevalence": 0.0473186119873817
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_oleiciplenus",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_plebeius",
+        "prevalence": 0.06309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_sartorii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_sp_43_108",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_sp_CAG_144",
+        "prevalence": 0.05993690851735016
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_sp_CAG_530",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_sp_CAG_598",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_sp_CAG_633",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_sp_CAG_661",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_sp_D2",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_sp_OM08_11",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_stercorirosoris",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidales_unclassified|g__Bacteroidales_unclassified|s__Bacteroidales_bacterium_KA00251",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Barnesiellaceae|g__Coprobacter|s__Coprobacter_fastidiosus",
+        "prevalence": 0.07886435331230283
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Barnesiellaceae|g__Coprobacter|s__Coprobacter_secundus",
+        "prevalence": 0.0473186119873817
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Barnesiellaceae|g__Coprobacter|s__Coprobacter_sp",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Dysgonamonadaceae|g__Dysgonomonas|s__Dysgonomonas_gadei",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Dysgonamonadaceae|g__Dysgonomonas|s__Dysgonomonas_mossii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Dysgonamonadaceae|g__Dysgonomonas|s__Dysgonomonas_sp_37_18",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Odoribacteraceae|g__Odoribacter|s__Odoribacter_laneus",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Porphyromonadaceae|g__Porphyromonas|s__Porphyromonas_asaccharolytica",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Porphyromonadaceae|g__Porphyromonas|s__Porphyromonas_endodontalis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Porphyromonadaceae|g__Porphyromonas|s__Porphyromonas_somerae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Porphyromonadaceae|g__Porphyromonas|s__Porphyromonas_sp_HMSC065F10",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Porphyromonadaceae|g__Porphyromonas|s__Porphyromonas_uenonis",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Porphyromonadaceae|g__Sanguibacteroides|s__Sanguibacteroides_justesenii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Alloprevotella|s__Alloprevotella_tannerae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Paraprevotella|s__Paraprevotella_clara",
+        "prevalence": 0.050473186119873815
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Paraprevotella|s__Paraprevotella_xylaniphila",
+        "prevalence": 0.0914826498422713
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_amnii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_bergensis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_bivia",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_buccae",
+        "prevalence": 0.03470031545741325
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_buccalis",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_colorans",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_corporis",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_dentalis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_denticola",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_disiens",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_histicola",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_intermedia",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_jejuni",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_melaninogenica",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_nigrescens",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_oralis",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_oris",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_pallens",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_salivae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_sp_885",
+        "prevalence": 0.056782334384858045
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_sp_AM42_24",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_sp_CAG_1092",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_sp_CAG_1185",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_sp_CAG_279",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_sp_CAG_520",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_sp_CAG_891",
+        "prevalence": 0.031545741324921134
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_sp_S7_1_8",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_stercorea",
+        "prevalence": 0.04100946372239748
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_timonensis",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_inops",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_onderdonkii",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_timonensis",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Rikenella|s__Rikenella_microfusus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Tannerellaceae|g__Parabacteroides|s__Parabacteroides_goldsteinii",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Tannerellaceae|g__Parabacteroides|s__Parabacteroides_sp_CAG_409",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "k__Bacteria|p__Candidatus_Melainabacteria|c__Candidatus_Melainabacteria_unclassified|o__Candidatus_Gastranaerophilales|f__Candidatus_Gastranaerophilales_unclassified|g__Candidatus_Gastranaerophilales_unclassified|s__Candidatus_Gastranaerophilales_bacterium",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Chlamydiae|c__Chlamydiia|o__Chlamydiales|f__Chlamydiaceae|g__Chlamydia|s__Chlamydia_ibidis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Cyanobacteria|c__Cyanobacteria_unclassified|o__Oscillatoriales|f__Microcoleaceae|g__Arthrospira|s__Arthrospira_platensis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Bacillales|f__Bacillales_unclassified|g__Gemella|s__Gemella_asaccharolytica",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Bacillales|f__Bacillales_unclassified|g__Gemella|s__Gemella_haemolysans",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Bacillales|f__Bacillales_unclassified|g__Gemella|s__Gemella_morbillorum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Bacillales|f__Bacillales_unclassified|g__Gemella|s__Gemella_sanguinis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Bacillales|f__Paenibacillaceae|g__Paenibacillus|s__Paenibacillus_macerans",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Bacillales|f__Staphylococcaceae|g__Staphylococcus|s__Staphylococcus_aureus",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Bacillales|f__Staphylococcaceae|g__Staphylococcus|s__Staphylococcus_epidermidis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Bacillales|f__Staphylococcaceae|g__Staphylococcus|s__Staphylococcus_hominis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Aerococcaceae|g__Abiotrophia|s__Abiotrophia_sp_HMSC24B09",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Carnobacteriaceae|g__Granulicatella|s__Granulicatella_adiacens",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Carnobacteriaceae|g__Granulicatella|s__Granulicatella_elegans",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Bavariicoccus|s__Bavariicoccus_seileri",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_asini",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_avium",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_casseliflavus",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_dispar",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_durans",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_faecalis",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_faecium",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_gallinarum",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_hirae",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_mundtii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_pseudoavium",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_raffinosus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_sp_3H8_DIV0648",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Enterococcaceae|g__Enterococcus|s__Enterococcus_thailandicus",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_acidophilus",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_algidus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_amylovorus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_animalis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_crispatus",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_delbrueckii",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_fermentum",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_gasseri",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_jensenii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_johnsonii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_mucosae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_oris",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_paragasseri",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_plantarum",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_reuteri",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_rhamnosus",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_ruminis",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_sakei",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_salivarius",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_vaccinostercus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_vaginalis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Pediococcus|s__Pediococcus_acidilactici",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Pediococcus|s__Pediococcus_pentosaceus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Sharpea|s__Sharpea_azabuensis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Leuconostocaceae|g__Leuconostoc|s__Leuconostoc_garlicum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Leuconostocaceae|g__Leuconostoc|s__Leuconostoc_lactis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Leuconostocaceae|g__Weissella|s__Weissella_cibaria",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Leuconostocaceae|g__Weissella|s__Weissella_confusa",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Lactococcus|s__Lactococcus_lactis",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Lactococcus|s__Lactococcus_petauri",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Lactococcus|s__Lactococcus_piscium",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_agalactiae",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_anginosus_group",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_australis",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_cristatus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_gordonii",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_infantis",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_lutetiensis",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_macedonicus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_milleri",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_mitis",
+        "prevalence": 0.056782334384858045
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_mutans",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_oralis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_pasteurianus",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_salivarius_CAG_79",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_sanguinis",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_sp_A12",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_sp_F0442",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_sp_M334",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_thermophilus",
+        "prevalence": 0.07886435331230283
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_vestibularis",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Catabacteriaceae|g__Catabacter|s__Catabacter_hongkongensis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Christensenellaceae|g__Christensenella|s__Christensenella_minuta",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Butyricicoccus|s__Butyricicoccus_pullicaecorum",
+        "prevalence": 0.04416403785488959
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Butyribacterium_methylotrophicum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_baratii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_botulinum",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_butyricum",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_cadaveris",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_celatum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_disporicum",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_neonatale",
+        "prevalence": 0.04100946372239748
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_paraputrificum",
+        "prevalence": 0.0473186119873817
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_perfringens",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_7_2_43FAA",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_167",
+        "prevalence": 0.04100946372239748
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_253",
+        "prevalence": 0.031545741324921134
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_299",
+        "prevalence": 0.08517350157728706
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_411",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_413",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_590",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_678",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_964",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_D5",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_MSTE9",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_chh4_2",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sporogenes",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_ventriculi",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Lactonifactor|s__Lactonifactor_longoviformis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_Family_XIII_Incertae_Sedis|g__Clostridiales_Family_XIII_Incertae_Sedis_unclassified|s__Eubacterium_brachy",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_Family_XIII_Incertae_Sedis|g__Clostridiales_Family_XIII_Incertae_Sedis_unclassified|s__Eubacterium_infirmum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_unclassified|g__Clostridiales_unclassified|s__Bacteroides_pectinophilus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_unclassified|g__Clostridiales_unclassified|s__Clostridiales_bacterium_1_7_47FAA",
+        "prevalence": 0.056782334384858045
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_unclassified|g__Clostridiales_unclassified|s__Clostridiales_bacterium_CHKCI006",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Anaerofustis|s__Anaerofustis_stercorihominis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacteriaceae_unclassified|s__Eubacteriaceae_bacterium_CHKCI005",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_coprostanoligenes",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_dolichum_CAG_375",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_limosum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_sp_An11",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_sp_CAG_180",
+        "prevalence": 0.06624605678233439
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_sp_CAG_251",
+        "prevalence": 0.09779179810725552
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_sp_CAG_274",
+        "prevalence": 0.050473186119873815
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_sp_OM08_24",
+        "prevalence": 0.03785488958990536
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Anaerocolumna|s__Anaerocolumna_aminovalerica",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Anaerosporobacter|s__Anaerosporobacter_mobilis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Anaerostipes|s__Anaerostipes_caccae",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Anaerostipes|s__Anaerostipes_sp_494a",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Anaerostipes|s__Anaerostipes_sp_992a",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_coccoides",
+        "prevalence": 0.04100946372239748
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_hansenii",
+        "prevalence": 0.05362776025236593
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_hydrogenotrophica",
+        "prevalence": 0.05993690851735016
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_producta",
+        "prevalence": 0.050473186119873815
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_sp_N6H1_15",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Butyrivibrio|s__Butyrivibrio_crossotus",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Butyrivibrio|s__Butyrivibrio_sp_CAG_318",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Cellulosilyticum|s__Cellulosilyticum_lentocellum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Coprococcus|s__Coprococcus_eutactus",
+        "prevalence": 0.06309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Dorea|s__Dorea_sp_CAG_317",
+        "prevalence": 0.0946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Faecalicatena|s__Faecalicatena_orotica",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_celerecrescens",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_hylemonae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_scindens",
+        "prevalence": 0.05362776025236593
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Lachnoclostridium_sp_An118",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Lachnoclostridium_sp_An131",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Lachnoclostridium_sp_An138",
+        "prevalence": 0.06624605678233439
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Lachnoclostridium_sp_An14",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Lachnoclostridium_sp_An181",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Lachnoclostridium_sp_An298",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnospiraceae_unclassified|s__Lachnospiraceae_bacterium_2_1_46FAA",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnospiraceae_unclassified|s__Lachnospiraceae_bacterium_oral_taxon_096",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Murimonas|s__Murimonas_intestini",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Robinsoniella|s__Robinsoniella_sp_RHS",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_sp_CAG_182",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_sp_CAG_303",
+        "prevalence": 0.03785488958990536
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_sp_CAG_309",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Sellimonas|s__Sellimonas_intestinalis",
+        "prevalence": 0.0946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Shuttleworthia|s__Shuttleworthia_satelles",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Tyzzerella|s__Tyzzerella_nexilis",
+        "prevalence": 0.07886435331230283
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Oscillospiraceae|g__Oscillibacter|s__Oscillibacter_sp_PC13",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Peptococcaceae|g__Peptococcus|s__Peptococcus_niger",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Peptostreptococcaceae|g__Clostridioides|s__Clostridioides_difficile",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Peptostreptococcaceae|g__Peptostreptococcus|s__Peptostreptococcus_anaerobius",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Peptostreptococcaceae|g__Peptostreptococcus|s__Peptostreptococcus_stomatis",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Peptostreptococcaceae|g__Romboutsia|s__Romboutsia_ilealis",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Peptostreptococcaceae|g__Terrisporobacter|s__Terrisporobacter_othiniensis",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Anaerofilum|s__Anaerofilum_sp_An201",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Anaeromassilibacillus|s__Anaeromassilibacillus_sp_An172",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Anaerotruncus|s__Anaerotruncus_sp_CAG_528",
+        "prevalence": 0.031545741324921134
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Flavonifractor|s__Flavonifractor_sp_An10",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Flavonifractor|s__Flavonifractor_sp_An100",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Flavonifractor|s__Flavonifractor_sp_An306",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Gemmiger|s__Gemmiger_sp_An50",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Gemmiger|s__Gemmiger_sp_An87",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Harryflintia|s__Harryflintia_acetispora",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Pseudoflavonifractor|s__Pseudoflavonifractor_capillosus",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Pseudoflavonifractor|s__Pseudoflavonifractor_sp_An184",
+        "prevalence": 0.050473186119873815
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Pseudoflavonifractor|s__Pseudoflavonifractor_sp_An85",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcaceae_unclassified|s__Clostridium_methylpentosum",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcaceae_unclassified|s__Ruminococcaceae_bacterium_D5",
+        "prevalence": 0.03470031545741325
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_callidus",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_champanellensis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_obeum_CAG_39",
+        "prevalence": 0.05362776025236593
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_sp_CAG_330",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_sp_CAG_403",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_sp_CAG_488",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_sp_CAG_563",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Absiella|s__Absiella_dolichum",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Bulleidia|s__Bulleidia_extructa",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Candidatus_Stoquefichus|s__Candidatus_Stoquefichus_sp_KLE1796",
+        "prevalence": 0.06309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Catenibacterium|s__Catenibacterium_mitsuokai",
+        "prevalence": 0.050473186119873815
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Coprobacillus|s__Coprobacillus_cateniformis",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Erysipelothrix|s__Erysipelothrix_larvae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Faecalicoccus|s__Faecalicoccus_pleomorphus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Faecalitalea|s__Faecalitalea_cylindroides",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Holdemanella|s__Holdemanella_biformis",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Massiliomicrobiota|s__Massiliomicrobiota_timonensis",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Solobacterium|s__Solobacterium_moorei",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Turicibacter|s__Turicibacter_sanguinis",
+        "prevalence": 0.0694006309148265
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_110",
+        "prevalence": 0.04416403785488959
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_145",
+        "prevalence": 0.04100946372239748
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_170",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_238",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_424",
+        "prevalence": 0.0473186119873817
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_534",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_646",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_95",
+        "prevalence": 0.031545741324921134
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Acidaminococcales|f__Acidaminococcaceae|g__Acidaminococcus|s__Acidaminococcus_intestini",
+        "prevalence": 0.07886435331230283
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Acidaminococcales|f__Acidaminococcaceae|g__Acidaminococcus|s__Acidaminococcus_sp_CAG_542",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Acidaminococcales|f__Acidaminococcaceae|g__Phascolarctobacterium|s__Phascolarctobacterium_sp_CAG_266",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Acidaminococcales|f__Acidaminococcaceae|g__Phascolarctobacterium|s__Phascolarctobacterium_succinatutens",
+        "prevalence": 0.05993690851735016
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Selenomonadales|f__Selenomonadaceae|g__Megamonas|s__Megamonas_funiformis",
+        "prevalence": 0.031545741324921134
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Selenomonadales|f__Selenomonadaceae|g__Megamonas|s__Megamonas_funiformis_CAG_377",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Selenomonadales|f__Selenomonadaceae|g__Megamonas|s__Megamonas_hypermegale",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Selenomonadales|f__Selenomonadaceae|g__Mitsuokella|s__Mitsuokella_jalaludinii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Selenomonadales|f__Selenomonadaceae|g__Mitsuokella|s__Mitsuokella_multacida",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Allisonella|s__Allisonella_histaminiformans",
+        "prevalence": 0.03785488958990536
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Anaeroglobus|s__Anaeroglobus_geminatus",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Dialister|s__Dialister_micraerophilus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Dialister|s__Dialister_pneumosintes",
+        "prevalence": 0.05362776025236593
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Dialister|s__Dialister_sp_CAG_357",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Megasphaera|s__Megasphaera_elsdenii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Megasphaera|s__Megasphaera_micronuciformis",
+        "prevalence": 0.03785488958990536
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Megasphaera|s__Megasphaera_sp_DISK_18",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Megasphaera|s__Megasphaera_sp_MJR8396C",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_rodentium",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_rogosae",
+        "prevalence": 0.031545741324921134
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_seminalis",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_sp_CAG_933",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_tobetsuensis",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Anaerococcus|s__Anaerococcus_lactolyticus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Anaerococcus|s__Anaerococcus_vaginalis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Finegoldia|s__Finegoldia_magna",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Parvimonas|s__Parvimonas_micra",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Parvimonas|s__Parvimonas_sp_KA00067",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Parvimonas|s__Parvimonas_sp_oral_taxon_110",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Parvimonas|s__Parvimonas_sp_oral_taxon_393",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Peptoniphilus|s__Peptoniphilus_coxii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Peptoniphilus|s__Peptoniphilus_duerdenii",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Peptoniphilus|s__Peptoniphilus_harei",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Peptoniphilus|s__Peptoniphilus_lacrimalis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Peptoniphilus|s__Peptoniphilus_sp_BV3C26",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellales|f__Peptoniphilaceae|g__Peptoniphilus|s__Peptoniphilus_sp_HMSC062D09",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Firmicutes|c__Tissierellia|o__Tissierellia_unclassified|f__Tissierellia_unclassified|g__Tissierellia_unclassified|s__Bacteroides_coagulans",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Fusobacteria|c__Fusobacteriia|o__Fusobacteriales|f__Fusobacteriaceae|g__Fusobacterium|s__Fusobacterium_equinum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Fusobacteria|c__Fusobacteriia|o__Fusobacteriales|f__Fusobacteriaceae|g__Fusobacterium|s__Fusobacterium_gonidiaformans",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Fusobacteria|c__Fusobacteriia|o__Fusobacteriales|f__Fusobacteriaceae|g__Fusobacterium|s__Fusobacterium_mortiferum",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Fusobacteria|c__Fusobacteriia|o__Fusobacteriales|f__Fusobacteriaceae|g__Fusobacterium|s__Fusobacterium_naviforme",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Fusobacteria|c__Fusobacteriia|o__Fusobacteriales|f__Fusobacteriaceae|g__Fusobacterium|s__Fusobacterium_nucleatum",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "k__Bacteria|p__Fusobacteria|c__Fusobacteriia|o__Fusobacteriales|f__Fusobacteriaceae|g__Fusobacterium|s__Fusobacterium_periodonticum",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Fusobacteria|c__Fusobacteriia|o__Fusobacteriales|f__Fusobacteriaceae|g__Fusobacterium|s__Fusobacterium_sp_CAG_439",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Fusobacteria|c__Fusobacteriia|o__Fusobacteriales|f__Fusobacteriaceae|g__Fusobacterium|s__Fusobacterium_sp_oral_taxon_370",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Fusobacteria|c__Fusobacteriia|o__Fusobacteriales|f__Fusobacteriaceae|g__Fusobacterium|s__Fusobacterium_ulcerans",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "k__Bacteria|p__Lentisphaerae|c__Lentisphaeria|o__Victivallales|f__Victivallaceae|g__Victivallis|s__Victivallis_vadensis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Alphaproteobacteria|o__Rhodospirillales|f__Rhodospirillales_unclassified|g__Enhydrobacter|s__Enhydrobacter_aerosaccus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Burkholderiales|f__Oxalobacteraceae|g__Oxalobacter|s__Oxalobacter_formigenes",
+        "prevalence": 0.022082018927444796
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Neisseriales|f__Chromobacteriaceae|g__Microvirgula|s__Microvirgula_aerodenitrificans",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Neisseriales|f__Neisseriaceae|g__Eikenella|s__Eikenella_corrodens",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Neisseriales|f__Neisseriaceae|g__Neisseria|s__Neisseria_cinerea",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Neisseriales|f__Neisseriaceae|g__Neisseria|s__Neisseria_flavescens",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Neisseriales|f__Neisseriaceae|g__Neisseria|s__Neisseria_subflava",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Deltaproteobacteria|o__Desulfovibrionales|f__Desulfovibrionaceae|g__Desulfovibrio|s__Desulfovibrio_fairfieldensis",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Deltaproteobacteria|o__Desulfovibrionales|f__Desulfovibrionaceae|g__Desulfovibrio|s__Desulfovibrio_piger",
+        "prevalence": 0.06624605678233439
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Deltaproteobacteria|o__Desulfovibrionales|f__Desulfovibrionaceae|g__Desulfovibrionaceae_unclassified|s__Desulfovibrionaceae_bacterium",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Epsilonproteobacteria|o__Campylobacterales|f__Campylobacteraceae|g__Campylobacter|s__Campylobacter_concisus",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Epsilonproteobacteria|o__Campylobacterales|f__Campylobacteraceae|g__Campylobacter|s__Campylobacter_gracilis",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Epsilonproteobacteria|o__Campylobacterales|f__Campylobacteraceae|g__Campylobacter|s__Campylobacter_hominis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Epsilonproteobacteria|o__Campylobacterales|f__Campylobacteraceae|g__Campylobacter|s__Campylobacter_showae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Epsilonproteobacteria|o__Campylobacterales|f__Campylobacteraceae|g__Campylobacter|s__Campylobacter_upsaliensis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Epsilonproteobacteria|o__Campylobacterales|f__Campylobacteraceae|g__Campylobacter|s__Campylobacter_ureolyticus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Aeromonadales|f__Aeromonadaceae|g__Aeromonas|s__Aeromonas_dhakensis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Aeromonadales|f__Aeromonadaceae|g__Aeromonas|s__Aeromonas_hydrophila",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Citrobacter|s__Citrobacter_amalonaticus",
+        "prevalence": 0.01892744479495268
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Citrobacter|s__Citrobacter_braakii",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Citrobacter|s__Citrobacter_europaeus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Citrobacter|s__Citrobacter_farmeri",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Citrobacter|s__Citrobacter_freundii",
+        "prevalence": 0.06624605678233439
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Citrobacter|s__Citrobacter_pasteurii",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Citrobacter|s__Citrobacter_portucalensis",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Citrobacter|s__Citrobacter_werkmanii",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Citrobacter|s__Citrobacter_youngae",
+        "prevalence": 0.05993690851735016
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Cronobacter|s__Cronobacter_malonaticus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Cronobacter|s__Cronobacter_sakazakii",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Enterobacter|s__Enterobacter_cloacae_complex",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Enterobacter|s__Enterobacter_mori",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Escherichia|s__Escherichia_albertii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Escherichia|s__Escherichia_marmotae",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Klebsiella|s__Klebsiella_aerogenes",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Klebsiella|s__Klebsiella_michiganensis",
+        "prevalence": 0.025236593059936908
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Klebsiella|s__Klebsiella_oxytoca",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Klebsiella|s__Klebsiella_quasipneumoniae",
+        "prevalence": 0.07570977917981073
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Klebsiella|s__Klebsiella_variicola",
+        "prevalence": 0.0946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Klebsiella|s__Klebsiella_variicola_CAG_634",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Kluyvera|s__Kluyvera_ascorbata",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Kluyvera|s__Kluyvera_cryocrescens",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Kluyvera|s__Kluyvera_georgiana",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Kosakonia|s__Kosakonia_sacchari",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Kosakonia|s__Kosakonia_sp_S29",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Leclercia|s__Leclercia_adecarboxylata",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Raoultella|s__Raoultella_ornithinolytica",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Raoultella|s__Raoultella_planticola",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Hafniaceae|g__Hafnia|s__Hafnia_alvei",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Hafniaceae|g__Hafnia|s__Hafnia_paralvei",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Morganellaceae|g__Morganella|s__Morganella_morganii",
+        "prevalence": 0.031545741324921134
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Morganellaceae|g__Proteus|s__Proteus_hauseri",
+        "prevalence": 0.04416403785488959
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Morganellaceae|g__Proteus|s__Proteus_mirabilis",
+        "prevalence": 0.050473186119873815
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Morganellaceae|g__Proteus|s__Proteus_penneri",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Morganellaceae|g__Proteus|s__Proteus_vulgaris",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Morganellaceae|g__Providencia|s__Providencia_alcalifaciens",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Yersiniaceae|g__Serratia|s__Serratia_liquefaciens",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Yersiniaceae|g__Serratia|s__Serratia_marcescens",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Gammaproteobacteria_unclassified|f__Gammaproteobacteria_unclassified|g__Wohlfahrtiimonas|s__Wohlfahrtiimonas_chitiniclastica",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Aggregatibacter|s__Aggregatibacter_aphrophilus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Aggregatibacter|s__Aggregatibacter_segnis",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Aggregatibacter|s__Aggregatibacter_sp_oral_taxon_458",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Haemophilus|s__Haemophilus_haemolyticus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Haemophilus|s__Haemophilus_influenzae",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Haemophilus|s__Haemophilus_parahaemolyticus",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Haemophilus|s__Haemophilus_paraphrohaemolyticus",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Haemophilus|s__Haemophilus_pittmaniae",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Haemophilus|s__Haemophilus_sputorum",
+        "prevalence": 0.028391167192429023
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pseudomonadales|f__Moraxellaceae|g__Acinetobacter|s__Acinetobacter_lwoffii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pseudomonadales|f__Moraxellaceae|g__Acinetobacter|s__Acinetobacter_ursingii",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pseudomonadales|f__Moraxellaceae|g__Moraxella|s__Moraxella_osloensis",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pseudomonadales|f__Pseudomonadaceae|g__Pseudomonas|s__Pseudomonas_aeruginosa_group",
+        "prevalence": 0.015772870662460567
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pseudomonadales|f__Pseudomonadaceae|g__Pseudomonas|s__Pseudomonas_fragi",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pseudomonadales|f__Pseudomonadaceae|g__Pseudomonas|s__Pseudomonas_guguanensis",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Spirochaetes|c__Spirochaetia|o__Brachyspirales|f__Brachyspiraceae|g__Brachyspira|s__Brachyspira_pilosicoli",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Bacteria|p__Spirochaetes|c__Spirochaetia|o__Spirochaetales|f__Spirochaetaceae|g__Treponema|s__Treponema_lecithinolyticum",
+        "prevalence": 0.0
+      },
+      {
+        "feature": "k__Bacteria|p__Synergistetes|c__Synergistia|o__Synergistales|f__Synergistaceae|g__Cloacibacillus|s__Cloacibacillus_evryensis",
+        "prevalence": 0.012618296529968454
+      },
+      {
+        "feature": "k__Bacteria|p__Synergistetes|c__Synergistia|o__Synergistales|f__Synergistaceae|g__Cloacibacillus|s__Cloacibacillus_porcorum",
+        "prevalence": 0.00946372239747634
+      },
+      {
+        "feature": "k__Bacteria|p__Synergistetes|c__Synergistia|o__Synergistales|f__Synergistaceae|g__Fretibacterium|s__Fretibacterium_fastidiosum",
+        "prevalence": 0.006309148264984227
+      },
+      {
+        "feature": "k__Eukaryota|p__Ascomycota|c__Saccharomycetes|o__Saccharomycetales|f__Saccharomycetaceae|g__Saccharomyces|s__Saccharomyces_cerevisiae",
+        "prevalence": 0.0031545741324921135
+      },
+      {
+        "feature": "k__Eukaryota|p__Eukaryota_unclassified|c__Eukaryota_unclassified|o__Eukaryota_unclassified|f__Eukaryota_unclassified|g__Blastocystis|s__Blastocystis_sp_subtype_1",
+        "prevalence": 0.006309148264984227
+      }
+    ]
+  },
+  "environment": {
+    "PyYAML": "6.0.3",
+    "joblib": "1.6.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0"
+  },
+  "families": {
+    "guild": {
+      "hits_fdr_0.05": 0,
+      "hits_fdr_0.05_by_label": {},
+      "hits_fdr_0.10": 0,
+      "hits_fdr_0.10_by_label": {},
+      "n_boundary": 0,
+      "n_candidates": 8,
+      "n_insufficient": 0,
+      "n_not_converged": 0,
+      "n_retained": 7,
+      "n_tested": 7
+    },
+    "pathway": {
+      "hits_fdr_0.05": 0,
+      "hits_fdr_0.05_by_label": {},
+      "hits_fdr_0.10": 0,
+      "hits_fdr_0.10_by_label": {},
+      "n_boundary": 0,
+      "n_candidates": 476,
+      "n_insufficient": 0,
+      "n_not_converged": 0,
+      "n_retained": 361,
+      "n_tested": 361
+    },
+    "species": {
+      "hits_fdr_0.05": 1,
+      "hits_fdr_0.05_by_label": {},
+      "hits_fdr_0.10": 1,
+      "hits_fdr_0.10_by_label": {},
+      "n_boundary": 0,
+      "n_candidates": 578,
+      "n_insufficient": 0,
+      "n_not_converged": 0,
+      "n_retained": 118,
+      "n_tested": 118
+    }
+  },
+  "guild_prevalence": {
+    "fguild_lps_enterobacterial_log": 0.9558359621451105,
+    "fguild_mucin_hexuronide_log": 0.9747634069400631,
+    "fguild_oxidative_stress_log": 0.8769716088328076,
+    "fguild_scfa_butanoate_log": 0.9463722397476341,
+    "fguild_sulfur_h2s_log": 0.022082018927444796,
+    "guild_pathobiont_log": 0.9085173501577287,
+    "guild_protective_vs_pathobiont_logratio": 0.9936908517350158,
+    "guild_scfa_butyrate_log": 0.9558359621451105
+  },
+  "outcome": "target_fc_log10",
+  "population": "ibd",
+  "prevalence_threshold": 0.1,
+  "pseudocounts": {
+    "pathway": 5.845815014450065e-07,
+    "species": 7.499999999999998e-07,
+    "transform": "half_min_positive_clr"
+  },
+  "seed": 42,
+  "stage": "rq2a",
+  "sulfur_guild_prevalence": {
+    "fguild_sulfur_h2s": {
+      "note": "insufficient prevalence (Amendment G-1)",
+      "prevalence": 0.022082018927444796,
+      "retained": false
+    }
+  }
+}

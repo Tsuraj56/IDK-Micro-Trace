@@ -19,6 +19,7 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
+from joblib import Parallel, delayed
 from scipy import optimize, stats
 
 from micro_trace.c1.features import default_guilds_cfg, guild_feature_columns
@@ -527,18 +528,19 @@ def run_lme_family_scan(
     target_name: str,
     outcome_col: str = "target_fc_log10",
     design_kwargs: dict[str, Any] | None = None,
+    n_jobs: int = 1,
 ) -> pd.DataFrame:
     """Fit every feature of a family (rows of `feature_df` aligned to `cohort_df`), BH on p_within.
 
     Non-converged and insufficient-data features stay in the BH denominator with p = 1.0 for the
     BH computation only; their reported p_within and fdr_bh stay NaN. Counts are added as columns
-    (`n_tests`, `n_not_converged`, `n_insufficient`, `n_boundary`) and logged.
+    (`n_tests`, `n_not_converged`, `n_insufficient`, `n_boundary`) and logged. `n_jobs` > 1 fits
+    the features in parallel (joblib, column order kept, so the output is identical).
     """
     if len(feature_df) != len(cohort_df):
         raise ValueError("feature_df and cohort_df must have the same number of rows")
     kwargs = dict(design_kwargs or {})
-    rows = []
-    for col in feature_df.columns:
+    def _fit(col: str) -> dict[str, Any]:
         res = fit_lme_single_feature(
             df=cohort_df,
             feature_values=feature_df[col].to_numpy(),
@@ -549,7 +551,13 @@ def run_lme_family_scan(
         res["feature"] = col
         res["family"] = family_name
         res["target"] = target_name
-        rows.append(res)
+        return res
+
+    columns = list(feature_df.columns)
+    if n_jobs == 1:
+        rows = [_fit(c) for c in columns]
+    else:
+        rows = Parallel(n_jobs=n_jobs)(delayed(_fit)(c) for c in columns)
 
     out = pd.DataFrame(rows)
     if len(out) == 0:
