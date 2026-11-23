@@ -1,0 +1,477 @@
+pathway_id,label,has_bacteria,has_archaea,has_eukaryota,engineered,n_range_taxa,unresolved_taxa,metacyc_name
+1CMET2-PWY,bacterial,true,false,true,false,3,,folate transformations III (E. coli)
+3-HYDROXYPHENYLACETATE-DEGRADATION-PWY,bacterial,true,false,false,false,1,,4-hydroxyphenylacetate degradation
+7ALPHADEHYDROX-PWY,range_unavailable,false,false,false,false,0,,
+AEROBACTINSYN-PWY,bacterial,true,false,false,false,1,,aerobactin biosynthesis
+ALLANTOINDEG-PWY,non_bacterial_or_engineered,false,false,true,false,1,,superpathway of allantoin degradation in yeast
+ANAEROFRUCAT-PWY,bacterial,true,true,true,false,3,,homolactic fermentation
+ANAGLYCOLYSIS-PWY,bacterial,true,false,true,false,2,,glycolysis III (from glucose)
+ARG+POLYAMINE-SYN,bacterial,true,false,false,false,1,,superpathway of arginine and polyamine biosynthesis
+ARGDEG-PWY,bacterial,true,false,false,false,1,,"superpathway of L-arginine, putrescine, and 4-aminobutanoate degradation"
+ARGININE-SYN4-PWY,non_bacterial_or_engineered,false,false,true,false,2,,L-ornithine biosynthesis II
+ARGORNPROST-PWY,range_unavailable,false,false,false,false,0,,
+ARGSYN-PWY,bacterial,true,true,true,false,3,,L-arginine biosynthesis I (via L-ornithine)
+ARGSYNBSUB-PWY,bacterial,true,true,true,false,4,,L-arginine biosynthesis II (acetyl cycle)
+ARO-PWY,bacterial,true,false,true,false,11,,chorismate biosynthesis I
+ASPASN-PWY,bacterial,true,false,false,false,1,,superpathway of L-aspartate and L-asparagine biosynthesis
+AST-PWY,bacterial,true,false,false,false,1,,L-arginine degradation II (AST pathway)
+BIOTIN-BIOSYNTHESIS-PWY,bacterial,true,false,false,false,1,,biotin biosynthesis I
+BRANCHED-CHAIN-AA-SYN-PWY,bacterial,true,false,true,false,2,,superpathway of branched chain amino acid biosynthesis
+CALVIN-PWY,bacterial,true,false,true,false,19,,Calvin-Benson-Bassham cycle
+CATECHOL-ORTHO-CLEAVAGE-PWY,bacterial,true,false,false,false,2,,catechol degradation to &beta;-ketoadipate
+CENTFERM-PWY,bacterial,true,false,false,false,2,,pyruvate fermentation to butanoate
+CITRULBIO-PWY,non_bacterial_or_engineered,false,false,true,false,1,,L-citrulline biosynthesis
+COA-PWY,bacterial,true,false,false,false,1,,coenzyme A biosynthesis I (bacteria)
+COA-PWY-1,non_bacterial_or_engineered,false,false,true,false,1,,superpathway of coenzyme A biosynthesis III (mammals)
+COBALSYN-PWY,bacterial,true,false,false,false,1,,superpathway of adenosylcobalamin salvage from cobinamide I
+CODH-PWY,bacterial,true,true,false,false,2,,reductive acetyl coenzyme A pathway I (homoacetogenic bacteria)
+COLANSYN-PWY,bacterial,true,false,false,false,1,,colanic acid building blocks biosynthesis
+COMPLETE-ARO-PWY,bacterial,true,false,false,false,1,,superpathway of aromatic amino acid biosynthesis
+CRNFORCAT-PWY,bacterial,true,false,false,false,1,,creatinine degradation I
+DAPLYSINESYN-PWY,bacterial,true,false,false,false,1,,L-lysine biosynthesis I
+DENITRIFICATION-PWY,bacterial,true,true,true,false,3,,nitrate reduction I (denitrification)
+DENOVOPURINE2-PWY,bacterial,true,false,false,false,1,,superpathway of purine nucleotides de novo biosynthesis II
+DHGLUCONATE-PYR-CAT-PWY,bacterial,true,false,false,false,1,,glucose degradation (oxidative)
+DTDPRHAMSYN-PWY,bacterial,true,true,true,false,3,,dTDP-&beta;-L-rhamnose biosynthesis
+ECASYN-PWY,bacterial,true,false,false,false,1,,enterobacterial common antigen biosynthesis
+ENTBACSYN-PWY,bacterial,true,false,false,false,1,,enterobactin biosynthesis
+FAO-PWY,bacterial,true,false,true,false,3,,fatty acid &beta;-oxidation I (generic)
+FASYN-ELONG-PWY,bacterial,true,false,true,false,2,,fatty acid elongation -- saturated
+FASYN-INITIAL-PWY,bacterial,true,false,true,false,4,,superpathway of fatty acid biosynthesis initiation
+FERMENTATION-PWY,bacterial,true,false,true,false,2,,mixed acid fermentation
+FOLSYN-PWY,bacterial,true,false,true,false,2,,superpathway of tetrahydrofolate biosynthesis and salvage
+FUC-RHAMCAT-PWY,bacterial,true,false,false,false,1,,superpathway of fucose and rhamnose degradation
+FUCCAT-PWY,bacterial,true,false,false,false,1,,L-fucose degradation I
+GALACT-GLUCUROCAT-PWY,bacterial,true,false,false,false,1,,superpathway of hexuronide and hexuronate degradation
+GALACTARDEG-PWY,bacterial,true,false,false,false,1,,D-galactarate degradation I
+GALACTUROCAT-PWY,bacterial,true,false,false,false,1,,D-galacturonate degradation I
+GLCMANNANAUT-PWY,bacterial,true,false,false,false,1,,"superpathway of N-acetylglucosamine, N-acetylmannosamine and N-acetylneuraminate degradation"
+GLUCARDEG-PWY,bacterial,true,false,false,false,1,,D-glucarate degradation I
+GLUCARGALACTSUPER-PWY,bacterial,true,false,false,false,1,,superpathway of D-glucarate and D-galactarate degradation
+GLUCONEO-PWY,bacterial,true,true,true,false,4,,gluconeogenesis I
+GLUCOSE1PMETAB-PWY,bacterial,true,true,true,false,3,,glucose and glucose-1-phosphate degradation
+GLUCUROCAT-PWY,bacterial,true,false,false,false,1,,superpathway of &beta;-D-glucuronosides degradation
+GLUDEG-I-PWY,non_bacterial_or_engineered,false,false,true,false,1,,GABA shunt I
+GLUTORN-PWY,bacterial,true,true,false,false,2,,L-ornithine biosynthesis I
+GLYCOCAT-PWY,bacterial,true,false,false,false,1,,glycogen degradation I
+GLYCOGENSYNTH-PWY,bacterial,true,false,false,false,1,,glycogen biosynthesis I (from ADP-D-Glucose)
+GLYCOL-GLYOXDEG-PWY,bacterial,true,false,false,false,1,,superpathway of glycol metabolism and degradation
+GLYCOLYSIS,bacterial,true,true,true,false,3,,glycolysis I (from glucose 6-phosphate)
+GLYCOLYSIS-E-D,bacterial,true,false,true,false,2,,superpathway of glycolysis and the Entner-Doudoroff pathway
+GLYCOLYSIS-TCA-GLYOX-BYPASS,bacterial,true,false,false,false,1,,"superpathway of glycolysis, pyruvate dehydrogenase, TCA, and glyoxylate bypass"
+GLYOXYLATE-BYPASS,bacterial,true,true,true,false,3,,glyoxylate cycle
+GOLPDLCAT-PWY,bacterial,true,false,false,false,2,,"superpathway of glycerol degradation to 1,3-propanediol"
+HCAMHPDEG-PWY,bacterial,true,false,false,false,1,,3-phenylpropanoate and 3-(3-hydroxyphenyl)propanoate degradation to 2-hydroxypentadienoate
+HEME-BIOSYNTHESIS-II,bacterial,true,false,true,false,2,,heme b biosynthesis I (aerobic)
+HEMESYN2-PWY,bacterial,true,false,true,false,3,,heme b biosynthesis II (oxygen-independent)
+HEXITOLDEGSUPER-PWY,bacterial,true,false,true,false,2,,superpathway of hexitol degradation (bacteria)
+HISDEG-PWY,bacterial,true,false,false,false,1,,L-histidine degradation I
+HISTSYN-PWY,bacterial,true,true,true,false,4,,L-histidine biosynthesis
+HOMOSER-METSYN-PWY,bacterial,true,false,false,false,1,,L-methionine biosynthesis I
+HSERMETANA-PWY,bacterial,true,false,true,false,2,,L-methionine biosynthesis III
+ILEUSYN-PWY,bacterial,true,false,true,false,2,,L-isoleucine biosynthesis I (from threonine)
+KDO-NAGLIPASYN-PWY,bacterial,true,false,false,false,21,,superpathway of (Kdo)2-lipid A biosynthesis
+KETOGLUCONMET-PWY,bacterial,true,false,false,false,1,,ketogluconate metabolism
+LACTOSECAT-PWY,bacterial,true,false,false,false,1,,lactose degradation I
+LIPASYN-PWY,bacterial,true,true,true,false,3,,phospholipases
+LPSSYN-PWY,bacterial,true,false,false,false,1,,superpathway of Kdo2-lipid A biosynthesis
+MET-SAM-PWY,bacterial,true,false,false,false,1,,superpathway of S-adenosyl-L-methionine biosynthesis
+METH-ACETATE-PWY,non_bacterial_or_engineered,false,true,false,false,1,,methanogenesis from acetate
+METHANOGENESIS-PWY,non_bacterial_or_engineered,false,true,false,false,1,,methanogenesis from H2 and CO2
+METHGLYUT-PWY,bacterial,true,false,false,false,1,,superpathway of methylglyoxal degradation
+METSYN-PWY,bacterial,true,false,false,false,1,,superpathway of L-homoserine and L-methionine biosynthesis
+NAD-BIOSYNTHESIS-II,bacterial,true,false,false,false,1,,NAD salvage pathway III (to nicotinamide riboside)
+NAGLIPASYN-PWY,bacterial,true,false,false,false,1,,lipid IVA biosynthesis (E. coli)
+NONMEVIPP-PWY,bacterial,true,false,false,false,1,,methylerythritol phosphate pathway I
+NONOXIPENT-PWY,bacterial,true,false,true,false,2,,pentose phosphate pathway (non-oxidative branch) I
+OANTIGEN-PWY,bacterial,true,false,false,false,22,,O-antigen building blocks biosynthesis (E. coli)
+ORNARGDEG-PWY,bacterial,true,false,false,false,1,,superpathway of L-arginine and L-ornithine degradation
+ORNDEG-PWY,bacterial,true,false,false,false,1,,superpathway of ornithine degradation
+P105-PWY,bacterial,true,false,true,false,4,,TCA cycle IV (2-oxoglutarate decarboxylase)
+P108-PWY,bacterial,true,false,false,false,1,,pyruvate fermentation to propanoate I
+P122-PWY,bacterial,true,false,false,false,1,,heterolactic fermentation
+P124-PWY,bacterial,true,false,false,false,1,,Bifidobacterium shunt
+P125-PWY,bacterial,true,false,false,false,1,,"superpathway of (R,R)-butanediol biosynthesis"
+P161-PWY,bacterial,true,false,false,false,1,,acetylene degradation (anaerobic)
+P162-PWY,bacterial,true,false,false,false,2,,L-glutamate degradation V (via hydroxyglutarate)
+P163-PWY,bacterial,true,false,false,false,1,,L-lysine fermentation to acetate and butanoate
+P164-PWY,bacterial,true,false,false,false,1,,purine nucleobases degradation I (anaerobic)
+P165-PWY,non_bacterial_or_engineered,false,false,true,false,1,,superpathway of purines degradation in plants
+P185-PWY,non_bacterial_or_engineered,false,false,true,false,1,,formaldehyde assimilation III (dihydroxyacetone cycle)
+P221-PWY,bacterial,true,false,true,false,2,,octane oxidation
+P23-PWY,bacterial,true,true,true,false,5,,reductive TCA cycle I
+P241-PWY,non_bacterial_or_engineered,false,true,false,false,4,,coenzyme B biosynthesis
+P4-PWY,bacterial,true,false,false,false,1,,"superpathway of L-lysine, L-threonine and L-methionine biosynthesis I"
+P42-PWY,non_bacterial_or_engineered,false,true,false,false,3,,incomplete reductive TCA cycle
+P441-PWY,bacterial,true,false,false,false,1,,superpathway of N-acetylneuraminate degradation
+P461-PWY,bacterial,true,false,false,false,1,,"hexitol fermentation to lactate, formate, ethanol and acetate"
+P562-PWY,bacterial,true,false,true,false,2,,myo-inositol degradation I
+P621-PWY,bacterial,true,false,false,false,1,,nylon-6 oligomer degradation
+PANTO-PWY,bacterial,true,false,true,false,3,,phosphopantothenate biosynthesis I
+PANTOSYN-PWY,bacterial,true,false,false,false,1,,superpathway of coenzyme A biosynthesis I (bacteria)
+PENTOSE-P-PWY,bacterial,true,false,true,false,2,,pentose phosphate pathway
+PEPTIDOGLYCANSYN-PWY,bacterial,true,false,false,false,1,,peptidoglycan biosynthesis I (meso-diaminopimelate containing)
+PHOSLIPSYN-PWY,bacterial,true,false,false,false,1,,superpathway of phospholipid biosynthesis III (E. coli)
+PHOTOALL-PWY,bacterial,true,false,true,false,9,,oxygenic photosynthesis
+POLYAMINSYN3-PWY,bacterial,true,false,true,false,2,,superpathway of polyamine biosynthesis II
+POLYAMSYN-PWY,bacterial,true,false,false,false,1,,superpathway of polyamine biosynthesis I
+POLYISOPRENSYN-PWY,bacterial,true,true,true,false,3,,polyisoprenoid biosynthesis (E. coli)
+PPGPPMET-PWY,bacterial,true,false,false,false,1,,ppGpp metabolism
+PROPFERM-PWY,bacterial,true,false,false,false,1,,superpathway of L-alanine fermentation (Stickland reaction)
+PROTOCATECHUATE-ORTHO-CLEAVAGE-PWY,bacterial,true,false,false,false,1,,protocatechuate degradation II (ortho-cleavage pathway)
+PRPP-PWY,bacterial,true,false,false,false,1,,"superpathway of histidine, purine, and pyrimidine biosynthesis"
+PWY-101,bacterial,true,false,true,false,19,,photosynthesis light reactions
+PWY-1042,bacterial,true,false,true,false,2,,glycolysis IV
+PWY-1269,bacterial,true,false,true,false,4,,CMP-3-deoxy-D-manno-octulosonate biosynthesis
+PWY-1501,bacterial,true,false,false,false,1,,mandelate degradation I
+PWY-1541,bacterial,true,false,false,false,1,,superpathway of taurine degradation
+PWY-1622,bacterial,true,false,false,false,1,,formaldehyde assimilation I (serine pathway)
+PWY-181,non_bacterial_or_engineered,false,false,true,false,8,,photorespiration I
+PWY-1861,bacterial,true,false,false,false,1,,formaldehyde assimilation II (assimilatory RuMP Cycle)
+PWY-2221,non_bacterial_or_engineered,false,true,false,false,2,,Entner-Doudoroff pathway III (semi-phosphorylative)
+PWY-241,non_bacterial_or_engineered,false,false,true,false,1,,"C4 photosynthetic carbon assimilation cycle, NADP-ME type"
+PWY-2723,non_bacterial_or_engineered,false,false,true,false,1,,trehalose degradation V
+PWY-2941,bacterial,true,false,false,false,1,,L-lysine biosynthesis II
+PWY-2942,bacterial,true,false,false,false,1,,L-lysine biosynthesis III
+PWY-3001,bacterial,true,false,true,false,3,,superpathway of L-isoleucine biosynthesis I
+PWY-3781,bacterial,true,false,true,false,2,,aerobic respiration I (cytochrome c)
+PWY-3801,bacterial,true,false,true,false,2,,sucrose degradation II (sucrose synthase)
+PWY-3841,non_bacterial_or_engineered,false,false,true,false,1,,folate transformations II (plants)
+PWY-4041,non_bacterial_or_engineered,false,false,true,false,2,,&gamma;-glutamyl cycle
+PWY-4242,range_unavailable,false,false,false,false,0,,
+PWY-4321,range_unavailable,false,false,false,false,0,,
+PWY-4361,bacterial,true,true,true,false,4,,S-methyl-5-thio-&alpha;-D-ribose 1-phosphate degradation I
+PWY-4702,non_bacterial_or_engineered,false,false,true,false,1,,phytate degradation I
+PWY-4722,bacterial,true,false,false,false,1,,creatinine degradation II
+PWY-4981,bacterial,true,true,false,false,2,,L-proline biosynthesis II (from arginine)
+PWY-4984,bacterial,true,false,true,false,2,,urea cycle
+PWY-5004,non_bacterial_or_engineered,false,false,true,false,2,,superpathway of L-citrulline metabolism
+PWY-5005,bacterial,true,false,false,false,1,,biotin biosynthesis II
+PWY-5022,bacterial,true,false,false,false,1,,4-aminobutanoate degradation V
+PWY-5028,bacterial,true,false,false,false,1,,L-histidine degradation II
+PWY-5030,non_bacterial_or_engineered,false,false,true,false,1,,L-histidine degradation III
+PWY-5044,non_bacterial_or_engineered,false,false,true,false,1,,purine nucleotides degradation I (plants)
+PWY-5055,bacterial,true,false,false,false,1,,nicotinate degradation III
+PWY-5083,non_bacterial_or_engineered,false,false,true,false,2,,NAD(P)/NADPH interconversion
+PWY-5088,bacterial,true,false,false,false,1,,L-glutamate degradation VIII (to propanoate)
+PWY-5097,bacterial,true,true,true,false,11,,L-lysine biosynthesis VI
+PWY-5100,bacterial,true,false,false,false,1,,pyruvate fermentation to acetate and lactate II
+PWY-5101,bacterial,true,true,false,false,3,,L-isoleucine biosynthesis II
+PWY-5103,bacterial,true,false,false,false,1,,L-isoleucine biosynthesis III
+PWY-5104,bacterial,true,true,false,false,3,,L-isoleucine biosynthesis IV
+PWY-5121,bacterial,true,false,true,false,2,,superpathway of geranylgeranyl diphosphate biosynthesis II (via MEP)
+PWY-5136,non_bacterial_or_engineered,false,false,true,false,1,,fatty acid &beta;-oxidation II (plant peroxisome)
+PWY-5138,non_bacterial_or_engineered,false,false,true,false,1,,"fatty acid &beta;-oxidation IV (unsaturated, even number)"
+PWY-5154,bacterial,true,false,false,false,1,,L-arginine biosynthesis III (via N-acetyl-L-citrulline)
+PWY-5173,range_unavailable,false,false,false,false,0,,
+PWY-5177,bacterial,true,false,true,false,3,,glutaryl-CoA degradation
+PWY-5178,bacterial,true,false,false,false,1,,toluene degradation IV (aerobic) (via catechol)
+PWY-5180,bacterial,true,false,false,false,1,,toluene degradation I (aerobic) (via o-cresol)
+PWY-5181,bacterial,true,false,false,false,1,,toluene degradation III (aerobic) (via p-cresol)
+PWY-5182,range_unavailable,false,false,false,false,0,,
+PWY-5188,bacterial,true,true,true,false,5,,tetrapyrrole biosynthesis I (from glutamate)
+PWY-5189,bacterial,true,false,true,false,6,,tetrapyrrole biosynthesis II (from glycine)
+PWY-5198,bacterial,true,false,false,false,2,,factor 420 biosynthesis II (mycobacteria)
+PWY-5265,bacterial,true,false,false,false,2,,peptidoglycan biosynthesis II (staphylococci)
+PWY-5304,non_bacterial_or_engineered,false,true,false,false,1,,superpathway of sulfur oxidation (Acidianus ambivalens)
+PWY-5345,bacterial,true,false,true,false,2,,superpathway of L-methionine biosynthesis (by sulfhydrylation)
+PWY-5347,bacterial,true,false,false,false,1,,superpathway of L-methionine biosynthesis (transsulfuration)
+PWY-5367,non_bacterial_or_engineered,false,false,true,false,1,,petroselinate biosynthesis
+PWY-5384,bacterial,true,false,false,false,1,,sucrose degradation IV (sucrose phosphorylase)
+PWY-5392,bacterial,true,false,false,false,1,,reductive TCA cycle II
+PWY-5415,bacterial,true,true,false,false,3,,catechol degradation I (meta-cleavage pathway)
+PWY-5417,bacterial,true,false,true,false,2,,catechol degradation III (ortho-cleavage pathway)
+PWY-5419,bacterial,true,false,false,false,2,,catechol degradation to 2-hydroxypentadienoate II
+PWY-5420,bacterial,true,false,false,false,2,,catechol degradation II (meta-cleavage pathway)
+PWY-5431,bacterial,true,false,false,false,1,,aromatic compounds degradation via &beta;-ketoadipate
+PWY-5464,non_bacterial_or_engineered,false,false,true,false,1,,"superpathway of cytosolic glycolysis (plants), pyruvate dehydrogenase and TCA cycle"
+PWY-5484,bacterial,true,true,true,false,3,,glycolysis II (from fructose 6-phosphate)
+PWY-5505,bacterial,true,true,true,false,3,,L-glutamate and L-glutamine biosynthesis
+PWY-5509,bacterial,true,true,false,false,2,,adenosylcobalamin biosynthesis from adenosylcobinamide-GDP I
+PWY-5514,non_bacterial_or_engineered,false,false,true,false,1,,UDP-N-acetyl-D-galactosamine biosynthesis II
+PWY-5534,bacterial,true,false,false,false,1,,propene degradation
+PWY-561,non_bacterial_or_engineered,false,false,true,false,1,,superpathway of glyoxylate cycle and fatty acid degradation
+PWY-5647,bacterial,true,false,false,false,1,,2-nitrobenzoate degradation I
+PWY-5654,bacterial,true,false,false,false,1,,2-amino-3-carboxymuconate semialdehyde degradation to 2-hydroxypentadienoate
+PWY-5656,bacterial,true,true,false,false,2,,mannosylglycerate biosynthesis I
+PWY-5659,bacterial,true,true,true,false,3,,GDP-mannose biosynthesis
+PWY-5667,bacterial,true,false,true,false,2,,CDP-diacylglycerol biosynthesis I
+PWY-5675,bacterial,true,false,true,false,2,,nitrate reduction V (assimilatory)
+PWY-5676,bacterial,true,false,false,false,1,,acetyl-CoA fermentation to butanoate
+PWY-5677,bacterial,true,false,false,false,1,,succinate fermentation to butanoate
+PWY-5686,bacterial,true,false,true,false,2,,UMP biosynthesis I
+PWY-5690,non_bacterial_or_engineered,false,false,true,false,2,,TCA cycle II (plants and fungi)
+PWY-5692,non_bacterial_or_engineered,false,false,true,false,1,,allantoin degradation to glyoxylate II
+PWY-5695,bacterial,true,false,true,false,3,,inosine 5'-phosphate degradation
+PWY-5705,bacterial,true,false,true,false,2,,allantoin degradation to glyoxylate III
+PWY-5723,non_bacterial_or_engineered,false,false,true,false,1,,Rubisco shunt
+PWY-5747,bacterial,true,false,false,false,1,,2-methylcitrate cycle II
+PWY-5754,non_bacterial_or_engineered,false,false,true,false,1,,4-hydroxybenzoate biosynthesis I (eukaryotes)
+PWY-5791,range_unavailable,false,false,false,false,0,,
+PWY-5837,bacterial,true,false,true,false,2,,"2-carboxy-1,4-naphthoquinol biosynthesis"
+PWY-5838,bacterial,true,true,false,false,2,,superpathway of menaquinol-8 biosynthesis I
+PWY-5840,bacterial,true,true,false,false,2,,superpathway of menaquinol-7 biosynthesis
+PWY-5845,bacterial,true,false,false,false,1,,superpathway of menaquinol-9 biosynthesis
+PWY-5850,bacterial,true,false,false,false,1,,superpathway of menaquinol-6 biosynthesis
+PWY-5855,bacterial,true,false,false,false,1,,ubiquinol-7 biosynthesis (early decarboxylation)
+PWY-5856,bacterial,true,false,false,false,1,,ubiquinol-9 biosynthesis (early decarboxylation)
+PWY-5857,bacterial,true,false,false,false,1,,ubiquinol-10 biosynthesis (early decarboxylation)
+PWY-5860,bacterial,true,false,false,false,1,,superpathway of demethylmenaquinol-6 biosynthesis I
+PWY-5861,bacterial,true,false,false,false,1,,superpathway of demethylmenaquinol-8 biosynthesis I
+PWY-5862,bacterial,true,false,false,false,1,,superpathway of demethylmenaquinol-9 biosynthesis
+PWY-5863,bacterial,true,false,true,false,2,,superpathway of phylloquinol biosynthesis
+PWY-5896,bacterial,true,false,false,false,2,,superpathway of menaquinol-10 biosynthesis
+PWY-5897,bacterial,true,false,false,false,3,,superpathway of menaquinol-11 biosynthesis
+PWY-5898,bacterial,true,false,false,false,2,,superpathway of menaquinol-12 biosynthesis
+PWY-5899,bacterial,true,false,false,false,2,,superpathway of menaquinol-13 biosynthesis
+PWY-5910,bacterial,true,false,true,false,2,,superpathway of geranylgeranyldiphosphate biosynthesis I (via mevalonate)
+PWY-5913,bacterial,true,false,false,false,3,,partial TCA cycle (obligate autotrophs)
+PWY-5918,bacterial,true,true,true,false,4,,superpathway of heme b biosynthesis from glutamate
+PWY-5920,bacterial,true,false,true,false,5,,superpathway of heme b biosynthesis from glycine
+PWY-5941,bacterial,true,true,true,false,3,,glycogen degradation II
+PWY-5971,bacterial,true,false,true,false,2,,palmitate biosynthesis II (type II fatty acid synthase)
+PWY-5973,bacterial,true,false,true,false,2,,cis-vaccenate biosynthesis
+PWY-5989,bacterial,true,false,true,false,2,,stearate biosynthesis II (bacteria and plants)
+PWY-5994,bacterial,true,false,true,false,2,,palmitate biosynthesis I (type I fatty acid synthase)
+PWY-6071,bacterial,true,false,false,false,1,,superpathway of phenylethylamine degradation
+PWY-6107,bacterial,true,false,false,false,1,,chlorosalicylate degradation
+PWY-6113,bacterial,true,false,false,false,1,,superpathway of mycolate biosynthesis
+PWY-6121,bacterial,true,false,true,false,2,,5-aminoimidazole ribonucleotide biosynthesis I
+PWY-6122,bacterial,true,true,false,false,2,,5-aminoimidazole ribonucleotide biosynthesis II
+PWY-6123,bacterial,true,false,false,false,1,,inosine-5'-phosphate biosynthesis I
+PWY-6124,non_bacterial_or_engineered,false,false,true,false,1,,inosine-5'-phosphate biosynthesis II
+PWY-6125,bacterial,true,false,false,false,1,,superpathway of guanosine nucleotides de novo biosynthesis II
+PWY-6126,bacterial,true,true,true,false,3,,superpathway of adenosine nucleotides de novo biosynthesis II
+PWY-6138,non_bacterial_or_engineered,false,false,true,false,1,,CMP-N-acetylneuraminate biosynthesis I (eukaryotes)
+PWY-6143,bacterial,true,false,false,false,1,,CMP-pseudaminate biosynthesis
+PWY-6145,bacterial,true,false,true,false,2,,superpathway of CMP-sialic acids biosynthesis
+PWY-6147,bacterial,true,false,true,false,3,,6-hydroxymethyl-dihydropterin diphosphate biosynthesis I
+PWY-6151,bacterial,true,true,false,false,2,,S-adenosyl-L-methionine salvage I
+PWY-6163,bacterial,true,true,true,false,11,,chorismate biosynthesis from 3-dehydroquinate
+PWY-6165,non_bacterial_or_engineered,false,true,false,false,1,,chorismate biosynthesis II (archaea)
+PWY-6167,non_bacterial_or_engineered,false,true,false,false,1,,flavin biosynthesis II (archaea)
+PWY-6168,non_bacterial_or_engineered,false,false,true,false,1,,flavin biosynthesis III (fungi)
+PWY-6174,bacterial,true,true,false,false,2,,mevalonate pathway II (haloarchaea)
+PWY-6182,bacterial,true,false,false,false,1,,superpathway of salicylate degradation
+PWY-6185,bacterial,true,false,true,false,2,,4-methylcatechol degradation (ortho cleavage)
+PWY-621,bacterial,true,true,true,false,3,,sucrose degradation III (sucrose invertase)
+PWY-6210,bacterial,true,false,false,false,1,,2-aminophenol degradation
+PWY-6215,bacterial,true,false,false,false,1,,4-chlorobenzoate degradation
+PWY-622,bacterial,true,false,true,false,3,,starch biosynthesis
+PWY-6263,bacterial,true,true,false,false,2,,superpathway of menaquinol-8 biosynthesis II
+PWY-6269,bacterial,true,true,false,false,2,,superpathway of adenosylcobalamin salvage from cobinamide II
+PWY-6270,non_bacterial_or_engineered,false,false,true,false,1,,isoprene biosynthesis I
+PWY-6277,bacterial,true,false,false,false,1,,superpathway of 5-aminoimidazole ribonucleotide biosynthesis
+PWY-6282,bacterial,true,false,false,false,1,,palmitoleate biosynthesis I (from (5Z)-dodec-5-enoate)
+PWY-6284,bacterial,true,false,false,false,1,,superpathway of unsaturated fatty acids biosynthesis (E. coli)
+PWY-6285,bacterial,true,false,false,false,1,,superpathway of fatty acids biosynthesis (E. coli)
+PWY-6305,non_bacterial_or_engineered,false,false,true,false,1,,superpathway of putrescine biosynthesis
+PWY-6307,non_bacterial_or_engineered,false,false,true,false,1,,"L-tryptophan degradation X (mammalian, via tryptamine)"
+PWY-6313,non_bacterial_or_engineered,false,false,true,false,1,,serotonin degradation
+PWY-6317,bacterial,true,false,true,false,3,,D-galactose degradation I (Leloir pathway)
+PWY-6318,non_bacterial_or_engineered,false,false,true,false,1,,"L-phenylalanine degradation IV (mammalian, via side chain)"
+PWY-6344,bacterial,true,false,false,false,3,,L-arginine degradation XIV (oxidative Stickland reaction)
+PWY-6349,non_bacterial_or_engineered,false,true,false,false,1,,"C20,20 CDP-archaeol biosynthesis"
+PWY-6353,bacterial,true,true,true,false,3,,purine nucleotides degradation II (aerobic)
+PWY-6385,bacterial,true,false,false,false,1,,peptidoglycan biosynthesis III (mycobacteria)
+PWY-6386,bacterial,true,false,false,false,2,,UDP-N-acetylmuramoyl-pentapeptide biosynthesis II (lysine-containing)
+PWY-6387,bacterial,true,false,false,false,1,,UDP-N-acetylmuramoyl-pentapeptide biosynthesis I (meso-diaminopimelate containing)
+PWY-6396,bacterial,true,false,true,false,2,,"superpathway of 2,3-butanediol biosynthesis"
+PWY-6435,non_bacterial_or_engineered,false,false,true,false,1,,4-hydroxybenzoate biosynthesis III (plants)
+PWY-6467,bacterial,true,false,false,false,1,,Kdo transfer to lipid IVA (Chlamydia)
+PWY-6470,bacterial,true,false,false,false,2,,peptidoglycan biosynthesis V (&beta;-lactam resistance)
+PWY-6471,bacterial,true,false,false,false,1,,peptidoglycan biosynthesis IV (Enterococcus faecium)
+PWY-6478,bacterial,true,false,false,false,1,,GDP-D-glycero-&alpha;-D-manno-heptose biosynthesis
+PWY-6507,bacterial,true,false,false,false,1,,4-deoxy-L-threo-hex-4-enopyranuronate degradation
+PWY-6519,bacterial,true,true,false,false,2,,8-amino-7-oxononanoate biosynthesis I
+PWY-6527,non_bacterial_or_engineered,false,false,true,false,1,,stachyose degradation
+PWY-6531,non_bacterial_or_engineered,false,false,true,false,2,,mannitol cycle
+PWY-6545,bacterial,true,true,true,false,4,,pyrimidine deoxyribonucleotides de novo biosynthesis III
+PWY-6549,non_bacterial_or_engineered,false,false,true,false,1,,nitrogen remobilization from senescing leaves
+PWY-6562,bacterial,true,false,false,false,1,,norspermidine biosynthesis
+PWY-6572,bacterial,true,false,false,false,1,,chondroitin sulfate degradation I (bacterial)
+PWY-6588,bacterial,true,false,false,false,1,,pyruvate fermentation to acetone
+PWY-6590,bacterial,true,false,false,false,1,,superpathway of Clostridium acetobutylicum acidogenic fermentation
+PWY-6595,non_bacterial_or_engineered,false,false,true,false,1,,superpathway of guanosine nucleotides degradation (plants)
+PWY-6596,non_bacterial_or_engineered,false,false,true,false,1,,adenosine nucleotides degradation I
+PWY-6606,non_bacterial_or_engineered,false,false,true,false,2,,guanosine nucleotides degradation II
+PWY-6608,bacterial,true,false,true,false,2,,guanosine nucleotides degradation III
+PWY-6609,bacterial,true,true,true,false,3,,adenine and adenosine salvage III
+PWY-6612,bacterial,true,false,true,false,3,,superpathway of tetrahydrofolate biosynthesis
+PWY-6628,bacterial,true,false,false,false,1,,superpathway of L-phenylalanine biosynthesis
+PWY-6629,bacterial,true,false,false,false,1,,superpathway of L-tryptophan biosynthesis
+PWY-6630,bacterial,true,false,false,false,1,,superpathway of L-tyrosine biosynthesis
+PWY-6641,bacterial,true,false,false,false,1,,superpathway of sulfolactate degradation
+PWY-6660,bacterial,true,false,false,false,1,,2-heptyl-3-hydroxy-4(1H)-quinolone biosynthesis
+PWY-6662,bacterial,true,false,false,false,1,,superpathway of quinolone and alkylquinolone biosynthesis
+PWY-6690,bacterial,true,false,false,false,1,,cinnamate and 3-hydroxycinnamate degradation to 2-hydroxypentadienoate
+PWY-6700,bacterial,true,false,false,false,1,,queuosine biosynthesis I (de novo)
+PWY-6703,bacterial,true,false,false,false,1,,preQ0 biosynthesis
+PWY-6708,bacterial,true,false,false,false,1,,ubiquinol-8 biosynthesis (early decarboxylation)
+PWY-6731,non_bacterial_or_engineered,false,true,false,false,1,,starch degradation III
+PWY-6737,non_bacterial_or_engineered,false,true,false,false,1,,starch degradation V
+PWY-6748,bacterial,true,false,false,false,1,,nitrate reduction VII (denitrification)
+PWY-6749,bacterial,true,false,false,false,1,,CMP-legionaminate biosynthesis I
+PWY-6785,bacterial,true,false,true,false,2,,hydrogen production VIII
+PWY-6803,non_bacterial_or_engineered,false,false,true,false,1,,phosphatidylcholine acyl editing
+PWY-6823,bacterial,true,true,true,false,3,,molybdopterin biosynthesis
+PWY-6837,non_bacterial_or_engineered,false,false,true,false,2,,"fatty acid &beta;-oxidation V (unsaturated, odd number, di-isomerase-dependent)"
+PWY-6859,non_bacterial_or_engineered,false,false,true,false,1,,all-trans-farnesol biosynthesis
+PWY-6876,non_bacterial_or_engineered,true,false,false,true,1,,isopropanol biosynthesis (engineered)
+PWY-6891,bacterial,true,false,false,false,1,,thiazole component of thiamine diphosphate biosynthesis II
+PWY-6892,bacterial,true,false,false,false,1,,thiazole component of thiamine diphosphate biosynthesis I
+PWY-6895,bacterial,true,false,false,false,1,,superpathway of thiamine diphosphate biosynthesis II
+PWY-6897,bacterial,true,false,false,false,1,,thiamine diphosphate salvage II
+PWY-6901,bacterial,true,false,false,false,1,,superpathway of glucose and xylose degradation
+PWY-6906,bacterial,true,false,false,false,1,,chitin derivatives degradation
+PWY-6936,non_bacterial_or_engineered,false,false,true,false,1,,seleno-amino acid biosynthesis (plants)
+PWY-6953,bacterial,true,false,false,false,1,,dTDP-3-acetamido-&alpha;-D-fucose biosynthesis
+PWY-6969,bacterial,true,true,true,false,6,,TCA cycle V (2-oxoglutarate synthase)
+PWY-6992,bacterial,true,false,false,false,1,,"1,5-anhydrofructose degradation"
+PWY-7003,bacterial,true,false,false,false,1,,glycerol degradation to butanol
+PWY-7013,bacterial,true,false,false,false,1,,"(S)-propane-1,2-diol degradation"
+PWY-7031,bacterial,true,false,false,false,1,,protein N-glycosylation (bacterial)
+PWY-7039,non_bacterial_or_engineered,false,false,true,false,1,,"phosphatidate metabolism, as a signaling molecule"
+PWY-7046,bacterial,true,false,false,false,1,,4-coumarate degradation (anaerobic)
+PWY-7094,bacterial,true,false,false,false,1,,fatty acid salvage
+PWY-7111,non_bacterial_or_engineered,true,true,true,true,3,,pyruvate fermentation to isobutanol (engineered)
+PWY-7115,non_bacterial_or_engineered,false,false,true,false,1,,"C4 photosynthetic carbon assimilation cycle, NAD-ME type"
+PWY-7117,non_bacterial_or_engineered,false,false,true,false,2,,"C4 photosynthetic carbon assimilation cycle, PEPCK type"
+PWY-7118,non_bacterial_or_engineered,false,false,true,false,1,,chitin deacetylation
+PWY-7165,non_bacterial_or_engineered,true,false,false,true,1,,L-ascorbate biosynthesis VIII (engineered pathway)
+PWY-7184,bacterial,true,true,true,false,3,,pyrimidine deoxyribonucleotides de novo biosynthesis I
+PWY-7187,bacterial,true,true,false,false,2,,pyrimidine deoxyribonucleotides de novo biosynthesis II
+PWY-7196,bacterial,true,true,true,false,4,,superpathway of pyrimidine ribonucleosides salvage
+PWY-7197,bacterial,true,true,true,false,3,,pyrimidine deoxyribonucleotide phosphorylation
+PWY-7198,non_bacterial_or_engineered,false,true,false,false,1,,pyrimidine deoxyribonucleotides de novo biosynthesis IV
+PWY-7199,bacterial,true,true,true,false,5,,pyrimidine deoxyribonucleosides salvage
+PWY-7200,bacterial,true,true,true,false,3,,superpathway of pyrimidine deoxyribonucleoside salvage
+PWY-7204,non_bacterial_or_engineered,false,false,true,false,1,,pyridoxal 5'-phosphate salvage II (plants)
+PWY-7208,bacterial,true,true,true,false,4,,superpathway of pyrimidine nucleobases salvage
+PWY-7209,bacterial,true,true,true,false,3,,superpathway of pyrimidine ribonucleosides degradation
+PWY-7210,bacterial,true,false,true,false,4,,pyrimidine deoxyribonucleotides biosynthesis from CTP
+PWY-7211,bacterial,true,true,true,false,3,,superpathway of pyrimidine deoxyribonucleotides de novo biosynthesis
+PWY-7218,non_bacterial_or_engineered,true,false,false,true,1,,photosynthetic 3-hydroxybutanoate biosynthesis (engineered)
+PWY-7219,bacterial,true,true,true,false,3,,adenosine ribonucleotides de novo biosynthesis
+PWY-7220,bacterial,true,false,false,false,1,,adenosine deoxyribonucleotides de novo biosynthesis II
+PWY-7221,bacterial,true,true,true,false,3,,guanosine ribonucleotides de novo biosynthesis
+PWY-7222,bacterial,true,false,false,false,1,,guanosine deoxyribonucleotides de novo biosynthesis II
+PWY-7228,bacterial,true,true,true,false,3,,superpathway of guanosine nucleotides de novo biosynthesis I
+PWY-7229,bacterial,true,true,true,false,3,,superpathway of adenosine nucleotides de novo biosynthesis I
+PWY-7234,non_bacterial_or_engineered,false,true,false,false,1,,inosine-5'-phosphate biosynthesis III
+PWY-7237,bacterial,true,false,false,false,1,,"myo-, chiro- and scyllo-inositol degradation"
+PWY-724,non_bacterial_or_engineered,false,false,true,false,1,,"superpathway of L-lysine, L-threonine and L-methionine biosynthesis II"
+PWY-7242,bacterial,true,false,false,false,1,,D-fructuronate degradation
+PWY-7245,non_bacterial_or_engineered,false,false,true,false,1,,superpathway of NAD/NADP - NADH/NADPH interconversion (yeast)
+PWY-7254,bacterial,true,false,false,false,1,,TCA cycle VII (acetate-producers)
+PWY-7268,non_bacterial_or_engineered,false,false,true,false,1,,cytosolic NADPH production (yeast)
+PWY-7269,non_bacterial_or_engineered,false,false,true,false,1,,mitochondrial NADPH production (yeast)
+PWY-7279,non_bacterial_or_engineered,false,false,true,false,1,,aerobic respiration II (cytochrome c) (yeast)
+PWY-7282,non_bacterial_or_engineered,false,false,true,false,1,,4-amino-2-methyl-5-diphosphomethylpyrimidine biosynthesis II
+PWY-7286,non_bacterial_or_engineered,false,true,false,false,1,,7-(3-amino-3-carboxypropyl)-wyosine biosynthesis
+PWY-7288,non_bacterial_or_engineered,false,false,true,false,1,,fatty acid &beta;-oxidation VII (yeast peroxisome)
+PWY-7290,bacterial,true,false,false,false,1,,Escherichia coli serotype O:86 O antigen biosynthesis
+PWY-7294,bacterial,true,true,false,false,2,,D-xylose degradation IV
+PWY-7312,bacterial,true,false,false,false,1,,dTDP-&beta;-D-fucofuranose biosynthesis
+PWY-7315,bacterial,true,false,false,false,1,,dTDP-N-acetylthomosamine biosynthesis
+PWY-7316,bacterial,true,false,false,false,1,,dTDP-N-acetylviosamine biosynthesis
+PWY-7317,bacterial,true,false,false,false,1,,superpathway of dTDP-glucose-derived O-antigen building blocks biosynthesis
+PWY-7323,bacterial,true,true,false,false,2,,superpathway of GDP-mannose-derived O-antigen building blocks biosynthesis
+PWY-7328,bacterial,true,false,false,false,1,,superpathway of UDP-glucose-derived O-antigen building blocks biosynthesis
+PWY-7332,bacterial,true,false,false,false,1,,superpathway of UDP-N-acetylglucosamine-derived O-antigen building blocks biosynthesis
+PWY-7345,non_bacterial_or_engineered,false,false,true,false,1,,superpathway of anaerobic sucrose degradation
+PWY-7357,non_bacterial_or_engineered,false,false,true,false,1,,thiamine diphosphate formation from pyrithiamine and oxythiamine (yeast)
+PWY-7371,bacterial,true,false,false,false,1,,"1,4-dihydroxy-6-naphthoate biosynthesis II"
+PWY-7374,bacterial,true,false,false,false,1,,"1,4-dihydroxy-6-naphthoate biosynthesis I"
+PWY-7383,non_bacterial_or_engineered,false,false,true,false,5,,"anaerobic energy metabolism (invertebrates, cytosol)"
+PWY-7384,non_bacterial_or_engineered,false,false,true,false,5,,"anaerobic energy metabolism (invertebrates, mitochondrial)"
+PWY-7385,non_bacterial_or_engineered,true,false,true,true,2,,"1,3-propanediol biosynthesis (engineered)"
+PWY-7388,non_bacterial_or_engineered,false,false,true,false,1,,"octanoyl-[acyl-carrier protein] biosynthesis (mitochondria, yeast)"
+PWY-7389,non_bacterial_or_engineered,false,false,true,false,5,,superpathway of anaerobic energy metabolism (invertebrates)
+PWY-7391,non_bacterial_or_engineered,true,true,true,true,5,,isoprene biosynthesis II (engineered)
+PWY-7392,non_bacterial_or_engineered,true,true,true,true,3,,taxadiene biosynthesis (engineered)
+PWY-7399,bacterial,true,false,false,false,1,,methylphosphonate degradation II
+PWY-7400,bacterial,true,true,false,false,2,,L-arginine biosynthesis IV (archaea)
+PWY-7409,non_bacterial_or_engineered,false,false,true,false,1,,"phospholipid remodeling (phosphatidylethanolamine, yeast)"
+PWY-7431,bacterial,true,false,false,false,1,,aromatic biogenic amine degradation (bacteria)
+PWY-7446,bacterial,true,false,false,false,1,,sulfoquinovose degradation I
+PWY-7456,bacterial,true,false,false,false,1,,"&beta;-(1,4)-mannan degradation"
+PWY-7527,bacterial,true,true,true,false,3,,L-methionine salvage cycle III
+PWY-7528,bacterial,true,true,true,false,3,,L-methionine salvage cycle I (bacteria and plants)
+PWY-7539,bacterial,true,false,false,false,1,,6-hydroxymethyl-dihydropterin diphosphate biosynthesis III (Chlamydia)
+PWY-7560,bacterial,true,false,true,false,3,,methylerythritol phosphate pathway II
+PWY-7616,bacterial,true,false,false,false,1,,methanol oxidation to carbon dioxide
+PWY-7663,bacterial,true,false,false,false,1,,gondoate biosynthesis (anaerobic)
+PWY-7664,bacterial,true,false,false,false,1,,oleate biosynthesis IV (anaerobic)
+PWY-821,non_bacterial_or_engineered,false,false,true,false,1,,superpathway of sulfur amino acid biosynthesis (Saccharomyces cerevisiae)
+PWY-841,bacterial,true,true,true,false,3,,superpathway of purine nucleotides de novo biosynthesis I
+PWY-922,bacterial,true,true,true,false,6,,mevalonate pathway I (eukaryotes and bacteria)
+PWY0-1061,bacterial,true,false,false,false,1,,superpathway of L-alanine biosynthesis
+PWY0-1241,bacterial,true,false,false,false,1,,ADP-L-glycero-&beta;-D-manno-heptose biosynthesis
+PWY0-1261,bacterial,true,false,false,false,1,,peptidoglycan recycling I
+PWY0-1277,bacterial,true,false,false,false,1,,3-phenylpropanoate and 3-(3-hydroxyphenyl)propanoate degradation
+PWY0-1296,bacterial,true,true,true,false,3,,purine ribonucleosides degradation
+PWY0-1297,bacterial,true,false,false,false,1,,superpathway of purine deoxyribonucleosides degradation
+PWY0-1298,bacterial,true,false,false,false,1,,superpathway of pyrimidine deoxyribonucleosides degradation
+PWY0-1319,bacterial,true,false,true,false,2,,CDP-diacylglycerol biosynthesis II
+PWY0-1338,bacterial,true,false,false,false,1,,polymyxin resistance
+PWY0-1415,bacterial,true,false,false,false,1,,superpathway of heme b biosynthesis from uroporphyrinogen-III
+PWY0-1479,bacterial,true,false,false,false,1,,tRNA processing
+PWY0-1533,bacterial,true,false,false,false,1,,methylphosphonate degradation I
+PWY0-1586,bacterial,true,false,false,false,1,,peptidoglycan maturation (meso-diaminopimelate containing)
+PWY0-162,bacterial,true,false,true,false,2,,superpathway of pyrimidine ribonucleotides de novo biosynthesis
+PWY0-166,bacterial,true,true,false,false,2,,superpathway of pyrimidine deoxyribonucleotides de novo biosynthesis (E. coli)
+PWY0-321,bacterial,true,false,true,false,2,,phenylacetate degradation I (aerobic)
+PWY0-41,bacterial,true,false,false,false,1,,allantoin degradation IV (anaerobic)
+PWY0-42,bacterial,true,false,true,false,2,,2-methylcitrate cycle I
+PWY0-781,bacterial,true,false,false,false,1,,aspartate superpathway
+PWY0-845,bacterial,true,false,false,false,1,,superpathway of pyridoxal 5'-phosphate biosynthesis and salvage
+PWY0-862,bacterial,true,false,false,false,1,,(5Z)-dodecenoate biosynthesis I
+PWY0-881,bacterial,true,false,false,false,1,,superpathway of fatty acid biosynthesis I (E. coli)
+PWY1G-0,bacterial,true,false,false,false,1,,mycothiol biosynthesis
+PWY3DJ-35471,non_bacterial_or_engineered,false,false,true,false,1,,"L-ascorbate biosynthesis IV (animals, D-glucuronate pathway)"
+PWY3O-1109,range_unavailable,false,false,false,false,0,,
+PWY3O-355,non_bacterial_or_engineered,false,false,true,false,1,,stearate biosynthesis III (fungi)
+PWY490-3,bacterial,true,false,false,false,1,,nitrate reduction VI (assimilatory)
+PWY4FS-7,bacterial,true,false,true,false,2,,phosphatidylglycerol biosynthesis I
+PWY4FS-8,bacterial,true,false,true,false,2,,phosphatidylglycerol biosynthesis II
+PWY4LZ-257,non_bacterial_or_engineered,false,false,true,false,1,,superpathway of fermentation (Chlamydomonas reinhardtii)
+PWY5F9-12,bacterial,true,false,false,false,1,,biphenyl degradation
+PWY66-367,non_bacterial_or_engineered,false,false,true,false,1,,ketogenesis
+PWY66-388,non_bacterial_or_engineered,false,false,true,false,1,,ceramide degradation by &alpha;-oxidation
+PWY66-389,non_bacterial_or_engineered,false,false,true,false,2,,phytol degradation
+PWY66-391,non_bacterial_or_engineered,false,false,true,false,1,,fatty acid &beta;-oxidation VI (mammalian peroxisome)
+PWY66-398,non_bacterial_or_engineered,false,false,true,false,1,,TCA cycle III (animals)
+PWY66-399,non_bacterial_or_engineered,false,false,true,false,1,,gluconeogenesis III
+PWY66-400,range_unavailable,false,false,false,false,0,,
+PWY66-409,non_bacterial_or_engineered,false,false,true,false,2,,superpathway of purine nucleotide salvage
+PWY66-422,range_unavailable,false,false,false,false,0,,
+PWYG-321,bacterial,true,false,false,false,1,,mycolate biosynthesis
+PYRIDNUCSAL-PWY,bacterial,true,false,false,false,1,,NAD salvage pathway I (PNC VI cycle)
+PYRIDNUCSYN-PWY,bacterial,true,false,true,false,2,,NAD de novo biosynthesis I
+PYRIDOXSYN-PWY,bacterial,true,false,false,false,1,,pyridoxal 5'-phosphate biosynthesis I
+REDCITCYC,bacterial,true,false,false,false,1,,TCA cycle VI (Helicobacter)
+RHAMCAT-PWY,bacterial,true,false,false,false,1,,L-rhamnose degradation I
+RIBOSYN2-PWY,bacterial,true,false,true,false,2,,flavin biosynthesis I (bacteria and plants)
+RUMP-PWY,bacterial,true,false,false,false,1,,formaldehyde oxidation I
+SALVADEHYPOX-PWY,bacterial,true,true,true,false,3,,adenosine nucleotides degradation II
+SER-GLYSYN-PWY,bacterial,true,true,true,false,3,,superpathway of L-serine and glycine biosynthesis I
+SO4ASSIM-PWY,bacterial,true,false,true,false,2,,assimilatory sulfate reduction I
+SULFATE-CYS-PWY,bacterial,true,false,false,false,1,,superpathway of sulfate assimilation and cysteine biosynthesis
+TCA,bacterial,true,true,false,false,2,,TCA cycle I (prokaryotic)
+TCA-GLYOX-BYPASS,bacterial,true,true,false,false,2,,superpathway of glyoxylate bypass and TCA
+TEICHOICACID-PWY,bacterial,true,false,false,false,1,,poly(glycerol phosphate) wall teichoic acid biosynthesis
+THISYN-PWY,bacterial,true,false,false,false,1,,superpathway of thiamine diphosphate biosynthesis I
+THISYNARA-PWY,non_bacterial_or_engineered,false,false,true,false,3,,superpathway of thiamine diphosphate biosynthesis III (eukaryotes)
+THREOCAT-PWY,bacterial,true,false,false,false,1,,superpathway of L-threonine metabolism
+THRESYN-PWY,bacterial,true,true,true,false,4,,superpathway of L-threonine biosynthesis
+TRNA-CHARGING-PWY,bacterial,true,true,true,false,3,,tRNA charging
+TRPSYN-PWY,bacterial,true,true,true,false,4,,L-tryptophan biosynthesis
+TYRFUMCAT-PWY,bacterial,true,false,true,false,3,,L-tyrosine degradation I
+UBISYN-PWY,bacterial,true,false,false,false,1,,superpathway of ubiquinol-8 biosynthesis (early decarboxylation)
+UDPNACETYLGALSYN-PWY,non_bacterial_or_engineered,false,false,true,false,1,,UDP-N-acetyl-D-glucosamine biosynthesis II
+UDPNAGSYN-PWY,bacterial,true,true,true,false,3,,UDP-N-acetyl-D-glucosamine biosynthesis I
+URDEGR-PWY,non_bacterial_or_engineered,false,false,true,false,1,,superpathway of allantoin degradation in plants
+URSIN-PWY,non_bacterial_or_engineered,false,false,true,false,1,,ureide biosynthesis
+VALDEG-PWY,bacterial,true,false,true,false,4,,L-valine degradation I
+VALSYN-PWY,bacterial,true,true,true,false,3,,L-valine biosynthesis
