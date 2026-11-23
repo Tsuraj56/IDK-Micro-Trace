@@ -1,6 +1,6 @@
 # MICRO-TRACE | Project Tracker
 
-> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-3 complete (R0-01..R3-05); Protocol Amendment 1 frozen; Gate 3 passed; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
+> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-4 complete (R0-01..R4-06); Protocol Amendment 1 frozen; Gate 4 passed; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
 
 ## Master Plan: MICRO-TRACE | Master Execution Plan
 *Update Status, Owner, Due date, and evidence as work progresses. Dropdowns are included.*
@@ -74,6 +74,12 @@
 | R3-03 | R3 Reframe v2 | Full runs | 7 arms x IBD/all + RF/Attn + probabilities; P-1 FC-floor refit | commit 9fb8af9; 286/56 and 371/75; deterministic | Critical | R3-02 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R3-04 | R3 Reframe v2 | Analyses | Contrasts (Holm), 1/m_p, MDE, RQ1b-d, P-1/P-4 sensitivities, informative testing | commit 5e2658b; own bootstrap + sklearn AUROC match | Critical | R3-03 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R3-05 | R3 Reframe v2 | Final model/Gate | final_model.json (LAD_AR1_horizon) and Gate 3 | goals/phase-3.md Gate 3 table | High | R3-04 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R4-01 | R4 Reframe v2 | Pathway labels | P-2 MetaCyc-range labels frozen before any C2 statistic | commit 3885583; 16/16 own checks | High | R3-05 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R4-02 | R4 Reframe v2 | RQ2a | Within-participant REML scan; failed-profile fix per family (ADR-018) | commits 121f216, 39e8b7d; statsmodels parity | Critical | R4-01 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R4-03 | R4 Reframe v2 | Robustness | Zero-handling sweep, LOO, 75-participant, half-samples, P-1 floor; hit labels | commit f7fa860; R. bicirculans method-sensitive | Critical | R4-02 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R4-04 | R4 Reframe v2 | RQ2b/RQ2c | RQ2b scope record (0 hits); RQ2c GEE + permutation | commit a6f5af1; own GEE recomputation exact | High | R4-02 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R4-05 | R4 Reframe v2 | Supplement/literature | nonIBD, CD, UC subgroups; H4009 influence; literature note | supplement commit; c2_literature_notes.md | Medium | R4-03 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R4-06 | R4 Reframe v2 | Gate | Gate 4 verification and notes/tracker | goals/phase-4.md Gate 4 table | High | R4-05 | Done | Orchestrator (Claude) | 2026-11-23 |
 
 ## Dataset Audit: MICRO-TRACE | Dataset Feasibility Audit
 *Record evidence, not just a yes/no. Status dropdown: Pending / Pass / Fail / N/A.*
@@ -162,6 +168,7 @@
 | D-023 | 2026-11-23 | Protocol Amendment 1 frozen (Gate 1) | Approve as drafted vs revise; guild options G-1..G-3 | Owner approved Amendment 1 v1.0 incl. P-1..P-6 (LLOQ 15.6 sensitivity, pathway annotation flag, Montreal descriptive stratum, P1-09 229-pair rescoring, audit items, schema keys), O-1..O-13 clarifications (Holm p<0.05 dev criterion, MDE method, IBD folds, ratio formula), G-1 keep single-member guilds, G-2 keep nested pathways (disclosed), G-3 extra citation search + evidence-independence rule (no HMP2-only citations). | docs/MICRO_TRACE_Protocol_Amendment_1.md; commit 74877d6 | Confirmed |
 | D-024 | 2026-11-23 | Guild allowlist v2 replaces substring matching (ADR-017) | Keyword matching; data-driven selection; MetaCyc superpathway pruning | guilds_v2.yaml = Amendment 1 §7 (48 cited members); exact tokens; >=1 match gate; evidence-independence rule; nested pathways kept and disclosed (owner G-2). | docs/project_notes/decisions.md ADR-017; commit e2570fc | Confirmed |
 | D-025 | 2026-11-23 | C2 failed MGX profiles excluded per family (ADR-018) | Keep frozen 317 visits; drop all 6 failed visits | 318 IBD dev visits; species 316, pathways 314; owner decision; deviation disclosed | docs/project_notes/decisions.md ADR-018; commit 39e8b7d | Confirmed |
+| D-026 | 2026-11-23 | RQ2a supported-hit rule fixed before results; RQ2b empty scope | Undefined support rule; build unused RQ2b streaming | Supported = same sign and FDR < 0.05 per check (pc 1e-5, mult repl, log10, all LOO); RQ2b not run with 0 pathway hits | decisions.md (orchestrator) 2026-11-23; ADR-018 | Confirmed |
 
 ## Sources: MICRO-TRACE | Source Register
 *Starting references. Verify current versions, exact variables, access conditions, and claims before manuscript use.*
@@ -188,11 +195,11 @@
 ### Execution & Audit KPIs
 | Project KPI | Current Value |
 | --- | --- |
-| Total execution tasks | 67 |
-| Tasks completed | 54 |
+| Total execution tasks | 73 |
+| Tasks completed | 60 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Task completion | 80.6% (54/67) |
+| Task completion | 82.2% (60/73) |
 | Dataset checks total | 29 |
 | Dataset checks passed | 25 |
 | Dataset checks failed | 0 |

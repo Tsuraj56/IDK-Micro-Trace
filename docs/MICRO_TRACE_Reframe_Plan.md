@@ -492,12 +492,12 @@ Effort is in working days for one researcher, with the existing code base. Depen
 
 #### Phase 4 — C2 re-analysis (4 days)
 
-- [ ] `RQ2a`: primary pure-Python 1D scalar profile-REML (`cross-checked to < 1e-6` against `statsmodels.MixedLM(reml=True)`) on `56` IBD dev participants per `§5.4`, with Wald-`t` (`df = G − p_between`) `p_within` and BH-FDR on `p_within`.
-- [ ] Robustness (`§5.4`): pseudocount + global-`min_pos` Martín-Fernández multiplicative + non-CLR `log10(relab + 1e-6)` sweeps, LOO (`56` drops), `75` all-participant sensitivity, and `50` complementary participant-split pairs (`100` stratified half-samples).
-- [ ] `RQ2b`: stream-filtered `products/HMP2/MGX/2018-05-04/pathabundances_3.tsv.gz` (`verify_raw_mgx_files(cfg)["mgx_pathways_v3"]`) `pathway|species` contributions for each `RQ2a` pathway hit per `§5.4`.
-- [ ] `RQ2c` exploratory: population-averaged main-effects and `feature_t:diagnosis` interaction `GEE` models (`§5.4`, `>= 3` non-zero cluster floor, logged `cov_type="robust"` fallback), plus `B = 2,000` vectorized OLS participant-label permutation test; add `micro_trace/tests/test_c2_v2.py` (single-visit `x_within=0`, 1D REML vs `MixedLM` parity, `|unclassified` handling, GEE cluster sorting & fallback).
-- [ ] Move C2 `nonIBD` and C2 subtype-stratified results to the supplement with explicit caveats (`nonIBD` current-FC LOO `H4009` collapse `103 -> 2`, exploratory status, small subtype sample sizes).
-- [ ] Literature check of every reported primary hit: supporting or contradicting references (e.g., *Dialister invisus* vs Joossens et al., 2011).
+- [x] `RQ2a`: primary pure-Python 1D scalar profile-REML (`cross-checked to < 1e-6` against `statsmodels.MixedLM(reml=True)`) on `56` IBD dev participants per `§5.4`, with Wald-`t` (`df = G − p_between`) `p_within` and BH-FDR on `p_within`.
+- [x] Robustness (`§5.4`): pseudocount + global-`min_pos` Martín-Fernández multiplicative + non-CLR `log10(relab + 1e-6)` sweeps, LOO (`56` drops), `75` all-participant sensitivity, and `50` complementary participant-split pairs (`100` stratified half-samples).
+- [x] `RQ2b`: stream-filtered `products/HMP2/MGX/2018-05-04/pathabundances_3.tsv.gz` (`verify_raw_mgx_files(cfg)["mgx_pathways_v3"]`) `pathway|species` contributions for each `RQ2a` pathway hit per `§5.4`. — not run: 0 RQ2a pathway hits (scope record `reports/c2_v2/rq2b/`).
+- [x] `RQ2c` exploratory: population-averaged main-effects and `feature_t:diagnosis` interaction `GEE` models (`§5.4`, `>= 3` non-zero cluster floor, logged `cov_type="robust"` fallback), plus `B = 2,000` vectorized OLS participant-label permutation test; add `micro_trace/tests/test_c2_v2.py` (single-visit `x_within=0`, 1D REML vs `MixedLM` parity, `|unclassified` handling, GEE cluster sorting & fallback).
+- [x] Move C2 `nonIBD` and C2 subtype-stratified results to the supplement with explicit caveats (`nonIBD` current-FC LOO `H4009` collapse `103 -> 2`, exploratory status, small subtype sample sizes).
+- [x] Literature check of every reported primary hit: supporting or contradicting references (e.g., *Dialister invisus* vs Joossens et al., 2011).
 
 **Gate 4:** Each primary hit has an effect size, CI, FDR, non-CLR/pseudocount robustness status, LOO minimum, and literature note; `RQ2b`, `RQ2c`, and subsampling outputs saved; `test_c2_v2.py` passes; issues/tracker updated.
 

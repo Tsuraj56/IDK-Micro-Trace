@@ -166,6 +166,16 @@ This file tracks completed and upcoming phase workstreams for **MICRO-TRACE** (a
   - Result (development only): no microbiome arm beats M1 (ΔMAE +0.006 to +0.011, Holm p >= 0.30); M1 is worse than LAD AR(1) (−0.013) and LAD AR(1)+horizon (−0.018), Holm p 0.008. Nested selection often picks QuantileRegressor(alpha 0.1), which keeps only index FC.
 - **Artifacts**: `micro_trace/src/micro_trace/c1/{run_c1_v2,analyze_c1_v2}.py`, `micro_trace/tests/test_c1_v2*.py`, `micro_trace/reports/c1_v2/`.
 
+### 2026-11-23 - Reframe v2 Phase 4 (`R4-01` to `R4-06`): C2 Re-analysis
+- **Status**: Completed (Gate 4 passed; plan §8.2 Phase 4; commits `3885583`, `121f216`, `39e8b7d`, `f7fa860`, `a6f5af1`, supplement commit)
+- **Description**:
+  - P-2 pathway labels from MetaCyc taxonomic range (gapseq `meta_pwy.tbl` + NCBI taxdump): 365 bacterial / 101 non-bacterial-or-engineered / 10 range unavailable, frozen before any C2 statistic.
+  - RQ2a (corrected for failed MGX profiles, ADR-018; 318 IBD dev visits, species 316, pathways 314, 56 participants): species 1/118 at FDR < 0.05 (`Ruminococcus bicirculans`, β −0.086, FDR 0.036), pathways 0/361, guilds 0/7.
+  - Robustness: R. bicirculans is method-sensitive (fails pc 1e-5, non-CLR log10 and LOO under the strict FDR rule; same sign and p < 0.05 everywhere); half-sample frequency 1/100; P-1 floor keeps it (FDR 0.031); 75-participant FDR 0.058.
+  - RQ2b not run (no RQ2a pathway hit). RQ2c (exploratory): 0 main-effect hits; 2 species with CD/UC heterogeneity; CD-UC slope r −0.206, permutation p 0.303.
+  - Supplement: CD, UC, nonIBD subgroups and nonIBD without H4009 — no hits at FDR < 0.05; the v1 nonIBD collapse (103 → 2) does not recur on corrected data.
+- **Artifacts**: `micro_trace/src/micro_trace/c2/{pathway_labels,run_c2_v2}.py`, `micro_trace/configs/pathway_taxonomic_labels.csv`, `micro_trace/reports/c2_v2/`.
+
 ---
 
 ## Upcoming Workstreams
