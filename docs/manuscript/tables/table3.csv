@@ -1,0 +1,18 @@
+section,partition,family,feature,beta_within (95% CI),fdr_bh,robustness_label,failing_checks,loo_min_abs_beta,loo_max_fdr,loo_drops_supported,half_sample_frequency,P-1 floor,75 participants,n_tested,hits_fdr<0.05,hits_fdr<0.10,lowest_fdr,statement,analysis,status,pathways_tested_in_rq2a,n_features,permutation_r,permutation_p,B,item,n_test_participants,n_test_models_fitted,sign_concordant_hits,detail,beta_dev,beta_test,sign_concordant,pearson_r_beta,spearman_r_beta,sign_concordance
+RQ2a primary hits with robustness (development),development,species,Ruminococcus bicirculans,"-0.086 [-0.131, -0.042]",0.035,method_sensitive,pc_1e-5;log10;loo,0.075,0.146,46/56,0.01 (1/100),"-0.083 [-0.126, -0.041], FDR 0.031, hit","-0.071 [-0.109, -0.033], FDR 0.058, not a hit",,,,,,,,,,,,,,,,,,,,,,,
+RQ2a by family: hits and lowest FDR (development),development,guild,,,,,,,,,,,,7,0,0,0.182,0 hits (lowest FDR 0.182),,,,,,,,,,,,,,,,,,
+RQ2a by family: hits and lowest FDR (development),development,pathway,,,,,,,,,,,,361,0,8,0.062,0 hits (lowest FDR 0.062),,,,,,,,,,,,,,,,,,
+RQ2a by family: hits and lowest FDR (development),development,species,,,,,,,,,,,,118,1,1,0.035,1 hit(s),,,,,,,,,,,,,,,,,,
+RQ2b (development),development,,,,,,,,,,,,,,,,,,RQ2b species-stratified pathway contributions,not run (0 pathway hits),361,,,,,,,,,,,,,,,
+RQ2c exploratory GEE (development),development,guild,,,,,,,,,,,,,0,0,,,RQ2c GEE main,,,7,,,,,,,,,,,,,,
+RQ2c exploratory GEE (development),development,pathway,,,,,,,,,,,,,0,0,,,RQ2c GEE main,,,361,,,,,,,,,,,,,,
+RQ2c exploratory GEE (development),development,species,,,,,,,,,,,,,0,0,,,RQ2c GEE main,,,119,,,,,,,,,,,,,,
+RQ2c exploratory GEE (development),development,guild,,,,,,,,,,,,,0,0,,,RQ2c GEE interaction,,,7,,,,,,,,,,,,,,
+RQ2c exploratory GEE (development),development,pathway,,,,,,,,,,,,,0,0,,,RQ2c GEE interaction,,,361,,,,,,,,,,,,,,
+RQ2c exploratory GEE (development),development,species,,,,,,,,,,,,,2,3,,,RQ2c GEE interaction,,,119,,,,,,,,,,,,,,
+RQ2c exploratory GEE (development),development,all,,,,,,,,,,,,,,,,,RQ2c cross-subtype permutation,,,487,-0.206,0.303,2000,,,,,,,,,,,
+Test replication of the RQ2a hits (post hoc),"test (post hoc, run 3, within-participant estimator; beta only, no test inference)",,,,,,,,,,,,,,,,,,,available (estimate_only),,,,,,replication status,13,486,1/1 testable of 1,primary_ibd only; one-shot directional replication; no test-set FDR (N = 13),,,,,,
+Test replication of the RQ2a hits (post hoc),"test (post hoc, run 3, within-participant estimator; beta only, no test inference)",,,,,,,,,,,,,,,,,,,available (input status_test: estimate_only),,,,,,dev hit Ruminococcus bicirculans,,,,,-0.0863,-0.0035,yes,,,
+Test replication of the RQ2a hits (post hoc),"test (post hoc, run 3, within-participant estimator; beta only, no test inference)",,,,,,,,,,,,,,,,,,,,,,,,,all guild features (descriptive agreement),,7/7,,,,,,0.514,0.357,0.571
+Test replication of the RQ2a hits (post hoc),"test (post hoc, run 3, within-participant estimator; beta only, no test inference)",,,,,,,,,,,,,,,,,,,,,,,,,all pathway features (descriptive agreement),,361/361,,,,,,0.662,0.670,0.742
+Test replication of the RQ2a hits (post hoc),"test (post hoc, run 3, within-participant estimator; beta only, no test inference)",,,,,,,,,,,,,,,,,,,,,,,,,all species features (descriptive agreement),,118/118,,,,,,0.163,0.150,0.534

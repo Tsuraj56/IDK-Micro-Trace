@@ -1,0 +1,520 @@
+{
+  "assets": {
+    "fig1": {
+      "files": [
+        "figures/fig1.png",
+        "figures/fig1.pdf"
+      ],
+      "sources": [
+        {
+          "path": "reports/c1/cohort_demographics_and_flow.json",
+          "sha256": "a92953316089a095b57eb28fc896072756d7679ca5090645cbcb849ed22ff335"
+        }
+      ]
+    },
+    "fig2": {
+      "files": [
+        "figures/fig2.png",
+        "figures/fig2.pdf"
+      ],
+      "sources": [
+        {
+          "path": "reports/c1_v2/analysis/c1_contrasts.csv",
+          "sha256": "47d14e5c36f1692a4196d62dde391cce8ece2fd1023306559466a7b82cad73ae"
+        },
+        {
+          "path": "reports/freeze_manifest_post_hoc.json",
+          "sha256": "f7bb3155d924851454caa3472c71667ef4618f2687e1c48909a9bfafb467cf65"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json",
+          "sha256": "0c228a11d5b5a4fcd88315cfbe577645e5e13309d342989c6195245ea7ff233a"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_c3.json",
+          "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_contrasts.csv",
+          "sha256": "e1bca66c5e989da952584c53e286d0c4380b636a7ad3783e64404534d5865330"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_metrics.json",
+          "sha256": "68a6ba48d445828e34d34a1099920649db09ae757f0df3f2b9409d4361f95cef"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_rq1b.json",
+          "sha256": "e01240db0f2837ab2817f76e7066f6dc873d226d886be38b2c5a2c5450ab1cb7"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_run_log.json",
+          "sha256": "a7388677a2db1c7b88ab9cd137be1c39e1eecd8f4ed785656d8bbf2938d72664"
+        }
+      ]
+    },
+    "fig3": {
+      "files": [
+        "figures/fig3.png",
+        "figures/fig3.pdf"
+      ],
+      "sources": [
+        {
+          "path": "reports/c2_v2/c2_lme_all.csv",
+          "sha256": "40211305411eeff168affdd389e24f3a313fffa34fe1059c7482bf65b1682630"
+        },
+        {
+          "path": "reports/c2_v2/robustness/c2_loo_primary_hits.csv",
+          "sha256": "611646a72cc6fa20d65e43647f39befcd53cb7e6b2ca55367f0310ed4178e609"
+        },
+        {
+          "path": "reports/c2_v2/rq2b/c2_rq2b_summary.json",
+          "sha256": "4681887e197885b1ca3b344e71d88fd8ff303d9878b43066ab95ea48f6d2a424"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json",
+          "sha256": "0c228a11d5b5a4fcd88315cfbe577645e5e13309d342989c6195245ea7ff233a"
+        }
+      ]
+    },
+    "fig4": {
+      "files": [
+        "figures/fig4.png",
+        "figures/fig4.pdf"
+      ],
+      "sources": [
+        {
+          "path": "reports/c1_v2/final_model.json",
+          "sha256": "5632bfa7d13e106890028240bd509ae374199d71453e432fe09345f575f5fbc5"
+        },
+        {
+          "path": "reports/c3_v2/c3_metrics.json",
+          "sha256": "d40376ba1378c3f73ef6a5ec31fa09232dac0fc972aa8b6e3290f3c04a3ef80b"
+        },
+        {
+          "path": "reports/c3_v2/c3_risk_coverage.csv",
+          "sha256": "11d1c61b2806908628fbf55d7a83e2dfa49928a744010e8130f7ad32a41f7573"
+        },
+        {
+          "path": "reports/c3_v2/c3_rq3b.json",
+          "sha256": "49572a8e0b9c6a623c381e650e7c7621dd43c10915857a8967a74a507db3a49d"
+        }
+      ]
+    },
+    "table1": {
+      "files": [
+        "tables/table1.csv",
+        "tables/table1.md"
+      ],
+      "sections": {
+        "Age group": {
+          "sources": []
+        },
+        "Cohort size by partition": {
+          "sources": []
+        },
+        "Diagnosis (CD / UC; nonIBD in the all-participant columns)": {
+          "sources": []
+        },
+        "Index calprotectin and pair horizon (development only)": {
+          "sources": []
+        },
+        "Sex": {
+          "sources": []
+        },
+        "Study site": {
+          "sources": []
+        }
+      },
+      "sources": [
+        {
+          "path": "reports/c1/cohort_demographics_and_flow.json",
+          "sha256": "a92953316089a095b57eb28fc896072756d7679ca5090645cbcb849ed22ff335"
+        }
+      ],
+      "title": "Table 1. Cohort characteristics by partition"
+    },
+    "table2": {
+      "files": [
+        "tables/table2.csv",
+        "tables/table2.md"
+      ],
+      "sections": {
+        "Confirmatory paired contrasts (development)": {
+          "sources": [
+            {
+              "path": "reports/c1_v2/analysis/c1_contrasts.csv",
+              "sha256": "47d14e5c36f1692a4196d62dde391cce8ece2fd1023306559466a7b82cad73ae"
+            },
+            {
+              "path": "reports/c1_v2/analysis/c1_metrics.csv",
+              "sha256": "d8b6ede1d5a5af362a6cebe1e529277957ad3d502883fdceae8e76f252d889ca"
+            }
+          ]
+        },
+        "Development pooled out-of-fold MAE: baselines and nested arms": {
+          "sources": [
+            {
+              "path": "reports/c1_v2/analysis/c1_metrics.csv",
+              "sha256": "d8b6ede1d5a5af362a6cebe1e529277957ad3d502883fdceae8e76f252d889ca"
+            },
+            {
+              "path": "reports/c1_v2/final_model.json",
+              "sha256": "5632bfa7d13e106890028240bd509ae374199d71453e432fe09345f575f5fbc5"
+            }
+          ]
+        },
+        "Minimum detectable effect (MDE)": {
+          "sources": [
+            {
+              "path": "reports/c1_v2/analysis/c1_mde.csv",
+              "sha256": "f94ddc63d9e51dee50e93a984d2eb56f36ca8ae3823fffb735d7f2a2f0787fd7"
+            }
+          ]
+        },
+        "RQ1b probability of next-visit FC >= 250 (development)": {
+          "sources": [
+            {
+              "path": "reports/c1_v2/analysis/c1_rq1b.json",
+              "sha256": "0d902bb2a977820ba5b42927844f47cd0e77d630e730dd0be03802daeb506f3c"
+            }
+          ]
+        },
+        "RQ1d direction of change (development)": {
+          "sources": [
+            {
+              "path": "reports/c1_v2/analysis/c1_rq1d.csv",
+              "sha256": "51b5db578216faa3a57051b1e919a12da336df6ba63970d8d3deff94fcd62a50"
+            }
+          ]
+        },
+        "Sensitivity analyses of the confirmatory contrasts (development)": {
+          "sources": [
+            {
+              "path": "reports/c1_v2/analysis/c1_contrasts.csv",
+              "sha256": "47d14e5c36f1692a4196d62dde391cce8ece2fd1023306559466a7b82cad73ae"
+            }
+          ]
+        },
+        "Test MAE per locked suite member (post hoc)": {
+          "sources": [
+            {
+              "path": "reports/test_v2/post_hoc/test_metrics.json",
+              "sha256": "68a6ba48d445828e34d34a1099920649db09ae757f0df3f2b9409d4361f95cef"
+            }
+          ]
+        },
+        "Test contrasts with same-sign replication flag (post hoc)": {
+          "sources": [
+            {
+              "path": "reports/test_v2/post_hoc/test_contrasts.csv",
+              "sha256": "e1bca66c5e989da952584c53e286d0c4380b636a7ad3783e64404534d5865330"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "path": "reports/c1_v2/analysis/c1_contrasts.csv",
+          "sha256": "47d14e5c36f1692a4196d62dde391cce8ece2fd1023306559466a7b82cad73ae"
+        },
+        {
+          "path": "reports/c1_v2/analysis/c1_mde.csv",
+          "sha256": "f94ddc63d9e51dee50e93a984d2eb56f36ca8ae3823fffb735d7f2a2f0787fd7"
+        },
+        {
+          "path": "reports/c1_v2/analysis/c1_metrics.csv",
+          "sha256": "d8b6ede1d5a5af362a6cebe1e529277957ad3d502883fdceae8e76f252d889ca"
+        },
+        {
+          "path": "reports/c1_v2/analysis/c1_rq1b.json",
+          "sha256": "0d902bb2a977820ba5b42927844f47cd0e77d630e730dd0be03802daeb506f3c"
+        },
+        {
+          "path": "reports/c1_v2/analysis/c1_rq1d.csv",
+          "sha256": "51b5db578216faa3a57051b1e919a12da336df6ba63970d8d3deff94fcd62a50"
+        },
+        {
+          "path": "reports/c1_v2/final_model.json",
+          "sha256": "5632bfa7d13e106890028240bd509ae374199d71453e432fe09345f575f5fbc5"
+        },
+        {
+          "path": "reports/freeze_manifest_post_hoc.json",
+          "sha256": "f7bb3155d924851454caa3472c71667ef4618f2687e1c48909a9bfafb467cf65"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json",
+          "sha256": "0c228a11d5b5a4fcd88315cfbe577645e5e13309d342989c6195245ea7ff233a"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_c3.json",
+          "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_contrasts.csv",
+          "sha256": "e1bca66c5e989da952584c53e286d0c4380b636a7ad3783e64404534d5865330"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_metrics.json",
+          "sha256": "68a6ba48d445828e34d34a1099920649db09ae757f0df3f2b9409d4361f95cef"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_rq1b.json",
+          "sha256": "e01240db0f2837ab2817f76e7066f6dc873d226d886be38b2c5a2c5450ab1cb7"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_run_log.json",
+          "sha256": "a7388677a2db1c7b88ab9cd137be1c39e1eecd8f4ed785656d8bbf2938d72664"
+        }
+      ],
+      "title": "Table 2. C1: forecasting beyond today's fecal calprotectin"
+    },
+    "table3": {
+      "files": [
+        "tables/table3.csv",
+        "tables/table3.md"
+      ],
+      "sections": {
+        "RQ2a by family: hits and lowest FDR (development)": {
+          "sources": [
+            {
+              "path": "reports/c2_v2/c2_lme_all.csv",
+              "sha256": "40211305411eeff168affdd389e24f3a313fffa34fe1059c7482bf65b1682630"
+            },
+            {
+              "path": "reports/c2_v2/c2_summary.json",
+              "sha256": "38d2e18871808fc90c0c6fdfebb87d21cbd2e5fb141a4eed006c7d6a5b3d1fad"
+            }
+          ]
+        },
+        "RQ2a primary hits with robustness (development)": {
+          "sources": [
+            {
+              "path": "reports/c2_v2/c2_lme_all.csv",
+              "sha256": "40211305411eeff168affdd389e24f3a313fffa34fe1059c7482bf65b1682630"
+            },
+            {
+              "path": "reports/c2_v2/robustness/c2_halfsample_frequency.csv",
+              "sha256": "72dbdc61dd21ef9f669dcc07e9c80bfeb4c1fa383a687f7e3c30b1740c7b373a"
+            },
+            {
+              "path": "reports/c2_v2/robustness/c2_lme_all75.csv",
+              "sha256": "cdbb5a60933614c0ce9d8180591144be6f726399e1f6ff28988dc7dd7ad9041e"
+            },
+            {
+              "path": "reports/c2_v2/robustness/c2_lme_lloq.csv",
+              "sha256": "0668a2f692e69c3b54358803169478ec33363c6104d0ae0eb1032329871b23b5"
+            },
+            {
+              "path": "reports/c2_v2/robustness/c2_robustness_summary.json",
+              "sha256": "3767fe24b0cf0c939ad95058321cddc48868a349418dc565b744f31f8e6985dc"
+            }
+          ]
+        },
+        "RQ2b (development)": {
+          "sources": [
+            {
+              "path": "reports/c2_v2/rq2b/c2_rq2b_summary.json",
+              "sha256": "4681887e197885b1ca3b344e71d88fd8ff303d9878b43066ab95ea48f6d2a424"
+            }
+          ]
+        },
+        "RQ2c exploratory GEE (development)": {
+          "sources": [
+            {
+              "path": "reports/c2_v2/rq2c/c2_rq2c_summary.json",
+              "sha256": "f9636e3e504daad82b13ea27640201ef3d7586d5c65ec313dc9b8463b813e14a"
+            }
+          ]
+        },
+        "Test replication of the RQ2a hits (post hoc)": {
+          "sources": [
+            {
+              "path": "reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json",
+              "sha256": "0c228a11d5b5a4fcd88315cfbe577645e5e13309d342989c6195245ea7ff233a"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "path": "reports/c2_v2/c2_lme_all.csv",
+          "sha256": "40211305411eeff168affdd389e24f3a313fffa34fe1059c7482bf65b1682630"
+        },
+        {
+          "path": "reports/c2_v2/c2_summary.json",
+          "sha256": "38d2e18871808fc90c0c6fdfebb87d21cbd2e5fb141a4eed006c7d6a5b3d1fad"
+        },
+        {
+          "path": "reports/c2_v2/robustness/c2_halfsample_frequency.csv",
+          "sha256": "72dbdc61dd21ef9f669dcc07e9c80bfeb4c1fa383a687f7e3c30b1740c7b373a"
+        },
+        {
+          "path": "reports/c2_v2/robustness/c2_lme_all75.csv",
+          "sha256": "cdbb5a60933614c0ce9d8180591144be6f726399e1f6ff28988dc7dd7ad9041e"
+        },
+        {
+          "path": "reports/c2_v2/robustness/c2_lme_lloq.csv",
+          "sha256": "0668a2f692e69c3b54358803169478ec33363c6104d0ae0eb1032329871b23b5"
+        },
+        {
+          "path": "reports/c2_v2/robustness/c2_robustness_summary.json",
+          "sha256": "3767fe24b0cf0c939ad95058321cddc48868a349418dc565b744f31f8e6985dc"
+        },
+        {
+          "path": "reports/c2_v2/rq2b/c2_rq2b_summary.json",
+          "sha256": "4681887e197885b1ca3b344e71d88fd8ff303d9878b43066ab95ea48f6d2a424"
+        },
+        {
+          "path": "reports/c2_v2/rq2c/c2_rq2c_summary.json",
+          "sha256": "f9636e3e504daad82b13ea27640201ef3d7586d5c65ec313dc9b8463b813e14a"
+        },
+        {
+          "path": "reports/freeze_manifest_post_hoc.json",
+          "sha256": "f7bb3155d924851454caa3472c71667ef4618f2687e1c48909a9bfafb467cf65"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json",
+          "sha256": "0c228a11d5b5a4fcd88315cfbe577645e5e13309d342989c6195245ea7ff233a"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_c3.json",
+          "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_contrasts.csv",
+          "sha256": "e1bca66c5e989da952584c53e286d0c4380b636a7ad3783e64404534d5865330"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_metrics.json",
+          "sha256": "68a6ba48d445828e34d34a1099920649db09ae757f0df3f2b9409d4361f95cef"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_rq1b.json",
+          "sha256": "e01240db0f2837ab2817f76e7066f6dc873d226d886be38b2c5a2c5450ab1cb7"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_run_log.json",
+          "sha256": "a7388677a2db1c7b88ab9cd137be1c39e1eecd8f4ed785656d8bbf2938d72664"
+        }
+      ],
+      "title": "Table 3. C2: within-participant markers of inflammation"
+    },
+    "table4": {
+      "files": [
+        "tables/table4.csv",
+        "tables/table4.md"
+      ],
+      "sections": {
+        "Coverage by diagnosis and index-FC stratum (development)": {
+          "sources": [
+            {
+              "path": "reports/c3_v2/c3_subgroup_audit.csv",
+              "sha256": "78200d37a11792ed145ba03b6ebea9b08101d851b0c0296fd8277be8f009b1ac"
+            }
+          ]
+        },
+        "Coverage by diagnosis and index-FC stratum (test, post hoc)": {
+          "sources": [
+            {
+              "path": "reports/test_v2/post_hoc/test_c3.json",
+              "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+            }
+          ]
+        },
+        "Interval systems on development": {
+          "sources": [
+            {
+              "path": "reports/c3_v2/c3_metrics.json",
+              "sha256": "d40376ba1378c3f73ef6a5ec31fa09232dac0fc972aa8b6e3290f3c04a3ef80b"
+            }
+          ]
+        },
+        "Interval systems on the test partition (post hoc)": {
+          "sources": [
+            {
+              "path": "reports/test_v2/post_hoc/test_c3.json",
+              "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+            }
+          ]
+        },
+        "RQ3b Brier score (development)": {
+          "sources": [
+            {
+              "path": "reports/c3_v2/c3_rq3b.json",
+              "sha256": "49572a8e0b9c6a623c381e650e7c7621dd43c10915857a8967a74a507db3a49d"
+            }
+          ]
+        },
+        "RQ3b Brier score (test, post hoc)": {
+          "sources": [
+            {
+              "path": "reports/test_v2/post_hoc/test_rq1b.json",
+              "sha256": "e01240db0f2837ab2817f76e7066f6dc873d226d886be38b2c5a2c5450ab1cb7"
+            }
+          ]
+        },
+        "RQ3c area under the risk-coverage curve (development)": {
+          "sources": [
+            {
+              "path": "reports/c3_v2/c3_metrics.json",
+              "sha256": "d40376ba1378c3f73ef6a5ec31fa09232dac0fc972aa8b6e3290f3c04a3ef80b"
+            }
+          ]
+        },
+        "RQ3c area under the risk-coverage curve (test, post hoc)": {
+          "sources": [
+            {
+              "path": "reports/test_v2/post_hoc/test_c3.json",
+              "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+            }
+          ]
+        }
+      },
+      "sources": [
+        {
+          "path": "reports/c3_v2/c3_metrics.json",
+          "sha256": "d40376ba1378c3f73ef6a5ec31fa09232dac0fc972aa8b6e3290f3c04a3ef80b"
+        },
+        {
+          "path": "reports/c3_v2/c3_rq3b.json",
+          "sha256": "49572a8e0b9c6a623c381e650e7c7621dd43c10915857a8967a74a507db3a49d"
+        },
+        {
+          "path": "reports/c3_v2/c3_subgroup_audit.csv",
+          "sha256": "78200d37a11792ed145ba03b6ebea9b08101d851b0c0296fd8277be8f009b1ac"
+        },
+        {
+          "path": "reports/freeze_manifest_post_hoc.json",
+          "sha256": "f7bb3155d924851454caa3472c71667ef4618f2687e1c48909a9bfafb467cf65"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json",
+          "sha256": "0c228a11d5b5a4fcd88315cfbe577645e5e13309d342989c6195245ea7ff233a"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_c3.json",
+          "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_contrasts.csv",
+          "sha256": "e1bca66c5e989da952584c53e286d0c4380b636a7ad3783e64404534d5865330"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_metrics.json",
+          "sha256": "68a6ba48d445828e34d34a1099920649db09ae757f0df3f2b9409d4361f95cef"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_rq1b.json",
+          "sha256": "e01240db0f2837ab2817f76e7066f6dc873d226d886be38b2c5a2c5450ab1cb7"
+        },
+        {
+          "path": "reports/test_v2/post_hoc/test_run_log.json",
+          "sha256": "a7388677a2db1c7b88ab9cd137be1c39e1eecd8f4ed785656d8bbf2938d72664"
+        }
+      ],
+      "title": "Table 4. C3: participant-grouped cross-conformal intervals"
+    }
+  },
+  "generated_by": "micro_trace.reporting.build_manuscript_assets",
+  "sources_relative_to": "micro_trace/ (reports/...)"
+}
