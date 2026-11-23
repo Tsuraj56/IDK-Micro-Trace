@@ -1,0 +1,829 @@
+{
+  "all75": {
+    "cohort": {
+      "CD": 34,
+      "UC": 22,
+      "nonIBD": 19,
+      "participants": 75,
+      "visits": 416,
+      "visits_by_diagnosis": {
+        "CD": 197,
+        "UC": 121,
+        "nonIBD": 98
+      }
+    },
+    "families": {
+      "guild": {
+        "excluded_failed_profile_samples": {
+          "pathway": [
+            "HSM6XRS8",
+            "HSM7J4QJ",
+            "HSMA33IO",
+            "PSM7J1AW"
+          ],
+          "species": [
+            "HSMA33IO",
+            "PSM7J1AW"
+          ]
+        },
+        "hits_fdr_0.05": 1,
+        "hits_fdr_0.05_by_label": {},
+        "hits_fdr_0.10": 2,
+        "hits_fdr_0.10_by_label": {},
+        "n_boundary": 0,
+        "n_candidates": 8,
+        "n_insufficient": 0,
+        "n_not_converged": 0,
+        "n_obs_by_basis": {
+          "pathway": 412,
+          "species": 414
+        },
+        "n_retained": 7,
+        "n_tested": 7
+      },
+      "pathway": {
+        "excluded_failed_profile_samples": [
+          "HSM6XRS8",
+          "HSM7J4QJ",
+          "HSMA33IO",
+          "PSM7J1AW"
+        ],
+        "hits_fdr_0.05": 28,
+        "hits_fdr_0.05_by_label": {
+          "bacterial": 23,
+          "non_bacterial_or_engineered": 5
+        },
+        "hits_fdr_0.10": 84,
+        "hits_fdr_0.10_by_label": {
+          "bacterial": 66,
+          "non_bacterial_or_engineered": 15,
+          "range_unavailable": 3
+        },
+        "n_boundary": 0,
+        "n_candidates": 476,
+        "n_insufficient": 0,
+        "n_not_converged": 0,
+        "n_obs": 412,
+        "n_participants": 75,
+        "n_retained": 362,
+        "n_tested": 362
+      },
+      "species": {
+        "excluded_failed_profile_samples": [
+          "HSMA33IO",
+          "PSM7J1AW"
+        ],
+        "hits_fdr_0.05": 0,
+        "hits_fdr_0.05_by_label": {},
+        "hits_fdr_0.10": 2,
+        "hits_fdr_0.10_by_label": {},
+        "n_boundary": 0,
+        "n_candidates": 578,
+        "n_insufficient": 0,
+        "n_not_converged": 0,
+        "n_obs": 414,
+        "n_participants": 75,
+        "n_retained": 122,
+        "n_tested": 122
+      }
+    },
+    "hits": [
+      {
+        "beta_within": 0.05694915937418994,
+        "family": "guild",
+        "fdr_bh": 0.02459845648383034,
+        "feature": "guild_pathobiont_log"
+      },
+      {
+        "beta_within": -0.05932126789418123,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "ARO-PWY: chorismate biosynthesis I"
+      },
+      {
+        "beta_within": -0.05891960193666947,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "COMPLETE-ARO-PWY: superpathway of aromatic amino acid biosynthesis"
+      },
+      {
+        "beta_within": 0.05801259654957134,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "DAPLYSINESYN-PWY: L-lysine biosynthesis I"
+      },
+      {
+        "beta_within": -0.05852170577175044,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "ILEUSYN-PWY: L-isoleucine biosynthesis I (from threonine)"
+      },
+      {
+        "beta_within": 0.07237762189357544,
+        "family": "pathway",
+        "fdr_bh": 0.016771699874780718,
+        "feature": "KETOGLUCONMET-PWY: ketogluconate metabolism"
+      },
+      {
+        "beta_within": 0.06968623949303124,
+        "family": "pathway",
+        "fdr_bh": 0.016771699874780718,
+        "feature": "NONMEVIPP-PWY: methylerythritol phosphate pathway I"
+      },
+      {
+        "beta_within": 0.07784755835371546,
+        "family": "pathway",
+        "fdr_bh": 0.016003312007922172,
+        "feature": "P105-PWY: TCA cycle IV (2-oxoglutarate decarboxylase)"
+      },
+      {
+        "beta_within": -0.06265447069350533,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "PWY-1042: glycolysis IV (plant cytosol)"
+      },
+      {
+        "beta_within": -0.06291215652976359,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "PWY-2942: L-lysine biosynthesis III"
+      },
+      {
+        "beta_within": -0.0587504642182133,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "PWY-5097: L-lysine biosynthesis VI"
+      },
+      {
+        "beta_within": 0.07515343493418226,
+        "family": "pathway",
+        "fdr_bh": 0.016003312007922172,
+        "feature": "PWY-5121: superpathway of geranylgeranyl diphosphate biosynthesis II (via MEP)"
+      },
+      {
+        "beta_within": 0.07288698927100605,
+        "family": "pathway",
+        "fdr_bh": 0.016771699874780718,
+        "feature": "PWY-561: superpathway of glyoxylate cycle and fatty acid degradation"
+      },
+      {
+        "beta_within": 0.07042748072476736,
+        "family": "pathway",
+        "fdr_bh": 0.016771699874780718,
+        "feature": "PWY-5675: nitrate reduction V (assimilatory)"
+      },
+      {
+        "beta_within": -0.06292561470646142,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "PWY-6122: 5-aminoimidazole ribonucleotide biosynthesis II"
+      },
+      {
+        "beta_within": -0.0666197972118054,
+        "family": "pathway",
+        "fdr_bh": 0.031151512126056245,
+        "feature": "PWY-6151: S-adenosyl-L-methionine cycle I"
+      },
+      {
+        "beta_within": 0.0685147905022921,
+        "family": "pathway",
+        "fdr_bh": 0.017928560798061936,
+        "feature": "PWY-6270: isoprene biosynthesis I"
+      },
+      {
+        "beta_within": -0.06292561470646142,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "PWY-6277: superpathway of 5-aminoimidazole ribonucleotide biosynthesis"
+      },
+      {
+        "beta_within": 0.07473178955197647,
+        "family": "pathway",
+        "fdr_bh": 0.016003312007922172,
+        "feature": "PWY-6628: superpathway of L-phenylalanine biosynthesis"
+      },
+      {
+        "beta_within": -0.060081312745382795,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "PWY-6897: thiamin salvage II"
+      },
+      {
+        "beta_within": -0.06474009914921529,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "PWY-7111: pyruvate fermentation to isobutanol (engineered)"
+      },
+      {
+        "beta_within": -0.05836074224964044,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "PWY-7221: guanosine ribonucleotides de novo biosynthesis"
+      },
+      {
+        "beta_within": -0.06100641195237499,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "PWY-7357: thiamin formation from pyrithiamine and oxythiamine (yeast)"
+      },
+      {
+        "beta_within": 0.06658551176738625,
+        "family": "pathway",
+        "fdr_bh": 0.022364581341921874,
+        "feature": "PWY-7392: taxadiene biosynthesis (engineered)"
+      },
+      {
+        "beta_within": 0.0696972238223079,
+        "family": "pathway",
+        "fdr_bh": 0.016771699874780718,
+        "feature": "PWY-7560: methylerythritol phosphate pathway II"
+      },
+      {
+        "beta_within": -0.06349197400823281,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "PWY0-1586: peptidoglycan maturation (meso-diaminopimelate containing)"
+      },
+      {
+        "beta_within": -0.06346343749189913,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "TRNA-CHARGING-PWY: tRNA charging"
+      },
+      {
+        "beta_within": -0.06203738691502354,
+        "family": "pathway",
+        "fdr_bh": 0.04428281565191358,
+        "feature": "TRPSYN-PWY: L-tryptophan biosynthesis"
+      },
+      {
+        "beta_within": -0.06434329455529697,
+        "family": "pathway",
+        "fdr_bh": 0.04933081950131442,
+        "feature": "VALSYN-PWY: L-valine biosynthesis"
+      }
+    ]
+  },
+  "cohort": {
+    "CD": 34,
+    "UC": 22,
+    "participants": 56,
+    "visits": 318,
+    "visits_by_diagnosis": {
+      "CD": 197,
+      "UC": 121
+    }
+  },
+  "created_at": "2026-11-23T13:20:45+00:00",
+  "descriptive_same_sign_p05": {
+    "loo_per_hit": [
+      {
+        "family": "species",
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans",
+        "loo_n_drops": 56,
+        "loo_n_p05": 56
+      }
+    ],
+    "variants": {
+      "log10": 1,
+      "mult_repl": 1,
+      "pc_1e-5": 1
+    }
+  },
+  "environment": {
+    "PyYAML": "6.0.3",
+    "joblib": "1.6.0",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13",
+    "scipy": "1.18.1",
+    "statsmodels": "0.15.0"
+  },
+  "frozen_rule": "supported = same sign of beta_within and BH-FDR < 0.05; checks: pc_1e-5, mult_repl, log10, LOO (all 56 drops); robust = supported by all four, else method_sensitive",
+  "guild_note": "guild features are log10 sums with a fixed pseudocount and are unchanged by the zero-handling variants",
+  "halfsample": {
+    "n_halves": 100,
+    "n_pairs": 50,
+    "primary_hits": [
+      {
+        "family": "species",
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans",
+        "frequency": 0.01,
+        "n_converged": 100,
+        "n_retained": 100,
+        "n_selected": 1
+      }
+    ],
+    "rng": "numpy.random.default_rng(42), one stream; pair outer loop, CD then UC strata",
+    "seed": 42,
+    "top10": [
+      {
+        "family": "species",
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_finegoldii",
+        "frequency": 0.02,
+        "n_converged": 100,
+        "n_retained": 100,
+        "n_selected": 2
+      },
+      {
+        "family": "species",
+        "feature": "k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_indistinctus",
+        "frequency": 0.02,
+        "n_converged": 80,
+        "n_retained": 80,
+        "n_selected": 2
+      },
+      {
+        "family": "guild",
+        "feature": "guild_pathobiont_log",
+        "frequency": 0.01,
+        "n_converged": 100,
+        "n_retained": 100,
+        "n_selected": 1
+      },
+      {
+        "family": "species",
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans",
+        "frequency": 0.01,
+        "n_converged": 100,
+        "n_retained": 100,
+        "n_selected": 1
+      },
+      {
+        "family": "guild",
+        "feature": "fguild_lps_enterobacterial_log",
+        "frequency": 0.0,
+        "n_converged": 100,
+        "n_retained": 100,
+        "n_selected": 0
+      },
+      {
+        "family": "guild",
+        "feature": "fguild_mucin_hexuronide_log",
+        "frequency": 0.0,
+        "n_converged": 100,
+        "n_retained": 100,
+        "n_selected": 0
+      },
+      {
+        "family": "guild",
+        "feature": "fguild_oxidative_stress_log",
+        "frequency": 0.0,
+        "n_converged": 100,
+        "n_retained": 100,
+        "n_selected": 0
+      },
+      {
+        "family": "guild",
+        "feature": "fguild_scfa_butanoate_log",
+        "frequency": 0.0,
+        "n_converged": 100,
+        "n_retained": 100,
+        "n_selected": 0
+      },
+      {
+        "family": "guild",
+        "feature": "guild_protective_vs_pathobiont_logratio",
+        "frequency": 0.0,
+        "n_converged": 100,
+        "n_retained": 100,
+        "n_selected": 0
+      },
+      {
+        "family": "guild",
+        "feature": "guild_scfa_butyrate_log",
+        "frequency": 0.0,
+        "n_converged": 100,
+        "n_retained": 100,
+        "n_selected": 0
+      }
+    ]
+  },
+  "label_counts": {
+    "method_sensitive": 1
+  },
+  "labels": [
+    {
+      "beta_log10": -0.08464539291153407,
+      "beta_mult_repl": -0.08636198756686969,
+      "beta_pc_1e-5": -0.08350813286987506,
+      "beta_within": -0.08632321279510019,
+      "failing_checks": "pc_1e-5;log10;loo",
+      "family": "species",
+      "fdr_bh": 0.035499302009066855,
+      "fdr_log10": 0.0691844494904205,
+      "fdr_mult_repl": 0.03543381756149948,
+      "fdr_pc_1e-5": 0.055002607385458036,
+      "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans",
+      "label": "method_sensitive",
+      "loo_max_fdr": 0.1464557607348195,
+      "loo_min_abs_beta": 0.07518633511377021,
+      "loo_n_drops": 56,
+      "loo_n_p05": 56,
+      "loo_n_supported": 46,
+      "loo_n_unavailable": 0,
+      "p05_log10": true,
+      "p05_mult_repl": true,
+      "p05_pc_1e-5": true,
+      "supported_log10": false,
+      "supported_loo": false,
+      "supported_mult_repl": true,
+      "supported_pc_1e-5": false
+    }
+  ],
+  "loo": {
+    "max_total_hits": 9,
+    "min_total_hits": 0,
+    "n_drops": 56,
+    "primary_total_hits": 1
+  },
+  "p1_floor": {
+    "families": {
+      "guild": {
+        "excluded_failed_profile_samples": {
+          "pathway": [
+            "HSM6XRS8",
+            "HSM7J4QJ",
+            "HSMA33IO",
+            "PSM7J1AW"
+          ],
+          "species": [
+            "HSMA33IO",
+            "PSM7J1AW"
+          ]
+        },
+        "hits_fdr_0.05": 0,
+        "hits_fdr_0.05_by_label": {},
+        "hits_fdr_0.10": 0,
+        "hits_fdr_0.10_by_label": {},
+        "n_boundary": 0,
+        "n_candidates": 8,
+        "n_insufficient": 0,
+        "n_not_converged": 0,
+        "n_obs_by_basis": {
+          "pathway": 314,
+          "species": 316
+        },
+        "n_retained": 7,
+        "n_tested": 7
+      },
+      "pathway": {
+        "excluded_failed_profile_samples": [
+          "HSM6XRS8",
+          "HSM7J4QJ",
+          "HSMA33IO",
+          "PSM7J1AW"
+        ],
+        "hits_fdr_0.05": 0,
+        "hits_fdr_0.05_by_label": {},
+        "hits_fdr_0.10": 8,
+        "hits_fdr_0.10_by_label": {
+          "bacterial": 5,
+          "non_bacterial_or_engineered": 3
+        },
+        "n_boundary": 0,
+        "n_candidates": 476,
+        "n_insufficient": 0,
+        "n_not_converged": 0,
+        "n_obs": 314,
+        "n_participants": 56,
+        "n_retained": 361,
+        "n_tested": 361
+      },
+      "species": {
+        "excluded_failed_profile_samples": [
+          "HSMA33IO",
+          "PSM7J1AW"
+        ],
+        "hits_fdr_0.05": 1,
+        "hits_fdr_0.05_by_label": {},
+        "hits_fdr_0.10": 1,
+        "hits_fdr_0.10_by_label": {},
+        "n_boundary": 0,
+        "n_candidates": 578,
+        "n_insufficient": 0,
+        "n_not_converged": 0,
+        "n_obs": 316,
+        "n_participants": 56,
+        "n_retained": 118,
+        "n_tested": 118
+      }
+    },
+    "floor_ug_per_g": 15.6,
+    "hits": [
+      {
+        "beta_within": -0.08326008306412204,
+        "family": "species",
+        "fdr_bh": 0.03112057579203832,
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans"
+      }
+    ],
+    "primary_hits": [
+      {
+        "beta_within": -0.08326008306412204,
+        "family": "species",
+        "fdr_bh": 0.03112057579203832,
+        "feature": "k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans",
+        "p_within": 0.0002637336931528671
+      }
+    ]
+  },
+  "primary_families": {
+    "guild": {
+      "excluded_failed_profile_samples": {
+        "pathway": [
+          "HSM6XRS8",
+          "HSM7J4QJ",
+          "HSMA33IO",
+          "PSM7J1AW"
+        ],
+        "species": [
+          "HSMA33IO",
+          "PSM7J1AW"
+        ]
+      },
+      "hits_fdr_0.05": 0,
+      "hits_fdr_0.05_by_label": {},
+      "hits_fdr_0.10": 0,
+      "hits_fdr_0.10_by_label": {},
+      "n_boundary": 0,
+      "n_candidates": 8,
+      "n_insufficient": 0,
+      "n_not_converged": 0,
+      "n_obs_by_basis": {
+        "pathway": 314,
+        "species": 316
+      },
+      "n_retained": 7,
+      "n_tested": 7
+    },
+    "pathway": {
+      "excluded_failed_profile_samples": [
+        "HSM6XRS8",
+        "HSM7J4QJ",
+        "HSMA33IO",
+        "PSM7J1AW"
+      ],
+      "hits_fdr_0.05": 0,
+      "hits_fdr_0.05_by_label": {},
+      "hits_fdr_0.10": 8,
+      "hits_fdr_0.10_by_label": {
+        "bacterial": 5,
+        "non_bacterial_or_engineered": 3
+      },
+      "n_boundary": 0,
+      "n_candidates": 476,
+      "n_insufficient": 0,
+      "n_not_converged": 0,
+      "n_obs": 314,
+      "n_participants": 56,
+      "n_retained": 361,
+      "n_tested": 361
+    },
+    "species": {
+      "excluded_failed_profile_samples": [
+        "HSMA33IO",
+        "PSM7J1AW"
+      ],
+      "hits_fdr_0.05": 1,
+      "hits_fdr_0.05_by_label": {},
+      "hits_fdr_0.10": 1,
+      "hits_fdr_0.10_by_label": {},
+      "n_boundary": 0,
+      "n_candidates": 578,
+      "n_insufficient": 0,
+      "n_not_converged": 0,
+      "n_obs": 316,
+      "n_participants": 56,
+      "n_retained": 118,
+      "n_tested": 118
+    }
+  },
+  "seed": 42,
+  "stage": "robustness",
+  "variants": {
+    "log10": {
+      "families": {
+        "guild": {
+          "excluded_failed_profile_samples": {
+            "pathway": [
+              "HSM6XRS8",
+              "HSM7J4QJ",
+              "HSMA33IO",
+              "PSM7J1AW"
+            ],
+            "species": [
+              "HSMA33IO",
+              "PSM7J1AW"
+            ]
+          },
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 8,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs_by_basis": {
+            "pathway": 314,
+            "species": 316
+          },
+          "n_retained": 7,
+          "n_tested": 7
+        },
+        "pathway": {
+          "excluded_failed_profile_samples": [
+            "HSM6XRS8",
+            "HSM7J4QJ",
+            "HSMA33IO",
+            "PSM7J1AW"
+          ],
+          "hits_fdr_0.05": 6,
+          "hits_fdr_0.05_by_label": {
+            "bacterial": 4,
+            "non_bacterial_or_engineered": 2
+          },
+          "hits_fdr_0.10": 9,
+          "hits_fdr_0.10_by_label": {
+            "bacterial": 6,
+            "non_bacterial_or_engineered": 3
+          },
+          "n_boundary": 0,
+          "n_candidates": 476,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 314,
+          "n_participants": 56,
+          "n_retained": 361,
+          "n_tested": 361
+        },
+        "species": {
+          "excluded_failed_profile_samples": [
+            "HSMA33IO",
+            "PSM7J1AW"
+          ],
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 1,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 578,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 316,
+          "n_participants": 56,
+          "n_retained": 118,
+          "n_tested": 118
+        }
+      },
+      "parameter_species": 1e-06
+    },
+    "mult_repl": {
+      "families": {
+        "guild": {
+          "excluded_failed_profile_samples": {
+            "pathway": [
+              "HSM6XRS8",
+              "HSM7J4QJ",
+              "HSMA33IO",
+              "PSM7J1AW"
+            ],
+            "species": [
+              "HSMA33IO",
+              "PSM7J1AW"
+            ]
+          },
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 8,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs_by_basis": {
+            "pathway": 314,
+            "species": 316
+          },
+          "n_retained": 7,
+          "n_tested": 7
+        },
+        "pathway": {
+          "excluded_failed_profile_samples": [
+            "HSM6XRS8",
+            "HSM7J4QJ",
+            "HSMA33IO",
+            "PSM7J1AW"
+          ],
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 8,
+          "hits_fdr_0.10_by_label": {
+            "bacterial": 5,
+            "non_bacterial_or_engineered": 3
+          },
+          "n_boundary": 0,
+          "n_candidates": 476,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 314,
+          "n_participants": 56,
+          "n_retained": 361,
+          "n_tested": 361
+        },
+        "species": {
+          "excluded_failed_profile_samples": [
+            "HSMA33IO",
+            "PSM7J1AW"
+          ],
+          "hits_fdr_0.05": 1,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 1,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 578,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 316,
+          "n_participants": 56,
+          "n_retained": 118,
+          "n_tested": 118
+        }
+      },
+      "parameter_species": 9.749999999999998e-07
+    },
+    "pc_1e-5": {
+      "families": {
+        "guild": {
+          "excluded_failed_profile_samples": {
+            "pathway": [
+              "HSM6XRS8",
+              "HSM7J4QJ",
+              "HSMA33IO",
+              "PSM7J1AW"
+            ],
+            "species": [
+              "HSMA33IO",
+              "PSM7J1AW"
+            ]
+          },
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 8,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs_by_basis": {
+            "pathway": 314,
+            "species": 316
+          },
+          "n_retained": 7,
+          "n_tested": 7
+        },
+        "pathway": {
+          "excluded_failed_profile_samples": [
+            "HSM6XRS8",
+            "HSM7J4QJ",
+            "HSMA33IO",
+            "PSM7J1AW"
+          ],
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 0,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 476,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 314,
+          "n_participants": 56,
+          "n_retained": 361,
+          "n_tested": 361
+        },
+        "species": {
+          "excluded_failed_profile_samples": [
+            "HSMA33IO",
+            "PSM7J1AW"
+          ],
+          "hits_fdr_0.05": 0,
+          "hits_fdr_0.05_by_label": {},
+          "hits_fdr_0.10": 1,
+          "hits_fdr_0.10_by_label": {},
+          "n_boundary": 0,
+          "n_candidates": 578,
+          "n_insufficient": 0,
+          "n_not_converged": 0,
+          "n_obs": 316,
+          "n_participants": 56,
+          "n_retained": 118,
+          "n_tested": 118
+        }
+      },
+      "parameter_species": 1e-05
+    }
+  }
+}
