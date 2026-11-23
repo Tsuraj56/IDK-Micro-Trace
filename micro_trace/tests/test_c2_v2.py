@@ -9,7 +9,19 @@ import pandas as pd
 import pytest
 
 from micro_trace.c2.lme_signatures import benjamini_hochberg, fit_transform_clr_train_only
-from micro_trace.c2.run_c2_v2 import OUTPUT_COLUMNS, attach_pathway_labels, run_rq2a_tables
+from micro_trace.c2.run_c2_v2 import (
+    FC_FLOOR,
+    OUTPUT_COLUMNS,
+    apply_fc_floor,
+    attach_pathway_labels,
+    fit_rq2a,
+    label_primary_hits,
+    make_halfsample_splits,
+    multiplicative_replacement,
+    run_loo,
+    run_rq2a_tables,
+    transform_family,
+)
 
 N_P, N_V = 30, 4
 SP = [f"k__Bacteria|g__G{i}|s__Sp{i}" for i in range(12)]
@@ -157,3 +169,162 @@ def test_missing_cohort_sample_raises(tmp_path):
     cohort, species, pathways, labels = _synthetic()
     with pytest.raises(ValueError, match="missing from the species table"):
         run_rq2a_tables(cohort, species.iloc[1:], pathways, labels, GUILDS, "ibd", tmp_path / "x", n_jobs=1)
+
+
+# ----------------------------------------------------------------------------- T-4.2 robustness
+
+
+def test_multiplicative_replacement_toy():
+    comp = pd.DataFrame([[0.5, 0.5, 0.0, 0.0], [0.2, 0.3, 0.1, 0.4], [0.7, 0.0, 0.3, 0.0]], columns=list("abcd"))
+    out, delta = multiplicative_replacement(comp)
+    assert delta == pytest.approx(0.65 * 0.1)
+    np.testing.assert_allclose(out.sum(axis=1).to_numpy(), 1.0, atol=1e-12)
+    assert (out.to_numpy()[comp.to_numpy() == 0.0] == delta).all()
+    np.testing.assert_allclose(out.iloc[0, :2].to_numpy(), 0.5 * (1 - 2 * delta))
+    np.testing.assert_allclose(out.iloc[1].to_numpy(), comp.iloc[1].to_numpy())  # no zeros: unchanged
+
+
+def test_multiplicative_replacement_subcomposition_keeps_row_totals():
+    # Retained matrix rows sum to < 1: scaling uses the row's closure constant c (Martin-Fernandez 2003).
+    comp = pd.DataFrame([[0.3, 0.3, 0.0], [0.1, 0.2, 0.5]], columns=list("abc"))
+    out, delta = multiplicative_replacement(comp)
+    assert delta == pytest.approx(0.065)
+    np.testing.assert_allclose(out.sum(axis=1).to_numpy(), comp.sum(axis=1).to_numpy(), atol=1e-12)
+    np.testing.assert_allclose(out.iloc[0, :2].to_numpy(), 0.3 * (1 - delta / 0.6))
+
+
+def test_transform_variants():
+    cohort, species, _, _ = _synthetic()
+    ids = cohort[KEY].tolist()
+    t_pc, _, kept_pc, pc = transform_family(species, ids, "pc_1e-5")
+    t_h, _, kept_h, _ = transform_family(species, ids, "half_min_clr")
+    assert kept_pc == kept_h and pc == 1e-5
+    np.testing.assert_allclose(t_pc.sum(axis=1).to_numpy(), 0.0, atol=1e-10)
+    t_l, _, kept_l, _ = transform_family(species, ids, "log10")
+    assert kept_l == kept_h
+    np.testing.assert_allclose(t_l.to_numpy(), np.log10(species.loc[ids, kept_l].to_numpy() + 1e-6))
+    t_m, _, _, _ = transform_family(species, ids, "mult_repl")
+    np.testing.assert_allclose(t_m.sum(axis=1).to_numpy(), 0.0, atol=1e-10)
+    with pytest.raises(ValueError, match="zero_handling"):
+        transform_family(species, ids, "nope")
+
+
+def test_fc_floor():
+    cohort, _, _, _ = _synthetic()
+    c = cohort.copy()
+    lo = np.log10(15.6 + 1)
+    c["target_fc_log10"] = np.where(np.arange(len(c)) % 2 == 0, np.log10(5.0 + 1), np.log10(100.0 + 1))
+    out = apply_fc_floor(c)
+    assert FC_FLOOR == 15.6
+    np.testing.assert_allclose(out["target_fc_log10"][::2], lo)
+    np.testing.assert_allclose(out["target_fc_log10"][1::2], np.log10(101.0))
+    assert c["target_fc_log10"].iloc[0] == pytest.approx(np.log10(6.0))  # input untouched
+
+
+def test_loo_refits_retention_on_reduced_cohort():
+    cohort, species, pathways, labels = _synthetic()
+    sp = species.copy()
+    drop = cohort["participant_id"].iloc[0]
+    # feature present only in the dropped participant's visits (4/120 = 3.3% -> dropped anyway) so use
+    # a feature at exactly 12/120 = 10%: three participants' visits; dropping one makes it 8/116 < 10%
+    first3 = cohort["participant_id"].isin(sorted(cohort["participant_id"].unique())[:3])
+    sp[SP[5]] = np.where(sp.index.isin(cohort.loc[first3, KEY]), sp[SP[5]], 0.0)
+    full, _, _ = fit_rq2a(cohort, sp, pathways, labels, GUILDS, "ibd", n_jobs=1)[:3]
+    assert SP[5] in set(full["feature"])
+    loo = run_loo(cohort, sp, pathways, labels, GUILDS, [drop], n_jobs=1)
+    assert loo["dropped_participant"].eq(drop).all()
+    assert SP[5] not in set(loo["feature"])  # retention refitted on the 29-participant cohort
+
+
+def test_halfsample_splits_complementary_stratified():
+    cohort, _, _, _ = _synthetic()
+    sp = make_halfsample_splits(cohort, n_pairs=50, seed=42)
+    assert set(sp.columns) >= {"pair", "half", "participant_id", "diagnosis"}
+    parts = cohort.drop_duplicates("participant_id").set_index("participant_id")["diagnosis"]
+    assert sp["pair"].nunique() == 50 and len(sp) == 50 * len(parts)
+    for _, g in sp.groupby("pair"):
+        a, b = g[g["half"] == "A"], g[g["half"] == "B"]
+        assert set(a["participant_id"]).isdisjoint(b["participant_id"])
+        assert set(a["participant_id"]) | set(b["participant_id"]) == set(parts.index)
+        for dx in ("CD", "UC"):
+            assert abs((a["diagnosis"] == dx).sum() - (b["diagnosis"] == dx).sum()) <= 1
+    again = make_halfsample_splits(cohort, n_pairs=50, seed=42)
+    pd.testing.assert_frame_equal(sp, again)
+    assert not sp.equals(make_halfsample_splits(cohort, n_pairs=50, seed=1))
+
+
+def _variant(rows):
+    return pd.DataFrame(rows, columns=["family", "feature", "beta_within", "p_within", "fdr_bh"])
+
+
+def _loo_grid(beta, fdr, n=3):
+    return pd.DataFrame({
+        "dropped_participant": [f"P{i}" for i in range(n)], "family": "species", "feature": "f",
+        "beta_within": beta, "fdr_bh": fdr,
+    })
+
+
+def test_label_rule():
+    primary = pd.DataFrame({"family": ["species"], "feature": ["f"], "beta_within": [0.5], "fdr_bh": [0.01]})
+    good = _variant([("species", "f", 0.4, 0.001, 0.02)])
+    ok = {"pc_1e-5": good, "mult_repl": good, "log10": good}
+    lab = label_primary_hits(primary, ok, _loo_grid([0.4, 0.5, 0.45], [0.01, 0.02, 0.04]), 3)
+    assert lab.loc[0, "label"] == "robust" and lab.loc[0, "failing_checks"] == ""
+    # one variant fails FDR but passes unadjusted p
+    weak = _variant([("species", "f", 0.4, 0.02, 0.2)])
+    lab = label_primary_hits(primary, {**ok, "log10": weak}, _loo_grid([0.4] * 3, [0.01] * 3), 3)
+    assert lab.loc[0, "label"] == "method_sensitive" and lab.loc[0, "failing_checks"] == "log10"
+    assert bool(lab.loc[0, "p05_log10"]) is True and bool(lab.loc[0, "supported_log10"]) is False
+    # LOO fails in one drop
+    lab = label_primary_hits(primary, ok, _loo_grid([0.4, 0.5, 0.45], [0.01, 0.06, 0.01]), 3)
+    assert lab.loc[0, "label"] == "method_sensitive" and lab.loc[0, "failing_checks"] == "loo"
+    assert lab.loc[0, "loo_max_fdr"] == pytest.approx(0.06)
+    # sign flip in a variant, and a missing variant row
+    flip = _variant([("species", "f", -0.4, 0.001, 0.01)])
+    lab = label_primary_hits(primary, {**ok, "mult_repl": flip, "pc_1e-5": _variant([])}, _loo_grid([0.4] * 3, [0.01] * 3), 3)
+    assert lab.loc[0, "failing_checks"] == "pc_1e-5;mult_repl"
+    # a drop in which the feature is not retained counts as failing
+    lab = label_primary_hits(primary, ok, _loo_grid([0.4, 0.5, np.nan], [0.01, 0.01, np.nan]), 3)
+    assert lab.loc[0, "failing_checks"] == "loo"
+
+
+def test_primary_unchanged_by_refactor(tmp_path):
+    cohort, species, pathways, labels = _synthetic()
+    run_rq2a_tables(cohort, species, pathways, labels, GUILDS, "ibd", tmp_path / "a", n_jobs=1)
+    res, _, _ = fit_rq2a(cohort, species, pathways, labels, GUILDS, "ibd", n_jobs=1)[:3]
+    res.to_csv(tmp_path / "b.csv", index=False, lineterminator="\n")
+    assert (tmp_path / "a" / "c2_lme_all.csv").read_bytes() == (tmp_path / "b.csv").read_bytes()
+
+
+def test_failed_profile_excluded_from_its_family_only():
+    cohort, species, pathways, labels = _synthetic()
+    ids = cohort[KEY].tolist()
+    sp = species.copy()
+    pw = pathways.copy()
+    sp.loc[ids[0]] = 0.0  # failed species profile only
+    pw.loc[ids[1]] = 0.0  # failed pathway profile only
+    pw.loc[ids[2]] = 0.0
+    cohort = cohort.assign(is_zero_sum_mgx_sample=False)
+    cohort.loc[cohort.index[5], "is_zero_sum_mgx_sample"] = True  # flagged but valid: stays
+    res, fam, _, _ = fit_rq2a(cohort, sp, pw, labels, GUILDS, "ibd", n_jobs=1)
+    assert fam["species"]["n_obs"] == 119 and fam["pathway"]["n_obs"] == 118
+    assert fam["species"]["excluded_failed_profile_samples"] == [ids[0]]
+    assert fam["pathway"]["excluded_failed_profile_samples"] == sorted([ids[1], ids[2]])
+    assert fam["guild"]["n_obs_by_basis"] == {"species": 119, "pathway": 118}
+    assert fam["species"]["n_participants"] == 30
+    by = res.groupby("family")["n_obs"]
+    assert by.max()["species"] == 119 and by.max()["pathway"] == 118
+    g = res[res["family"] == "guild"].set_index("feature")
+    assert g.loc["guild_a_log", "n_obs"] == 119 and g.loc["ratio_ab", "n_obs"] == 119
+    assert fam["species"]["n_retained"] == 10  # prevalence recomputed on valid visits, same set here
+
+
+def test_all_zero_profile_never_enters_retention():
+    cohort, species, pathways, labels = _synthetic()
+    ids = cohort[KEY].tolist()
+    sp = species.copy()
+    sp[SP[5]] = 0.0
+    sp.loc[ids[:12], SP[5]] = 0.1  # 12/120 = 0.10 kept
+    sp.loc[ids[0], SP[:]] = 0.0  # failed visit removes one positive: 11/119 < ... still >= 0.10? 11/119=0.092
+    _, fam, dropped, _ = fit_rq2a(cohort, sp, pathways, labels, GUILDS, "ibd", n_jobs=1)
+    assert SP[5] in {d["feature"] for d in dropped["species"]}

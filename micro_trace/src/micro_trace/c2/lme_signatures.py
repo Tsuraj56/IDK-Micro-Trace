@@ -56,10 +56,13 @@ def build_c2_current_fc_cohort(
     current_fc_cohort_path: Path,
     dev_only: bool = True,
     ibd_only: bool = False,
+    drop_flagged_zero_sum: bool = True,
 ) -> pd.DataFrame:
     """Build the Current FC cohort from the cleaned c2_current_fc_cohort.csv.
 
-    Excludes zero-sum MGX visits; no raw metadata is read and nothing is imputed.
+    Excludes visits flagged `is_zero_sum_mgx_sample` unless `drop_flagged_zero_sum` is False (the
+    C2 v2 runner then excludes failed profiles per family from the abundance tables instead); no
+    raw metadata is read and nothing is imputed.
     """
     path = Path(current_fc_cohort_path)
     if not path.exists():
@@ -71,7 +74,8 @@ def build_c2_current_fc_cohort(
          "visit_num", "is_zero_sum_mgx_sample", "fc_log10"] + CLEANED_COVARIATES,
         path,
     )
-    cur = cur[~cur["is_zero_sum_mgx_sample"].astype(bool)].copy()
+    if drop_flagged_zero_sum:
+        cur = cur[~cur["is_zero_sum_mgx_sample"].astype(bool)].copy()
     if dev_only:
         cur = cur[cur["partition"] == "dev"].copy()
     if ibd_only:
