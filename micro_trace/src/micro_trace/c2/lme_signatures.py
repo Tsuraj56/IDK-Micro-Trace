@@ -20,15 +20,11 @@ import numpy as np
 import pandas as pd
 from scipy import optimize, stats
 
-GUILD_FEATURE_COLS = [
-    "guild_scfa_butyrate_log",
-    "guild_pathobiont_log",
-    "guild_protective_vs_pathobiont_logratio",
-    "fguild_scfa_butanoate_log",
-    "fguild_sulfur_h2s_log",
-    "fguild_oxidative_stress_log",
-    "fguild_mucin_hexuronide_log",
-    "fguild_lps_enterobacterial_log",
+from micro_trace.c1.features import default_guilds_cfg, guild_feature_columns
+
+# Guild columns come from the frozen allowlist (paths.guilds_v2_path in c1_config.yaml, ADR-017);
+# the three diversity summaries are not guilds and are listed explicitly.
+GUILD_FEATURE_COLS = guild_feature_columns(default_guilds_cfg()) + [
     "shannon_species",
     "simpson_species",
     "species_richness",

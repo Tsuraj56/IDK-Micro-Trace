@@ -7,6 +7,10 @@ paths:
   c1_reports_dir: "micro_trace/reports/c1"
   feasibility_reports_dir: "micro_trace/reports/feasibility"
   schema_mapping_path: "micro_trace/configs/schema_mapping.yaml"
+  guilds_v2_path: "micro_trace/configs/guilds_v2.yaml"
+
+analysis:
+  ibd_only_primary: true
 
 excluded_zero_sum_samples:
   - "MSM5LLDM"

@@ -1,0 +1,92 @@
+# Curated guild allowlist for MICRO-TRACE v2.
+# Frozen by Protocol Amendment 1 section 7 (2026-11-23); do not edit without an owner-approved deviation.
+# Members must equal docs/MICRO_TRACE_Protocol_Amendment_1.md section 7.2 (tests/test_guilds_v2.py enforces this).
+# Matching is by exact token equality only (species name after the final "|s__"; pathway ID before the first colon).
+schema_version: 2
+aggregation_definition: "sum_then_log10 = log10(sum_relab_0_to_1 + 1e-6)"
+guilds:
+  guild_scfa_butyrate:
+    type: taxonomic
+    name: "SCFA & Butyrate Producers"
+    aggregation: sum_then_log10
+    members:
+      - {id: "Faecalibacterium_prausnitzii", citation: "duncan2002_fprau; duncan2004_lactate"}
+      - {id: "Roseburia_intestinalis", citation: "duncan2002_rint; duncan2004_lactate"}
+      - {id: "Roseburia_hominis", citation: "kort2021"}
+      - {id: "Roseburia_faecis", citation: "louis2010"}
+      - {id: "Eubacterium_rectale", citation: "duncan2004_lactate; louis2010"}
+      - {id: "Eubacterium_hallii", citation: "duncan2004_lactate; louis2010"}
+      - {id: "Anaerostipes_caccae", citation: "schwiertz2002; duncan2004_lactate"}
+      - {id: "Anaerostipes_hadrus", citation: "allenvercoe2012"}
+      - {id: "Coprococcus_eutactus", citation: "notting2023"}
+      - {id: "Coprococcus_comes", citation: "munte2025"}
+      - {id: "Coprococcus_catus", citation: "sabater2026"}
+      - {id: "Roseburia_inulinivorans", citation: "naghibi2026"}
+      - {id: "Butyricicoccus_pullicaecorum", citation: "eeckhaut2008; eeckhaut2013"}
+      - {id: "Intestinimonas_butyriciproducens", citation: "bui2015"}
+      - {id: "Agathobaculum_butyriciproducens", citation: "ahn2016"}
+      - {id: "Anaerotruncus_colihominis", citation: "lawson2004"}
+  guild_pathobiont:
+    type: taxonomic
+    name: "Pathobionts & Proteobacteria"
+    aggregation: sum_then_log10
+    members:
+      - {id: "Escherichia_coli", citation: "gevers2014; darfeuille2004; lloydprice2019"}
+      - {id: "Klebsiella_pneumoniae", citation: "garrett2010; atarashi2017"}
+      - {id: "Proteus_mirabilis", citation: "garrett2010; jiang2025"}
+      - {id: "Haemophilus_parainfluenzae", citation: "gevers2014"}
+      - {id: "Fusobacterium_nucleatum", citation: "gevers2014; strauss2011"}
+      - {id: "Veillonella_parvula", citation: "gevers2014; she2026"}
+      - {id: "Ruminococcus_gnavus", citation: "henke2019"}
+      - {id: "Enterococcus_faecalis", citation: "balish2002"}
+      - {id: "Clostridioides_difficile", citation: "ananthakrishnan2010; ng2013"}
+      - {id: "Bilophila_wadsworthia", citation: "devkota2012"}
+      - {id: "Desulfovibrio_piger", citation: "loubinoux2002"}
+      - {id: "Desulfovibrio_fairfieldensis", citation: "loubinoux2002; rowan2010"}
+      - {id: "Campylobacter_concisus", citation: "zhang2014"}
+  fguild_scfa_butanoate:
+    type: functional
+    name: "SCFA (Butanoate & Propanoate) Production Pathways"
+    aggregation: sum_then_log10
+    members:
+      - {id: "CENTFERM-PWY", citation: "hmp2_label_CENTFERM-PWY; louis2017; vital2014"}
+      - {id: "PWY-5676", citation: "hmp2_label_PWY-5676; louis2017; vital2014"}
+      - {id: "P163-PWY", citation: "hmp2_label_P163-PWY; louis2017; vital2014"}
+      - {id: "PWY-5677", citation: "hmp2_label_PWY-5677; louis2017"}
+      - {id: "P108-PWY", citation: "hmp2_label_P108-PWY; louis2017"}
+      - {id: "PROPFERM-PWY", citation: "hmp2_label_PROPFERM-PWY; louis2017"}
+      - {id: "PWY-5088", citation: "hmp2_label_PWY-5088; louis2017"}
+  fguild_sulfur_h2s:
+    type: functional
+    name: "Sulfur-Compound Degradation to Sulfide (H2S)"
+    aggregation: sum_then_log10
+    members:
+      - {id: "PWY-1541", citation: "hmp2_label_PWY-1541; laue2001; devkota2012; carbonero2012"}
+  fguild_oxidative_stress:
+    type: functional
+    name: "Glutathione Metabolism (gamma-glutamyl cycle)"
+    aggregation: sum_then_log10
+    members:
+      - {id: "PWY-4041", citation: "hmp2_label_PWY-4041; meister1974; smirnova2005; masip2006; geertsema2026"}
+  fguild_mucin_hexuronide:
+    type: functional
+    name: "Mucin-Glycan & Hexuronide Degradation"
+    aggregation: sum_then_log10
+    members:
+      - {id: "FUCCAT-PWY", citation: "hmp2_label_FUCCAT-PWY; tailford2015; pacheco2012"}
+      - {id: "FUC-RHAMCAT-PWY", citation: "hmp2_label_FUC-RHAMCAT-PWY; tailford2015; ng2013"}
+      - {id: "P441-PWY", citation: "hmp2_label_P441-PWY; tailford2015; ng2013"}
+      - {id: "GLCMANNANAUT-PWY", citation: "hmp2_label_GLCMANNANAUT-PWY; tailford2015; ng2013"}
+      - {id: "GLUCUROCAT-PWY", citation: "hmp2_label_GLUCUROCAT-PWY; pellock2017"}
+      - {id: "GALACT-GLUCUROCAT-PWY", citation: "hmp2_label_GALACT-GLUCUROCAT-PWY; pellock2017"}
+  fguild_lps_enterobacterial:
+    type: functional
+    name: "Lipid A / LPS & Enterobacterial Common Antigen Biosynthesis"
+    aggregation: sum_then_log10
+    members:
+      - {id: "NAGLIPASYN-PWY", citation: "hmp2_label_NAGLIPASYN-PWY; raetz2002; gevers2014_abs"}
+      - {id: "KDO-NAGLIPASYN-PWY", citation: "hmp2_label_KDO-NAGLIPASYN-PWY; raetz2002; gevers2014_abs"}
+      - {id: "LPSSYN-PWY", citation: "hmp2_label_LPSSYN-PWY; raetz2002; gevers2014_abs"}
+      - {id: "ECASYN-PWY", citation: "hmp2_label_ECASYN-PWY; rai2020; gevers2014_abs"}
+derived_ratios:
+  guild_protective_vs_pathobiont_logratio: {numerator: guild_scfa_butyrate, denominator: guild_pathobiont, pseudocount: 1.0e-5}

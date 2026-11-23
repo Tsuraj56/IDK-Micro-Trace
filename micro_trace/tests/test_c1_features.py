@@ -2,6 +2,7 @@
 
 import copy
 import gzip
+import json
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -9,16 +10,30 @@ import pytest
 
 from micro_trace.c1.features import (
     C1FeaturePipeline,
-    TAXONOMIC_GUILDS,
-    FUNCTIONAL_GUILDS,
-    DYNAMIC_TRAJECTORY_VARS,
+    default_guilds_cfg,
+    dynamic_trajectory_vars,
+    guild_feature_columns,
+    guild_ids,
+    taxonomic_guild_columns,
+    functional_guild_columns,
     compute_alpha_diversity,
-    compute_taxonomic_guilds,
-    compute_functional_guilds,
+    compute_guilds,
     compute_bray_curtis,
     build_visit_trajectory_store,
     load_and_align_omics_tables,
 )
+
+
+def _guild_member_pathways(sample_ids: list[str]) -> pd.DataFrame:
+    """Tiny pathway table holding one member of every functional guild (>= 1 match gate)."""
+    cols = [
+        "CENTFERM-PWY: pyruvate fermentation to butanoate",
+        "PWY-1541: superpathway of taurine degradation",
+        "PWY-4041: γ-glutamyl cycle",
+        "GLUCUROCAT-PWY: superpathway of β-D-glucuronide and D-glucuronate degradation",
+        "NAGLIPASYN-PWY: lipid IVA biosynthesis",
+    ]
+    return pd.DataFrame(1.0 / len(cols), index=sample_ids, columns=cols)
 
 
 @pytest.fixture
@@ -34,9 +49,9 @@ def synthetic_omics():
     ]
     pathway_cols = [
         "CENTFERM-PWY: pyruvate fermentation to butanoate",
-        "SO4ASSIM-PWY: sulfate reduction I",
-        "GLUTATHIONESYN-PWY: glutathione biosynthesis",
-        "GLUCUROCAT-PWY: beta-D-glucuronide and D-glucuronate degradation",
+        "PWY-1541: superpathway of taurine degradation",
+        "PWY-4041: γ-glutamyl cycle",
+        "GLUCUROCAT-PWY: superpathway of β-D-glucuronide and D-glucuronate degradation",
         "NAGLIPASYN-PWY: lipid IVA biosynthesis",
         "PWY-7111: glycolysis IV",
     ]
@@ -230,7 +245,7 @@ def test_m5_trajectory_and_sequences_strict_causality(synthetic_pairs_and_visits
     idx_future = store_corrupted["event_date"] > pd.to_datetime(pair_0["index_date"].iloc[0])
     store_corrupted.loc[idx_future, "fc_log10"] = 9999.0
     store_corrupted.loc[idx_future, "shannon_species"] = 5555.0
-    store_corrupted.loc[idx_future, "guild_scfa_butyrate_log"] = 1234.0
+    store_corrupted.loc[idx_future, guild_feature_columns(default_guilds_cfg())[0]] = 1234.0
 
     X_corrupted, _ = pipe.transform(pair_0, store_corrupted, omics_dict)
     seqs_corrupted = pipe.build_causal_sequences(pair_0, store_corrupted, omics_dict, max_seq_len=10)
@@ -251,7 +266,9 @@ def test_m5_trajectory_and_sequences_strict_causality(synthetic_pairs_and_visits
 def test_clr_simplex_and_zero_sum_handling():
     """Verify CLR simplex zero-sum property (sum=0.0) and safe handling of zero-sum samples."""
     sample_ids = ["S1", "S2", "ZERO_SUM_SMP"]
-    features = ["spA", "spB", "spC", "spD"]
+    # spA/spB are guild members (Faecalibacterium_prausnitzii / Escherichia_coli) so that the
+    # >= 1 guild-match gate holds; the two other species are non-members.
+    features = ["Faecalibacterium_prausnitzii", "Escherichia_coli", "spC", "spD"]
 
     # S1 and S2 have non-zero simplex relative abundances; ZERO_SUM_SMP is all zeros
     sp_mat = np.array([
@@ -260,7 +277,7 @@ def test_clr_simplex_and_zero_sum_handling():
         [0.0, 0.0, 0.0, 0.0],
     ])
     species_df = pd.DataFrame(sp_mat, index=sample_ids, columns=features)
-    omics_dict = {"species_relab": species_df, "pathways_unstrat_relab": pd.DataFrame()}
+    omics_dict = {"species_relab": species_df, "pathways_unstrat_relab": _guild_member_pathways(sample_ids)}
 
     pairs_df = pd.DataFrame([
         {"pair_id": "P1__C1__C2", "participant_id": "P1", "site_name": "Cincinnati", "index_mgx_sample_id": "S1", "index_log10_fc": 2.0, "elapsed_days": 14, "Bowel frequency during the day": 1.0, "Abdominal pain": "None", "General wellbeing": "Very Well"},
@@ -382,17 +399,7 @@ def test_c1_real_run_artifacts_on_disk():
         "fold_0": 363, "fold_1": 360, "fold_2": 363, "fold_3": 358, "fold_4": 361,
     }
 
-    # Guild counts and leakage verification flags
-    expected_guild_counts = {
-        "guild_scfa_butyrate": 19,
-        "guild_pathobiont": 53,
-        "fguild_scfa_butanoate": 21,
-        "fguild_sulfur_h2s": 6,
-        "fguild_oxidative_stress": 2,
-        "fguild_mucin_hexuronide": 8,
-        "fguild_lps_enterobacterial": 5,
-    }
-    assert audit_data["guild_membership_counts"] == expected_guild_counts
+    # Leakage verification flags
     assert audit_data["leakage_verification_flags"]["train_only_fitting_invariant_pr03"] is True
     assert audit_data["leakage_verification_flags"]["m5_trajectory_strict_temporal_causality"] is True
     assert audit_data["leakage_verification_flags"]["sequence_time_deltas_non_negative"] is True
@@ -407,15 +414,29 @@ def test_c1_real_run_artifacts_on_disk():
     assert audit_data["microtrace_attn_sequence_tensors"]["strictly_causal_temporal_deltas"] is True
     assert audit_data["microtrace_attn_sequence_tensors"]["seq_time_deltas_min_days"] >= 0.0
 
-    # Guild definitions CSV consistency
-    guild_df = pd.read_csv(guild_csv)
-    assert len(guild_df) == 7, f"Expected 7 domain guilds in definitions, got {len(guild_df)}"
-    assert set(guild_df["guild_id"]) == set(expected_guild_counts.keys())
-    for _, row in guild_df.iterrows():
-        gid = row["guild_id"]
-        assert row["matched_feature_count"] == expected_guild_counts[gid]
-        assert isinstance(row["matched_features"], str) and len(row["matched_features"]) > 0
 
+@pytest.mark.requires_raw_data
+@pytest.mark.xfail(
+    reason="reports/c1 still hold v1 guild artifacts until T-2.9 regenerates them (ADR-017)",
+    strict=False,
+)
+def test_c1_guild_artifacts_match_v2_allowlist():
+    """On-disk audit/definitions must describe the v2 allowlist (members from guilds_v2.yaml)."""
+    cfg = default_guilds_cfg()
+    reports = Path(__file__).resolve().parents[1] / "reports" / "c1"
+    audit_data = json.loads((reports / "c1_feature_audit.json").read_text(encoding="utf-8"))
+    expected = {gid: len(g["members"]) for gid, g in cfg["guilds"].items()}
+    assert audit_data["guild_membership_counts"] == expected
+
+    guild_df = pd.read_csv(reports / "c1_guild_definitions.csv")
+    assert list(guild_df["guild_id"]) == list(cfg["guilds"])
+    assert list(guild_df.columns) == [
+        "guild_type", "guild_id", "guild_name", "n_members_defined", "n_members_matched",
+        "matched_features", "unmatched_members",
+    ]
+    for _, row in guild_df.iterrows():
+        assert row["n_members_defined"] == expected[row["guild_id"]]
+        assert row["n_members_matched"] == expected[row["guild_id"]]
 
 
 def test_invalid_arm_or_unfitted_transform_raises():
@@ -449,7 +470,18 @@ def test_diversity_and_guilds():
     assert alpha_df.loc["S1", "species_richness"] == 4.0
     assert alpha_df.loc["S2", "species_richness"] == 3.0
 
-    guild_df = compute_taxonomic_guilds(sp_mat)
+    # Taxonomic guilds only, restricted to the members present (exact-token matching).
+    full = default_guilds_cfg()
+    cfg = {
+        **full,
+        "guilds": {
+            gid: {**g, "members": [m for m in g["members"] if m["id"] in set(species)]}
+            for gid, g in full["guilds"].items() if g["type"] == "taxonomic"
+        },
+    }
+    tax = sp_mat.copy()
+    tax.columns = [f"k__Bacteria|s__{c}" for c in tax.columns]
+    guild_df = compute_guilds(tax, pd.DataFrame(index=tax.index), cfg)
     assert np.isclose(guild_df.loc["S1", "guild_scfa_butyrate_relab"], 0.8)
     assert np.isclose(guild_df.loc["S1", "guild_pathobiont_relab"], 0.1)
     # S1 has higher protective vs pathobiont ratio than S2
@@ -606,9 +638,9 @@ def test_same_day_collection_events_causality():
     species_df = pd.DataFrame(
         [[0.6, 0.4], [0.1, 0.9]],
         index=["S_EARLY", "S_LATE"],
-        columns=["sp1", "sp2"],
+        columns=["Faecalibacterium_prausnitzii", "Escherichia_coli"],
     )
-    omics = {"species_relab": species_df, "pathways_unstrat_relab": pd.DataFrame()}
+    omics = {"species_relab": species_df, "pathways_unstrat_relab": _guild_member_pathways(["S_EARLY", "S_LATE"])}
 
     meta_df = pd.DataFrame([
         {
@@ -823,19 +855,12 @@ def test_m_guild_and_m_guild_delta_no_raw_omics(synthetic_pairs_and_visits):
     assert not any(n.startswith("clr_species_") or n.startswith("clr_pathway_") for n in names_gd)
 
     # Must contain curated guild & diversity features
-    expected_guild_feats = [
-        "shannon_species",
-        "simpson_species",
-        "guild_scfa_butyrate_log",
-        "guild_pathobiont_log",
-        "guild_protective_vs_pathobiont_logratio",
-        "bray_curtis_from_prev_mgx",
-        "fguild_scfa_butanoate_log",
-        "fguild_sulfur_h2s_log",
-        "fguild_oxidative_stress_log",
-        "fguild_mucin_hexuronide_log",
-        "fguild_lps_enterobacterial_log",
-    ]
+    cfg_g = default_guilds_cfg()
+    expected_guild_feats = (
+        ["shannon_species", "simpson_species", "bray_curtis_from_prev_mgx"]
+        + taxonomic_guild_columns(cfg_g)
+        + functional_guild_columns(cfg_g)
+    )
     for feat in expected_guild_feats:
         assert feat in names_g, f"Missing {feat} in M_guild"
 

@@ -1,6 +1,6 @@
 # Architectural Decisions (ADRs)
 
-This file logs all architectural and experimental protocol decisions (`ADR-001` through `ADR-016`, aligned with `D-001`–`D-022` in `MICRO_TRACE_Project_Tracker.md`) for the MICRO-TRACE project.
+This file logs all architectural and experimental protocol decisions (`ADR-001` through `ADR-017`, aligned with `D-001`–`D-022` in `MICRO_TRACE_Project_Tracker.md`) for the MICRO-TRACE project.
 
 ---
 
@@ -319,3 +319,30 @@ This file logs all architectural and experimental protocol decisions (`ADR-001` 
 - ⚠️ `RD-3` is provisional until mentor confirmation.
 - ⚠️ The `G − p_between` t-reference is a conservative approximation and is reported as a limitation.
 - These rules are frozen in Protocol Amendment 1 (Phase 1).
+
+---
+
+### ADR-017: Curated Guild Allowlist v2 (guilds_v2.yaml) Replaces Substring Matching (2026-11-23)
+
+**Context:**
+- The second audit found the v1 guilds were built by case-insensitive substring matching on keyword lists in `c1/features.py` (for example `"Roseburia_"` and `"butan"`-style patterns), which pulled in wrong members: uncharacterised `*_sp_*`/`*_CAG_*` taxa, a malformed `Subdoligranulum_` token, non-gut and biosynthesis pathways, and sulfur/`PWY0-1261` entries that do not belong. v1 guild sizes (`19`, `53`, `21`, `6`, `2`, `8`, `5`) therefore did not reflect the intended biology.
+- Reframe plan `§5.6` item 3 requires a frozen, cited, exactly-matched allowlist, delivered as `micro_trace/configs/guilds_v2.yaml` with every guild column list derived from it.
+
+**Decision:**
+- Freeze the `48`-member cited allowlist (`29` species, `19` MetaCyc pathways; `7` guilds of sizes `16`, `13`, `7`, `1`, `1`, `6`, `4`) from Protocol Amendment 1 `§7.2` into `micro_trace/configs/guilds_v2.yaml` (schema `{type, name, aggregation: sum_then_log10, members: [{id, citation}]}`, plus `derived_ratios`). Path: `paths.guilds_v2_path` in `c1_config.yaml`; `analysis.ibd_only_primary: true`.
+- Exact token parsers, no substring matching: species = `col.split("|s__")[-1].strip()` (MetaPhlAn3); pathway ID = `col.split(":", 1)[0].strip()` (HUMAnN3).
+- Aggregation `log10(S + 1e-6)` with `S` the summed member relative abundance on the `0-1` scale (the omics caches are per-sample renormalised to sum `1.0`, so no rescale); derived ratio `log10((S_prot + 1e-5) / (S_path + 1e-5))` (`guild_scfa_butyrate` over `guild_pathobiont`).
+- Gate: every guild must match `>= 1` HMP2 feature, enforced at load (`match_guild_members` raises on `0` matches) and tested against the real tables (`48/48` members each match exactly one feature).
+- Evidence-independence rule: each member has at least one supporting citation that does not analyse IBDMDB/HMP2 data; selecting members from disease differences in the study's own samples is circular and prohibited.
+- Owner decisions (Gate 1, 2026-11-23): `G-1` single-member guilds (`fguild_oxidative_stress`: `PWY-4041`; `fguild_sulfur_h2s`: `PWY-1541`) are kept; `G-2` nested superpathways are all kept (log of the sum, double-weighting disclosed as a limitation); `G-3` species-level citation search added `Coprococcus_comes`, `Coprococcus_catus`, `Roseburia_inulinivorans`, and rejected five `Citrobacter` species under the evidence-independence rule.
+- `guilds_v2.yaml` edits require an owner-approved deviation; `tests/test_guilds_v2.py` compares it to Amendment `§7.2`.
+
+**Alternatives Considered:**
+- Keep keyword/substring matching with corrected keywords -> Rejected: substring matching cannot exclude `Roseburia_intestinalis_CAG_123`-style names and silently re-admits wrong members when taxa are renamed.
+- Data-driven guild selection (members chosen by FC association or prevalence in HMP2) -> Rejected: circular, because selection would use the same samples and outcome later tested.
+- MetaCyc superpathway pruning to remove nested pathways (`G-2`) -> Rejected by the owner: all members are kept and the double-weighting is disclosed.
+
+**Consequences:**
+- ⚠️ v1 guild results (`c1_guild_definitions.csv` counts, M2/M3/M4/M5 guild features, C2 guild signatures) are not comparable with v2; the old `c1_guild_definitions.csv` is superseded when reports are rebuilt (T-2.9).
+- ⚠️ `fguild_sulfur_h2s` (`PWY-1541` nonzero in `33` of `1,638` samples) is expected to fail the `>= 10%` retention rule downstream and be reported as insufficient prevalence; this is expected, not an error.
+- ✅ All guild column lists (`c1/features.py`, `c2/lme_signatures.py`) are derived from the YAML; column names (`<guild_id>_log`, `guild_protective_vs_pathobiont_logratio`) are unchanged.

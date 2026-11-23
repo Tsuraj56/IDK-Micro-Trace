@@ -16,6 +16,7 @@ Also builds causal visit sequence tensors (1..t) for MicroTrace-Attn (ADR-001).
 from __future__ import annotations
 
 import argparse
+import copy
 from datetime import datetime, timezone
 import gzip
 import json
@@ -41,115 +42,122 @@ from micro_trace.c1.cohort import (
 )
 from micro_trace.loading import load_yaml, resolve_project_paths, resolve_repo_path
 
-TAXONOMIC_GUILDS: dict[str, dict[str, Any]] = {
-    "guild_scfa_butyrate": {
-        "name": "SCFA & Butyrate Producers",
-        "keywords": [
-            "Faecalibacterium_prausnitzii",
-            "Roseburia_",
-            "Eubacterium_rectale",
-            "Agathobacter_rectalis",
-            "Subdoligranulum_",
-            "Anaerostipes_",
-            "Butyricicoccus_",
-            "Coprococcus_",
-            "Ruminococcus_bromii",
-        ],
-    },
-    "guild_pathobiont": {
-        "name": "Pathobionts & Proteobacteria",
-        "keywords": [
-            "Escherichia_coli",
-            "Klebsiella_",
-            "Veillonella_",
-            "Ruminococcus_gnavus",
-            "Enterococcus_",
-            "Haemophilus_parainfluenzae",
-            "Fusobacterium_",
-            "Campylobacter_",
-            "Proteus_",
-        ],
-    },
-}
+# Curated guild definitions live in micro_trace/configs/guilds_v2.yaml (Protocol Amendment 1 s.7,
+# ADR-017); nothing about guild membership is hardcoded in this module.
+_GUILD_TOP_KEYS = {"schema_version", "aggregation_definition", "guilds", "derived_ratios"}
+_GUILD_KEYS = {"type", "name", "aggregation", "members"}
+_GUILD_MEMBER_KEYS = {"id", "citation"}
+_GUILD_RATIO_KEYS = {"numerator", "denominator", "pseudocount"}
+_GUILD_TYPES = {"taxonomic": "species", "functional": "pathway"}
+GUILD_LOG_PSEUDOCOUNT: float = 1e-6  # sum_then_log10 = log10(sum_relab_0_to_1 + 1e-6)
 
-FUNCTIONAL_GUILDS: dict[str, dict[str, Any]] = {
-    "fguild_scfa_butanoate": {
-        "name": "SCFA & Butanoate Fermentation",
-        "keywords": [
-            "CENTFERM-PWY",
-            "PWY-5676",
-            "P163-PWY",
-            "ANAEROFRUCAT-PWY",
-            "PWY-5100",
-            "butan",
-            "ferment",
-        ],
-    },
-    "fguild_sulfur_h2s": {
-        "name": "Sulfur & H2S Metabolism",
-        "keywords": [
-            "SO4ASSIM-PWY",
-            "SULFATE-CYS-PWY",
-            "PWY-5304",
-            "PWY-821",
-            "sulfate",
-            "sulfur",
-        ],
-    },
-    "fguild_oxidative_stress": {
-        "name": "Oxidative Stress & Glutathione",
-        "keywords": [
-            "GLUTATHIONESYN-PWY",
-            "PWY-4081",
-            "DETOX1-PWY",
-            "glutathione",
-            "superoxide",
-            "oxidative",
-        ],
-    },
-    "fguild_mucin_hexuronide": {
-        "name": "Mucin & Hexuronide Degradation",
-        "keywords": [
-            "GLUCUROCAT-PWY",
-            "GALACTUROCAT-PWY",
-            "PWY-6507",
-            "PWY-7242",
-            "hexuronide",
-            "glucuron",
-            "galacturon",
-            "fucose",
-            "sialic",
-        ],
-    },
-    "fguild_lps_enterobacterial": {
-        "name": "LPS & Lipid A Biosynthesis",
-        "keywords": [
-            "NAGLIPASYN-PWY",
-            "KDO-NAGLIPASYN-PWY",
-            "LPSSYN-PWY",
-            "ECASYN-PWY",
-            "PWY0-1261",
-            "lipopolysaccharide",
-            "lipid A",
-            "enterobacterial",
-        ],
-    },
-}
+_BASE_DYNAMIC_VARS: list[str] = ["fc_log10", "hbi", "sccai", "shannon_species"]
 
-DYNAMIC_TRAJECTORY_VARS: list[str] = [
-    "fc_log10",
-    "hbi",
-    "sccai",
-    "shannon_species",
-    "guild_scfa_butyrate_log",
-    "guild_pathobiont_log",
-    "guild_protective_vs_pathobiont_logratio",
-    "fguild_scfa_butanoate_log",
-    "fguild_sulfur_h2s_log",
-    "fguild_oxidative_stress_log",
-    "fguild_mucin_hexuronide_log",
-    "fguild_lps_enterobacterial_log",
-]
+
+def load_guilds_v2(path: str | Path) -> dict[str, Any]:
+    """Load and validate the frozen guild allowlist (schema_version 2).
+
+    Raises on unknown keys, duplicate member IDs inside a guild, an aggregation other than
+    `sum_then_log10`, an unknown guild type, or a derived ratio naming an unknown guild.
+    """
+    cfg = load_yaml(str(path))
+    unknown = set(cfg) - _GUILD_TOP_KEYS
+    missing = _GUILD_TOP_KEYS - set(cfg)
+    if unknown or missing:
+        raise ValueError(f"{path}: unknown top-level keys {sorted(unknown)}, missing keys {sorted(missing)}")
+    if cfg["schema_version"] != 2:
+        raise ValueError(f"{path}: schema_version must be 2, got {cfg['schema_version']!r}")
+    guilds = cfg["guilds"]
+    if not isinstance(guilds, dict) or not guilds:
+        raise ValueError(f"{path}: 'guilds' must be a non-empty mapping")
+    for gid, g in guilds.items():
+        if not isinstance(g, dict):
+            raise ValueError(f"{path}: guild {gid} must be a mapping")
+        if set(g) != _GUILD_KEYS:
+            raise ValueError(
+                f"{path}: guild {gid} keys {sorted(g)} != required {sorted(_GUILD_KEYS)} "
+                f"(unknown: {sorted(set(g) - _GUILD_KEYS)})"
+            )
+        if g["type"] not in _GUILD_TYPES:
+            raise ValueError(f"{path}: guild {gid} type {g['type']!r} not in {sorted(_GUILD_TYPES)}")
+        if g["aggregation"] != "sum_then_log10":
+            raise ValueError(f"{path}: guild {gid} aggregation must be 'sum_then_log10', got {g['aggregation']!r}")
+        members = g["members"]
+        if not isinstance(members, list) or not members:
+            raise ValueError(f"{path}: guild {gid} needs a non-empty members list")
+        ids: list[str] = []
+        for m in members:
+            if not isinstance(m, dict) or set(m) != _GUILD_MEMBER_KEYS:
+                raise ValueError(f"{path}: guild {gid} member {m!r} must have exactly keys {sorted(_GUILD_MEMBER_KEYS)}")
+            ids.append(str(m["id"]))
+        dups = sorted({i for i in ids if ids.count(i) > 1})
+        if dups:
+            raise ValueError(f"{path}: guild {gid} has duplicate member IDs {dups}")
+    ratios = cfg["derived_ratios"]
+    if not isinstance(ratios, dict):
+        raise ValueError(f"{path}: 'derived_ratios' must be a mapping")
+    for rid, r in ratios.items():
+        if not isinstance(r, dict) or set(r) != _GUILD_RATIO_KEYS:
+            raise ValueError(f"{path}: derived ratio {rid} must have exactly keys {sorted(_GUILD_RATIO_KEYS)}")
+        for side in ("numerator", "denominator"):
+            if r[side] not in guilds:
+                raise ValueError(f"{path}: derived ratio {rid} {side} {r[side]!r} is not a defined guild")
+    return cfg
+
+
+def guilds_v2_path_from_config(cfg_path: str | Path | None = None) -> Path:
+    """Resolve `paths.guilds_v2_path` of the C1 config (None -> the default C1 config)."""
+    cfg_file = resolve_project_paths(cfg_path, strict=True).config_path
+    paths_cfg = load_yaml(str(cfg_file)).get("paths", {})
+    if not paths_cfg.get("guilds_v2_path"):
+        raise KeyError(f"{cfg_file}: missing required paths.guilds_v2_path")
+    return resolve_repo_path(paths_cfg["guilds_v2_path"], strict=True)
+
+
+@lru_cache(maxsize=1)
+def _default_guilds_cfg() -> dict[str, Any]:
+    """Guild allowlist named by `paths.guilds_v2_path` in the default C1 config (validated)."""
+    return load_guilds_v2(guilds_v2_path_from_config(None))
+
+
+def default_guilds_cfg() -> dict[str, Any]:
+    """A private copy of the default validated guild allowlist."""
+    return copy.deepcopy(_default_guilds_cfg())
+
+
+def species_token(col: str) -> str:
+    """Species name of a MetaPhlAn3 clade string: text after the final `|s__`, stripped."""
+    return str(col).split("|s__")[-1].strip()
+
+
+def pathway_token(col: str) -> str:
+    """MetaCyc pathway ID of a HUMAnN3 feature name: text before the first colon, stripped."""
+    return str(col).split(":", 1)[0].strip()
+
+
+def guild_ids(guilds_cfg: dict[str, Any], gtype: str | None = None) -> list[str]:
+    """Guild IDs in YAML order, optionally restricted to `taxonomic` or `functional`."""
+    return [gid for gid, g in guilds_cfg["guilds"].items() if gtype is None or g["type"] == gtype]
+
+
+def guild_feature_columns(guilds_cfg: dict[str, Any]) -> list[str]:
+    """`<guild_id>_log` for every guild (YAML order) followed by the derived ratio columns."""
+    return [f"{gid}_log" for gid in guilds_cfg["guilds"]] + list(guilds_cfg["derived_ratios"])
+
+
+def taxonomic_guild_columns(guilds_cfg: dict[str, Any]) -> list[str]:
+    """Taxonomic guild `_log` columns followed by the derived ratio columns."""
+    return [f"{gid}_log" for gid in guild_ids(guilds_cfg, "taxonomic")] + list(guilds_cfg["derived_ratios"])
+
+
+def functional_guild_columns(guilds_cfg: dict[str, Any]) -> list[str]:
+    """Functional guild `_log` columns."""
+    return [f"{gid}_log" for gid in guild_ids(guilds_cfg, "functional")]
+
+
+def dynamic_trajectory_vars(guilds_cfg: dict[str, Any]) -> list[str]:
+    """Dynamic trajectory variables: clinical/diversity base variables plus every guild column."""
+    return _BASE_DYNAMIC_VARS + taxonomic_guild_columns(guilds_cfg) + functional_guild_columns(guilds_cfg)
 
 
 def _strip_sample_id_suffix(col: str) -> str:
@@ -415,57 +423,55 @@ def compute_alpha_diversity(species_relab: pd.DataFrame) -> pd.DataFrame:
     )
 
 
-def match_guild_features(feature_names: list[str], guild_dict: dict[str, dict[str, Any]]) -> dict[str, list[str]]:
-    """Match column names against domain guild keyword patterns."""
-    matched: dict[str, list[str]] = {}
-    for gid, ginfo in guild_dict.items():
-        kws = ginfo["keywords"]
-        matched_cols: list[str] = []
-        for col in feature_names:
-            col_lower = col.lower()
-            if any(kw.lower() in col_lower for kw in kws):
-                matched_cols.append(col)
-        matched[gid] = matched_cols
+def match_guild_members(feature_columns: list[str], guild: dict[str, Any], kind: str) -> list[str]:
+    """Columns whose exact token equals a guild member ID (`kind`: 'species' or 'pathway').
+
+    Raises ValueError when the guild matches 0 columns (the >= 1 HMP2 feature gate).
+    """
+    if kind == "species":
+        tok = species_token
+    elif kind == "pathway":
+        tok = pathway_token
+    else:
+        raise ValueError(f"Unknown kind {kind!r}; expected 'species' or 'pathway'")
+    member_ids = {str(m["id"]) for m in guild["members"]}
+    matched = [c for c in feature_columns if tok(c) in member_ids]
+    if not matched:
+        raise ValueError(
+            f"Guild {guild.get('name', '?')!r} has 0 matched features among {len(feature_columns)} "
+            f"{kind} columns (gate: >= 1)"
+        )
     return matched
 
 
-def compute_taxonomic_guilds(species_relab: pd.DataFrame) -> pd.DataFrame:
-    """Compute domain-informed taxonomic guilds and protective-to-pathobiont log-ratio."""
-    matched = match_guild_features(list(species_relab.columns), TAXONOMIC_GUILDS)
-    scfa_cols = matched.get("guild_scfa_butyrate", [])
-    patho_cols = matched.get("guild_pathobiont", [])
+def compute_guilds(
+    species_relab: pd.DataFrame,
+    pathways_relab: pd.DataFrame,
+    guilds_cfg: dict[str, Any],
+) -> pd.DataFrame:
+    """Per-sample guild values: `<gid>_relab` (0-1 sum), `<gid>_log` and the derived ratios.
 
-    scfa_relab = species_relab[scfa_cols].sum(axis=1) if scfa_cols else pd.Series(0.0, index=species_relab.index)
-    patho_relab = species_relab[patho_cols].sum(axis=1) if patho_cols else pd.Series(0.0, index=species_relab.index)
-
-    scfa_log = np.log10(scfa_relab + 1e-6)
-    patho_log = np.log10(patho_relab + 1e-6)
-    ratio_log = np.log10((scfa_relab + 1e-5) / (patho_relab + 1e-5))
-
-    return pd.DataFrame(
-        {
-            "guild_scfa_butyrate_relab": scfa_relab,
-            "guild_scfa_butyrate_log": scfa_log,
-            "guild_pathobiont_relab": patho_relab,
-            "guild_pathobiont_log": patho_log,
-            "guild_protective_vs_pathobiont_logratio": ratio_log,
-        },
-        index=species_relab.index,
-    )
-
-
-def compute_functional_guilds(pathways_relab: pd.DataFrame) -> pd.DataFrame:
-    """Compute domain-informed functional pathway guilds from unstratified HUMAnN3 pathways."""
-    matched = match_guild_features(list(pathways_relab.columns), FUNCTIONAL_GUILDS)
+    Inputs are per-sample relative abundances on the 0-1 scale (each row renormalised to sum
+    to 1 by `load_and_align_omics_tables`). `<gid>_log = log10(sum + 1e-6)`; each derived
+    ratio is `log10((S_num + pc) / (S_den + pc))` with `pc` from the YAML. Taxonomic guilds
+    and ratios are indexed by the species table's samples, functional guilds by the pathway
+    table's samples; the result is their outer join, so a sample absent from one table is NaN
+    in that table's columns (never filled).
+    """
     data: dict[str, pd.Series] = {}
-
-    for gid in FUNCTIONAL_GUILDS.keys():
-        cols = matched.get(gid, [])
-        col_sum = pathways_relab[cols].sum(axis=1) if cols else pd.Series(0.0, index=pathways_relab.index)
-        data[f"{gid}_relab"] = col_sum
-        data[f"{gid}_log"] = np.log10(col_sum + 1e-6)
-
-    return pd.DataFrame(data, index=pathways_relab.index)
+    sums: dict[str, pd.Series] = {}
+    for gid, g in guilds_cfg["guilds"].items():
+        kind = _GUILD_TYPES[g["type"]]
+        table = species_relab if kind == "species" else pathways_relab
+        cols = match_guild_members(list(table.columns), g, kind)
+        total = table[cols].sum(axis=1)
+        sums[gid] = total
+        data[f"{gid}_relab"] = total
+        data[f"{gid}_log"] = np.log10(total + GUILD_LOG_PSEUDOCOUNT)
+    for rid, r in guilds_cfg["derived_ratios"].items():
+        pc = float(r["pseudocount"])
+        data[rid] = np.log10((sums[r["numerator"]] + pc) / (sums[r["denominator"]] + pc))
+    return pd.DataFrame(data)
 
 
 def compute_bray_curtis(u: np.ndarray, v: np.ndarray) -> float:
@@ -482,8 +488,16 @@ def build_visit_trajectory_store(
     omics_dict: dict[str, pd.DataFrame],
     schema_cfg: dict[str, Any],
     excluded_zero_sum_samples: list[str] | None = None,
+    guilds_cfg: dict[str, Any] | None = None,
 ) -> pd.DataFrame:
-    """Build chronological participant visit table with strictly causal trajectory states (1..t)."""
+    """Build chronological participant visit table with strictly causal trajectory states (1..t).
+
+    `guilds_cfg` is the validated guild allowlist (`load_guilds_v2`); None means the allowlist
+    named by `paths.guilds_v2_path` in the default C1 config.
+    """
+    guilds_cfg = default_guilds_cfg() if guilds_cfg is None else guilds_cfg
+    dyn_vars = dynamic_trajectory_vars(guilds_cfg)
+    guild_cols = guild_feature_columns(guilds_cfg)
     id_cfg = schema_cfg["identifiers"]
     pid_col = id_cfg["participant_id"]
     sid_col = id_cfg["sample_id"]
@@ -522,8 +536,13 @@ def build_visit_trajectory_store(
     pathways_df = omics_dict.get("pathways_unstrat_relab", pd.DataFrame())
 
     alpha_df = compute_alpha_diversity(species_df) if not species_df.empty else pd.DataFrame()
-    tguild_df = compute_taxonomic_guilds(species_df) if not species_df.empty else pd.DataFrame()
-    fguild_df = compute_functional_guilds(pathways_df) if not pathways_df.empty else pd.DataFrame()
+    if species_df.empty != pathways_df.empty:
+        raise ValueError("omics_dict must hold both species_relab and pathways_unstrat_relab, or neither")
+    guild_df = (
+        compute_guilds(species_df, pathways_df, guilds_cfg)
+        if not species_df.empty
+        else pd.DataFrame(columns=guild_cols)
+    )
 
     excluded_zero = set(excluded_zero_sum_samples or DEFAULT_ZERO_SUM_SAMPLES)
 
@@ -583,11 +602,7 @@ def build_visit_trajectory_store(
     events_df["shannon_species"] = np.nan
     events_df["simpson_species"] = np.nan
     events_df["species_richness"] = np.nan
-    events_df["guild_scfa_butyrate_log"] = np.nan
-    events_df["guild_pathobiont_log"] = np.nan
-    events_df["guild_protective_vs_pathobiont_logratio"] = np.nan
-    for gcol in ["fguild_scfa_butanoate_log", "fguild_sulfur_h2s_log", "fguild_oxidative_stress_log",
-                 "fguild_mucin_hexuronide_log", "fguild_lps_enterobacterial_log"]:
+    for gcol in guild_cols:
         events_df[gcol] = np.nan
 
     for idx, row in events_df.iterrows():
@@ -596,14 +611,9 @@ def build_visit_trajectory_store(
             events_df.at[idx, "shannon_species"] = alpha_df.at[sid, "shannon_species"]
             events_df.at[idx, "simpson_species"] = alpha_df.at[sid, "simpson_species"]
             events_df.at[idx, "species_richness"] = alpha_df.at[sid, "species_richness"]
-        if sid and sid in tguild_df.index:
-            events_df.at[idx, "guild_scfa_butyrate_log"] = tguild_df.at[sid, "guild_scfa_butyrate_log"]
-            events_df.at[idx, "guild_pathobiont_log"] = tguild_df.at[sid, "guild_pathobiont_log"]
-            events_df.at[idx, "guild_protective_vs_pathobiont_logratio"] = tguild_df.at[sid, "guild_protective_vs_pathobiont_logratio"]
-        if sid and sid in fguild_df.index:
-            for gcol in ["fguild_scfa_butanoate_log", "fguild_sulfur_h2s_log", "fguild_oxidative_stress_log",
-                         "fguild_mucin_hexuronide_log", "fguild_lps_enterobacterial_log"]:
-                events_df.at[idx, gcol] = fguild_df.at[sid, gcol]
+        if sid and sid in guild_df.index:
+            for gcol in guild_cols:
+                events_df.at[idx, gcol] = guild_df.at[sid, gcol]
 
     processed_participants: list[pd.DataFrame] = []
 
@@ -621,7 +631,7 @@ def build_visit_trajectory_store(
             "days_since_prev_mgx": [0.0] * n_p_visits,
         }
 
-        for var_name in DYNAMIC_TRAJECTORY_VARS:
+        for var_name in dyn_vars:
             traj_data[f"{var_name}_curr"] = [0.0] * n_p_visits
             traj_data[f"{var_name}_prev"] = [0.0] * n_p_visits
             traj_data[f"{var_name}_delta"] = [0.0] * n_p_visits
@@ -658,7 +668,7 @@ def build_visit_trajectory_store(
                 mgx_history.append((curr_date, curr_vec))
 
             # Dynamic variables
-            for var_name in DYNAMIC_TRAJECTORY_VARS:
+            for var_name in dyn_vars:
                 history_vals = [
                     (p_sorted.loc[j, "event_date"], float(p_sorted.loc[j, var_name]))
                     for j in range(k + 1)
@@ -740,6 +750,7 @@ class C1FeaturePipeline:
         max_clr_species: int | None = None,
         max_clr_pathways: int | None = None,
         ibd_only: bool = True,
+        guilds_cfg: dict[str, Any] | None = None,
     ) -> None:
         if arm not in self.VALID_ARMS:
             raise ValueError(f"Unknown model arm: {arm}. Valid arms are: {sorted(self.VALID_ARMS)}")
@@ -750,6 +761,10 @@ class C1FeaturePipeline:
         # ibd_only=True: IBD-only primary analysis (training rows must be CD/UC, no nonIBD
         # indicator). ibd_only=False: all-participant sensitivity analysis.
         self.ibd_only = bool(ibd_only)
+        # Guild allowlist (validated, YAML-derived). None -> the allowlist named by
+        # paths.guilds_v2_path in the default C1 config.
+        self.guilds_cfg: dict[str, Any] = default_guilds_cfg() if guilds_cfg is None else guilds_cfg
+        self.dynamic_vars_: list[str] = dynamic_trajectory_vars(self.guilds_cfg)
 
         self.is_fitted_: bool = False
         self.site_categories_: list[str] = []
@@ -819,7 +834,7 @@ class C1FeaturePipeline:
 
         # Trajectory & Sequence variable medians from training pairs and training visits
         train_pids = set(train_pairs_df["participant_id"].dropna().astype(str)) if "participant_id" in train_pairs_df.columns else set()
-        for var in DYNAMIC_TRAJECTORY_VARS:
+        for var in self.dynamic_vars_:
             if var == "fc_log10":
                 fc_s = _get_series(train_pairs_df, "index_log10_fc_same_day")
                 if fc_s.isna().all():
@@ -1088,6 +1103,10 @@ class C1FeaturePipeline:
         feat_names = [f"{feature_prefix}_{feat}" for feat in retained_features]
         return clr_mat, feat_names, is_missing_or_zero
 
+    def _guild_table(self, species_df: pd.DataFrame, pathways_df: pd.DataFrame) -> pd.DataFrame:
+        """Guild values for the given omics tables (both are required by `compute_guilds`)."""
+        return compute_guilds(species_df, pathways_df, self.guilds_cfg)
+
     def _extract_m2_taxonomic_block(
         self,
         pairs_df: pd.DataFrame,
@@ -1108,28 +1127,21 @@ class C1FeaturePipeline:
         )
 
         n_samples = len(pairs_df)
-        alpha_tguild_cols = np.zeros((n_samples, 6), dtype=np.float64)
-        div_names = [
-            "shannon_species",
-            "simpson_species",
-            "species_richness",
-            "guild_scfa_butyrate_log",
-            "guild_pathobiont_log",
-            "guild_protective_vs_pathobiont_logratio",
-        ]
+        tguild_names = taxonomic_guild_columns(self.guilds_cfg)
+        alpha_tguild_cols = np.zeros((n_samples, 3 + len(tguild_names)), dtype=np.float64)
+        div_names = ["shannon_species", "simpson_species", "species_richness"] + tguild_names
 
         if not species_df.empty:
             alpha_df = compute_alpha_diversity(species_df)
-            tguild_df = compute_taxonomic_guilds(species_df)
+            tguild_df = self._guild_table(species_df, omics_dict.get("pathways_unstrat_relab", pd.DataFrame()))
             for i, sid in enumerate(sample_ids):
                 if sid in alpha_df.index:
                     alpha_tguild_cols[i, 0] = alpha_df.at[sid, "shannon_species"]
                     alpha_tguild_cols[i, 1] = alpha_df.at[sid, "simpson_species"]
                     alpha_tguild_cols[i, 2] = alpha_df.at[sid, "species_richness"]
                 if sid in tguild_df.index:
-                    alpha_tguild_cols[i, 3] = tguild_df.at[sid, "guild_scfa_butyrate_log"]
-                    alpha_tguild_cols[i, 4] = tguild_df.at[sid, "guild_pathobiont_log"]
-                    alpha_tguild_cols[i, 5] = tguild_df.at[sid, "guild_protective_vs_pathobiont_logratio"]
+                    for j, gname in enumerate(tguild_names):
+                        alpha_tguild_cols[i, 3 + j] = tguild_df.at[sid, gname]
 
         beta_cols = np.zeros((n_samples, 2), dtype=np.float64)
         beta_names = ["bray_curtis_from_prev_mgx", "days_since_prev_mgx"]
@@ -1166,17 +1178,11 @@ class C1FeaturePipeline:
         )
 
         n_samples = len(pairs_df)
-        fguild_names = [
-            "fguild_scfa_butanoate_log",
-            "fguild_sulfur_h2s_log",
-            "fguild_oxidative_stress_log",
-            "fguild_mucin_hexuronide_log",
-            "fguild_lps_enterobacterial_log",
-        ]
+        fguild_names = functional_guild_columns(self.guilds_cfg)
         fguild_cols = np.zeros((n_samples, len(fguild_names)), dtype=np.float64)
 
         if not pathways_df.empty:
-            fguild_df = compute_functional_guilds(pathways_df)
+            fguild_df = self._guild_table(omics_dict.get("species_relab", pd.DataFrame()), pathways_df)
             for i, sid in enumerate(sample_ids):
                 if sid in fguild_df.index:
                     for j, gname in enumerate(fguild_names):
@@ -1200,19 +1206,13 @@ class C1FeaturePipeline:
 
         n_samples = len(pairs_df)
         zero_flag = np.zeros((n_samples, 1), dtype=np.float64)
-        div_tguild_cols = np.zeros((n_samples, 6), dtype=np.float64)
-        div_names = [
-            "shannon_species",
-            "simpson_species",
-            "species_richness",
-            "guild_scfa_butyrate_log",
-            "guild_pathobiont_log",
-            "guild_protective_vs_pathobiont_logratio",
-        ]
+        tguild_names = taxonomic_guild_columns(self.guilds_cfg)
+        div_tguild_cols = np.zeros((n_samples, 3 + len(tguild_names)), dtype=np.float64)
+        div_names = ["shannon_species", "simpson_species", "species_richness"] + tguild_names
 
         if not species_df.empty:
             alpha_df = compute_alpha_diversity(species_df)
-            tguild_df = compute_taxonomic_guilds(species_df)
+            tguild_df = self._guild_table(species_df, pathways_df)
             for i, sid in enumerate(sample_ids):
                 if sid and sid in species_df.index:
                     row_sp = species_df.loc[sid]
@@ -1228,9 +1228,8 @@ class C1FeaturePipeline:
                     div_tguild_cols[i, 1] = float(alpha_df.at[sid, "simpson_species"])
                     div_tguild_cols[i, 2] = float(alpha_df.at[sid, "species_richness"])
                 if sid in tguild_df.index:
-                    div_tguild_cols[i, 3] = float(tguild_df.at[sid, "guild_scfa_butyrate_log"])
-                    div_tguild_cols[i, 4] = float(tguild_df.at[sid, "guild_pathobiont_log"])
-                    div_tguild_cols[i, 5] = float(tguild_df.at[sid, "guild_protective_vs_pathobiont_logratio"])
+                    for j, gname in enumerate(tguild_names):
+                        div_tguild_cols[i, 3 + j] = float(tguild_df.at[sid, gname])
         else:
             zero_flag[:, 0] = 1.0
 
@@ -1248,16 +1247,10 @@ class C1FeaturePipeline:
                     beta_cols[i, 0] = float(bc_val) if pd.notna(bc_val) and np.isfinite(bc_val) else 0.0
                     beta_cols[i, 1] = float(dt_val) if pd.notna(dt_val) and np.isfinite(dt_val) else 0.0
 
-        fguild_names = [
-            "fguild_scfa_butanoate_log",
-            "fguild_sulfur_h2s_log",
-            "fguild_oxidative_stress_log",
-            "fguild_mucin_hexuronide_log",
-            "fguild_lps_enterobacterial_log",
-        ]
+        fguild_names = functional_guild_columns(self.guilds_cfg)
         fguild_cols = np.zeros((n_samples, len(fguild_names)), dtype=np.float64)
         if not pathways_df.empty:
-            fguild_df = compute_functional_guilds(pathways_df)
+            fguild_df = self._guild_table(species_df, pathways_df)
             for i, sid in enumerate(sample_ids):
                 if sid in fguild_df.index:
                     for j, gname in enumerate(fguild_names):
@@ -1276,7 +1269,7 @@ class C1FeaturePipeline:
         """Extract compact causal delta & velocity features for dynamic guild/clinical variables."""
         n_samples = len(pairs_df)
         traj_names = ["has_prior_visit", "days_since_first_visit", "days_since_prev_visit"]
-        for var_name in DYNAMIC_TRAJECTORY_VARS:
+        for var_name in self.dynamic_vars_:
             traj_names.append(f"{var_name}_delta")
             traj_names.append(f"{var_name}_velocity")
 
@@ -1316,7 +1309,7 @@ class C1FeaturePipeline:
             "days_since_first_visit",
             "days_since_prev_visit",
         ]
-        for var_name in DYNAMIC_TRAJECTORY_VARS:
+        for var_name in self.dynamic_vars_:
             for sfx in ["prev", "delta", "logratio", "velocity", "roll_mean", "roll_std", "roll_min", "roll_max", "roll_slope"]:
                 traj_feature_names.append(f"{var_name}_{sfx}")
 
@@ -1428,6 +1421,7 @@ class C1FeaturePipeline:
                 prevalence_threshold=self.prevalence_threshold,
                 max_clr_species=self.max_clr_species,
                 max_clr_pathways=self.max_clr_pathways,
+                guilds_cfg=self.guilds_cfg,
             )
             pipeline_m4.is_fitted_ = True
             pipeline_m4.train_medians_ = self.train_medians_
@@ -1513,7 +1507,7 @@ class C1FeaturePipeline:
             raise ValueError("pairs_df cannot be empty or None")
 
         n_pairs = len(pairs_df)
-        seq_var_names = list(DYNAMIC_TRAJECTORY_VARS)
+        seq_var_names = list(self.dynamic_vars_)
         d_seq = len(seq_var_names) + 3  # 12 dynamic trajectory signals + 3 missing indicators = 15
 
         seq_features = np.zeros((n_pairs, max_seq_len, d_seq), dtype=np.float32)
@@ -1607,6 +1601,8 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
     species_df = omics_dict["species_relab"]
     pathways_df = omics_dict["pathways_unstrat_relab"]
 
+    guilds_cfg = load_guilds_v2(guilds_v2_path_from_config(cfg_file))
+
     # 3. Build visit trajectory store (load from cache if available)
     excluded_zero = cfg.get("excluded_zero_sum_samples", DEFAULT_ZERO_SUM_SAMPLES)
     store_cache_path = processed_dir / "visit_trajectory_store.csv.gz"
@@ -1619,6 +1615,7 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
             omics_dict=omics_dict,
             schema_cfg=schema_cfg,
             excluded_zero_sum_samples=excluded_zero,
+            guilds_cfg=guilds_cfg,
         )
         visit_store_df.to_csv(store_cache_path, index=False, compression="gzip")
 
@@ -1632,29 +1629,22 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
     test_pairs = pairs_df[pairs_df["partition"] == "test"].copy()
 
     # 5. Guild Definitions Export
-    matched_tax = match_guild_features(list(species_df.columns), TAXONOMIC_GUILDS)
-    matched_func = match_guild_features(list(pathways_df.columns), FUNCTIONAL_GUILDS)
-
     guild_rows: list[dict[str, Any]] = []
-    for gid, ginfo in TAXONOMIC_GUILDS.items():
-        matched_feats = matched_tax.get(gid, [])
+    for gid, ginfo in guilds_cfg["guilds"].items():
+        kind = _GUILD_TYPES[ginfo["type"]]
+        table = species_df if kind == "species" else pathways_df
+        tok = species_token if kind == "species" else pathway_token
+        matched_feats = match_guild_members(list(table.columns), ginfo, kind)
+        matched_ids = {tok(c) for c in matched_feats}
+        member_ids = [str(m["id"]) for m in ginfo["members"]]
         guild_rows.append({
-            "guild_type": "Taxonomic",
+            "guild_type": ginfo["type"],
             "guild_id": gid,
             "guild_name": ginfo["name"],
-            "keyword_patterns": ";".join(ginfo["keywords"]),
-            "matched_feature_count": len(matched_feats),
+            "n_members_defined": len(member_ids),
+            "n_members_matched": len(matched_ids),
             "matched_features": ";".join(matched_feats),
-        })
-    for gid, ginfo in FUNCTIONAL_GUILDS.items():
-        matched_feats = matched_func.get(gid, [])
-        guild_rows.append({
-            "guild_type": "Functional_Pathway",
-            "guild_id": gid,
-            "guild_name": ginfo["name"],
-            "keyword_patterns": ";".join(ginfo["keywords"]),
-            "matched_feature_count": len(matched_feats),
-            "matched_features": ";".join(matched_feats),
+            "unmatched_members": ";".join(m for m in member_ids if m not in matched_ids),
         })
 
     guild_def_df = pd.DataFrame(guild_rows)
@@ -1664,7 +1654,7 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
     # 6. Fit & Transform across all arms on Development set
     arm_dims: dict[str, int] = {}
     for arm in ["M0", "M1", "M2", "M3", "M4", "M5", "B3", "B4"]:
-        pipe = C1FeaturePipeline(arm=arm, prevalence_threshold=0.10)
+        pipe = C1FeaturePipeline(arm=arm, prevalence_threshold=0.10, guilds_cfg=guilds_cfg)
         pipe.fit(dev_pairs, visit_store_df, omics_dict)
         X_dev, dev_feats = pipe.transform(dev_pairs, visit_store_df, omics_dict)
         X_test, test_feats = pipe.transform(test_pairs, visit_store_df, omics_dict)
@@ -1678,12 +1668,12 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
     fold_pathway_counts: dict[str, int] = {}
     for fold in range(5):
         train_fold_pairs = dev_pairs[dev_pairs["cv_fold"] != fold].copy()
-        pipe_fold = C1FeaturePipeline(arm="M4", prevalence_threshold=0.10)
+        pipe_fold = C1FeaturePipeline(arm="M4", prevalence_threshold=0.10, guilds_cfg=guilds_cfg)
         pipe_fold.fit(train_fold_pairs, visit_store_df, omics_dict)
         fold_species_counts[f"fold_{fold}"] = len(pipe_fold.retained_species_)
         fold_pathway_counts[f"fold_{fold}"] = len(pipe_fold.retained_pathways_)
 
-    pipe_dev = C1FeaturePipeline(arm="M4", prevalence_threshold=0.10)
+    pipe_dev = C1FeaturePipeline(arm="M4", prevalence_threshold=0.10, guilds_cfg=guilds_cfg)
     pipe_dev.fit(dev_pairs, visit_store_df, omics_dict)
 
     seq_data = pipe_dev.build_causal_sequences(dev_pairs, visit_store_df, omics_dict, max_seq_len=25)
@@ -1710,7 +1700,7 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
         "5fold_retained_pathway_counts": fold_pathway_counts,
         "species_pseudocount_train_dev": pipe_dev.species_pseudocount_,
         "pathway_pseudocount_train_dev": pipe_dev.pathway_pseudocount_,
-        "guild_membership_counts": {r["guild_id"]: r["matched_feature_count"] for r in guild_rows},
+        "guild_membership_counts": {r["guild_id"]: r["n_members_matched"] for r in guild_rows},
         "zero_sum_sample_handling": {
             "flagged_zero_sum_samples": list(excluded_zero),
             "clr_imputation": "0.0 (geometric simplex center)",
@@ -1722,8 +1712,8 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
             ),
         },
         "trajectory_state_representation_adr009": {
-            "dynamic_variables_count": len(DYNAMIC_TRAJECTORY_VARS),
-            "dynamic_variables": list(DYNAMIC_TRAJECTORY_VARS),
+            "dynamic_variables_count": len(dynamic_trajectory_vars(guilds_cfg)),
+            "dynamic_variables": dynamic_trajectory_vars(guilds_cfg),
             "state_features_per_variable": [
                 "prev",
                 "delta",
