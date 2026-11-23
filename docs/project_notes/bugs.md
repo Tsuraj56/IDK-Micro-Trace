@@ -145,13 +145,13 @@ Each bug entry includes:
 ### 2026-11-21 - Test Suite Overwrites Committed `reports/c1/` Artifacts (`test_c1_cohort.py`)
 - **Issue**: Running `pytest` regenerates `reports/c1/c1_cohort_consecutive_0d.csv`, `c1_cohort_all_horizons_0d.csv`, `c1_cohort_consecutive_le14d.csv`, `split_audit_80_20.csv`, and `c1_cohort_summary.json` in place (pre-submission audit run, 2026-11-21 18:15 UTC). Content was identical to `HEAD` except the summary `timestamp`.
 - **Root Cause**: `tests/test_c1_cohort.py` calls `build_c1_cohorts(cfg_path)` with the repository config, whose `c1_reports_dir` is `micro_trace/reports/c1`.
-- **Solution**: Not fixed (audit only). Proposed: tests should pass a temporary output directory (`tmp_path`) and compare the result against the committed files.
+- **Solution**: Fixed 2026-11-23 (T-2.1, d569820): `build_c1_cohorts(reports_dir=...)`; tests build into `tmp_path`; report hashes unchanged by full test runs. (Earlier note: Not fixed (audit only). Proposed: tests should pass a temporary output directory (`tmp_path`) and compare the result against the committed files.)
 - **Prevention**: Tests must never write into `reports/`; frozen result artifacts should be read-only during testing.
 
 ### 2026-11-21 - `torch` Not Declared; 24 of 71 Tests Cannot Run Locally; "66/66" Claim Is Stale
 - **Issue**: `pytest` fails at collection: `tests/test_c1_models.py` and `tests/test_c2_signatures.py` raise `ModuleNotFoundError: No module named 'torch'`. With those two files ignored: `47 passed, 1 warning in 43.48s`. The suite defines 71 tests, not the 66 reported in the research report header and `key_facts.md`.
 - **Root Cause**: `pyproject.toml` lists only pandas/numpy/scipy/pyyaml/matplotlib/scikit-learn; `torch`, `fastapi`, `joblib` and other runtime deps are undeclared, and no lock file exists. `micro_trace/c2/__init__.py` imports `cross_omic_attention` (torch) eagerly, so even the pure-LME code cannot be imported without torch.
-- **Solution**: Not fixed (audit only). Proposed: declare all deps with exact pins (lock file or `requirements.txt` with hashes), make torch an optional extra, lazy-import torch modules, and update the test count in the report.
+- **Solution**: Fixed 2026-11-23 (T-2.1, d569820): exact pins + extras in `pyproject.toml`, `uv.lock`; torch-free core; clean-env counts at Gate 2 (core 211 passed, neural 251, full 256). (Earlier note: Not fixed (audit only). Proposed: declare all deps with exact pins (lock file or `requirements.txt` with hashes), make torch an optional extra, lazy-import torch modules, and update the test count in the report.)
 - **Prevention**: Run the full suite in a clean environment built only from declared dependencies before quoting a pass count.
 
 ### 2026-11-21 - Research Report Table 4.1 Does Not Match `c3_summary.json`
@@ -175,49 +175,49 @@ Each bug entry includes:
 ### 2026-11-21 - Persistence Directional Accuracy Hard-Coded to `0.0`
 - **Issue**: `c1/models.py:1075`, `c1/trials_combinations.py:397`, `c1/subtype_models.py:803` set persistence `cv_directional_acc = 0.0`, and reports compare "62–64% vs 0% persistence". A 2-parameter LAD AR(1) on index FC alone (same folds) gives DirAcc `60.4%`, MAE `0.2622`, R² `0.4145`; OLS AR(1) gives R² `0.4726`.
 - **Root Cause**: Persistence predicts zero change, so the metric is undefined for it; `0%` was used as a placeholder and then read as a comparison.
-- **Solution**: Not fixed (audit only). Proposed: report DirAcc as N/A for persistence and add an AR(1)/mean-reversion baseline.
+- **Solution**: Fixed 2026-11-23 (T-2.7, ac73ba6): `compute_directional_accuracy` returns `None` when undefined, incl. persistence. (Earlier note: Not fixed (audit only). Proposed: report DirAcc as N/A for persistence and add an AR(1)/mean-reversion baseline.)
 - **Prevention**: Never compare against a metric value that is undefined by construction.
 
 ### 2026-11-22 - Biological Guilds Built by Unanchored Substring Matching (`c1/features.py`)
 - **Issue**: Guild keyword lists (`c1/features.py:60-129`) match MetaCyc/MetaPhlAn names by substring. `reports/c1/c1_guild_definitions.csv` shows: `fguild_oxidative_stress` = only `DHGLUCONATE-PYR-CAT-PWY` and `NONOXIPENT-PWY` (the *non*-oxidative pentose phosphate branch), no glutathione/ROS pathways; `fguild_scfa_butanoate` (21) includes `ARGDEG-PWY`, `FERMENTATION-PWY`, `ANAEROFRUCAT-PWY`; `fguild_sulfur_h2s` includes archaeal `PWY-5304` and yeast `PWY-821`; `fguild_lps_enterobacterial` includes `PWY0-1261` (peptidoglycan recycling). Source: second audit 2026-11-21; verified against the CSV 2026-11-22.
 - **Root Cause**: Keyword substrings (`"oxidative"`, `"butan"`, `"sulf"`, …) instead of curated feature-ID allowlists.
-- **Solution**: Not fixed. Planned (Reframe Plan §5): exact, cited pathway-ID / taxon allowlists; drop eukaryotic/engineered pathways; recompute all guild results.
+- **Solution**: Fixed 2026-11-23 (T-2.4, e2570fc): `guilds_v2.yaml` (48 cited members, Amendment 1 §7), exact tokens, ADR-017; regenerated `c1_guild_definitions.csv` (b0dd1f1). (Earlier note: Not fixed. Planned (Reframe Plan §5): exact, cited pathway-ID / taxon allowlists; drop eukaryotic/engineered pathways; recompute all guild results.)
 - **Prevention**: Any biological grouping must be an explicit reviewed ID list with a literature source per member, saved in `configs/`.
 
 ### 2026-11-22 - `build_causal_sequences` Ignores the Arm; MicroTrace-Attn Ablations Leak Across Arms (`c1/features.py`)
 - **Issue**: `build_causal_sequences` (`c1/features.py:1460-1545`) always uses all `DYNAMIC_TRAJECTORY_VARS` (Shannon, guilds, FC, HBI, SCCAI) as `seq_features` and a static anchor that always contains index FC, age and diagnosis, regardless of `self.arm`. So `M1` (clinical) attention sees microbiome history, and `B3`/`B4` (microbiome-only) see FC and symptoms. Every MicroTrace-Attn arm comparison is invalid. Verified 2026-11-22.
 - **Root Cause**: The sequence builder never consults the arm's feature spec.
-- **Solution**: Not fixed. Planned: gate sequence and anchor variables by arm; add a test asserting arm feature sets.
+- **Solution**: Fixed 2026-11-23 (T-2.5, 7aeb89a): sequences gated to `M1_traj`/`M5` with exact channels; zero-leakage test across 7 arms. (Earlier note: Not fixed. Planned: gate sequence and anchor variables by arm; add a test asserting arm feature sets.)
 - **Prevention**: Unit test per arm that lists exact input variable names for every model family.
 
 ### 2026-11-22 - Outer Validation Fold Used for MicroTrace-Attn Early Stopping (`c1/models.py:878`)
 - **Issue**: `run_c1_model_benchmark` calls `trainer.fit(seq_train, y_train, val_data=seq_val, y_val=y_val)` with the outer CV fold, then scores on the same fold. Report Table 2.2 (`M1` MicroTrace-Attn MAE `0.2616`) is optimistically biased; the inner-split version in `c1_trials_combinations_summary.json` is `0.2643`. Verified 2026-11-22.
 - **Root Cause**: Best-epoch selection on evaluation data.
-- **Solution**: Not fixed. Planned: inner participant-grouped split for early stopping (as `trials_combinations.py` already does).
+- **Solution**: Fixed 2026-11-23 (T-2.6, 0be65c1): `best_epoch_` on inner validation, fresh refit for `best_epoch_` epochs; outer fold never passed to `fit`. (Earlier note: Not fixed. Planned: inner participant-grouped split for early stopping (as `trials_combinations.py` already does).)
 - **Prevention**: The evaluation fold must never be passed into any `fit` call.
 
 ### 2026-11-22 - "Clinical-Only" `M1` Contains Sequencing Features (`c1/features.py:991-1002`)
 - **Issue**: `M1` includes `reads_filtered_log10` and `reads_human_frac`. Human-read fraction in stool metagenomes is an inflammation/bleeding proxy that requires shotgun sequencing, so `M1` is not clinical-only and the "microbiome adds over clinical" contrast is contaminated. Verified 2026-11-22.
 - **Root Cause**: Sequencing QC metadata added to the clinical feature block.
-- **Solution**: Not fixed. Planned: move both to a sequencing/microbiome arm; rerun `M1`.
+- **Solution**: Fixed 2026-11-23 (T-2.5, 7aeb89a): sequencing QC only in `M1+seq`. (Earlier note: Not fixed. Planned: move both to a sequencing/microbiome arm; rerun `M1`.)
 - **Prevention**: Arm definitions must list which measurement each feature needs.
 
 ### 2026-11-22 - Symptom Features Silently Lost to Parsing (`c1/features.py:779-791`)
 - **Issue**: `well_map` keys are `"Generally well"`, `"Slightly below par"`, `"Poor"`, `"Very poor"`, `"Terrible"`; HMP2 values include `"Very Well"` and `"Very Poor"` (case differs), which map to NaN. `Bowel frequency during the day` is stored as string bins (e.g. `"0 - 3"`, Excel-mangled `"6-Apr"`) and `pd.to_numeric` coerces them to NaN. Both are then median/zero-filled. Source: second audit; map keys verified in code 2026-11-22; exact NaN rate not yet counted.
 - **Root Cause**: Hand-written category maps never checked against the actual value set.
-- **Solution**: Not fixed. Planned: map from the observed category list; assert the post-parsing missing rate.
+- **Solution**: Fixed 2026-11-23 (T-2.2, d5ba05f): shared parser; `categorical_parse_audit.csv` `n_unmapped = 0`. (Earlier note: Not fixed. Planned: map from the observed category list; assert the post-parsing missing rate.)
 - **Prevention**: For every categorical clinical field, log the unique raw values and the post-mapping NaN fraction.
 
 ### 2026-11-22 - Signed Log-Guild Trajectories Passed Through `abs()` in Log-Ratio (`c1/features.py:679`)
 - **Issue**: `logratio = log10((abs(curr) + 1) / (abs(prev) + 1))`. Guild variables are log-scale and can be negative, so a fall from −1 to −3 yields a positive log-ratio (direction inverted). Verified in code 2026-11-22.
 - **Root Cause**: Log-ratio formula meant for non-negative abundances applied to signed variables.
-- **Solution**: Not fixed. Planned: use plain difference for log-scale variables.
+- **Solution**: Fixed 2026-11-23 (T-2.6, 0be65c1): `_logratio` only for hbi/sccai/shannon, no `abs`. (Earlier note: Not fixed. Planned: use plain difference for log-scale variables.)
 - **Prevention**: Each trajectory variable declares its scale (raw / log / signed) and the transform is chosen from it.
 
 ### 2026-11-22 - C1 ElasticNet Inner CV Is Ungrouped (`c1/models.py:258-270`)
 - **Issue**: `ElasticNetBenchmark.fit` scales on the whole training fold and calls `ElasticNetCV(cv=self.cv)` with an integer/KFold, not participant-grouped folds. Visits from one participant fall in both inner train and inner validation, biasing alpha selection toward under-regularisation. Verified 2026-11-22.
 - **Root Cause**: `groups` not passed into the inner CV.
-- **Solution**: Not fixed. Planned: pass `GroupKFold` splits by `participant_id`; put scaling inside a `Pipeline`.
+- **Solution**: Fixed 2026-11-23 (T-2.7, ac73ba6): `GridSearchCV(Pipeline)` with `GroupKFold` participant splits. (Earlier note: Not fixed. Planned: pass `GroupKFold` splits by `participant_id`; put scaling inside a `Pipeline`.)
 - **Prevention**: Any inner CV on repeated-measures data must be grouped; add a test that inner folds share no participant.
 
 ### 2026-11-22 - `nonIBD` C2 Pathway Hits Are a CLR + Single-Participant Artifact
@@ -235,14 +235,14 @@ Each bug entry includes:
 ### 2026-11-22 - `c3_summary.json` Contains Non-Standard `Infinity`
 - **Issue**: `reports/c3/c3_summary.json` lines 61, 175, 289 contain `"mean_train_tau": Infinity`, which is not valid JSON (strict parsers and JS `JSON.parse` fail). Verified 2026-11-22.
 - **Root Cause**: `json.dump` in `c3/run_c3.py:99` with default `allow_nan=True`; same class as the 2026-11-13 `NaN` bug.
-- **Solution**: Not fixed. Planned: sanitise non-finite values to `null` (reuse `_sanitize_json_value`) and dump with `allow_nan=False`.
+- **Solution**: Code fixed 2026-11-23 (T-2.7 ac73ba6 / T-2.7b 6971068): `safe_json_dump` (`allow_nan=False`), `mean_train_tau` None; the v1 artifact is superseded when C3 is rerun (Phase 5). (Earlier note: Not fixed. Planned: sanitise non-finite values to `null` (reuse `_sanitize_json_value`) and dump with `allow_nan=False`.)
 - **Prevention**: All JSON writers use `allow_nan=False`.
 
 ### 2026-11-22 - C2 Covariates Silently Zero-Filled or Median-Imputed Without Indicators (`c2/lme_signatures.py`)
 - **Issue**: Three silent fallbacks: (1) if `metadata_path` is missing, `consent_age`, `sex_male`, `antibiotics_flag`, `immunosuppressants_flag` are set to `0.0` (`lme_signatures.py:101-107`). They are then dropped as zero-variance, so the LME runs unadjusted without warning. (2) `_encode_binary_flag` (`:44-48`) maps every value other than yes/true/1, including NaN, to `0.0`; `sex_male` maps NaN to female. (3) `fit_lme_single_feature` (`:230-233`) median-imputes NaN covariates without a missingness indicator. Medications are read only from `data_type == "metagenomics"` rows (`:63`), so biologics and steroids recorded on non-MGX rows are never seen. Verified 2026-11-22.
 - **Current impact (measured 2026-11-22)**: small. On the 1,595 deduplicated MGX events, `Antibiotics` (No 1,433 / Yes 162), `Immunosuppressants` (No 1,333 / Yes 262) and `sex` have 0 missing; `consent_age` has 19 missing (median-imputed). The defect is latent: it would bias silently if metadata or values change.
 - **Root Cause**: C2 re-parses raw metadata with its own fallbacks instead of reading cleaned covariates.
-- **Solution**: Not fixed. Planned (Reframe Plan §5.6 item 2): delete `_extract_metadata_covariates`; C2 reads the cleaned cohort tables with `_is_missing` indicators; fail fast if covariate sources are absent.
+- **Solution**: Fixed 2026-11-23 (T-2.3 d90dfdb, T-2.8 cd6b2fd): C2 reads cleaned tables only; `_is_missing` indicators; no zero-fill. (Earlier note: Not fixed. Planned (Reframe Plan §5.6 item 2): delete `_extract_metadata_covariates`; C2 reads the cleaned cohort tables with `_is_missing` indicators; fail fast if covariate sources are absent.)
 - **Prevention**: Never impute a covariate without an indicator column; missing input files must raise, not default.
 
 ### 2026-11-22 - C2 Future-FC LME Conditions on Lagged Outcome With a Random Intercept (Dynamic-Panel Bias)
@@ -260,13 +260,13 @@ Each bug entry includes:
 ### 2026-11-22 - `le14d` Cohort Index FC Zero-Filled on 166 Pairs (`c1/features.py:910-915`) — Audit Entry Only
 - **Issue**: In `_extract_m0_features`, when `index_log10_fc_same_day` exists as a column it is always used, and NaN values are filled with `0.0` (`:915`); the fallback to `most_recent_fc_at_or_before_index` runs only when the column is absent. In `reports/c1/c1_cohort_consecutive_le14d.csv` (611 pairs), 166 rows have NaN `index_log10_fc_same_day`, so these pairs get index FC = `0` (i.e. FC 0 µg/g) instead of their most recent FC. Any `le14d` model result is invalid. Verified 2026-11-22.
 - **Root Cause**: Column-existence check instead of per-row fallback; `fillna(0.0)` on a log-FC value.
-- **Solution**: Not fixed. The `<= 14 d` sensitivity cohort is dropped in Amendment 1 (Reframe Plan Appendix B item 3), so this is logged for the record only. If the cohort is ever revived, use row-wise `combine_first` with `most_recent_fc_at_or_before_index` and never zero-fill FC.
+- **Solution**: Code fixed 2026-11-23 (T-2.5, 7aeb89a): index FC/horizon now raise when missing; `le14d` cohort remains dropped. (Earlier note: Not fixed. The `<= 14 d` sensitivity cohort is dropped in Amendment 1 (Reframe Plan Appendix B item 3), so this is logged for the record only. If the cohort is ever revived, use row-wise `combine_first` with `most_recent_fc_at_or_before_index` and never zero-fill FC.)
 - **Prevention**: Never `fillna(0)` a log-scale clinical measurement; a missing FC needs a missingness indicator or exclusion.
 
 ### 2026-11-22 - Persistence MAE `0.2687` Hard-Coded in `c1/models.py:1277`
 - **Issue**: `models.py:1277` hard-codes the persistence MAE `0.2687` (pooled over 371 pairs) while ML arms and Trial 2+ report a 5-fold unweighted mean (`0.2669`; folds of `60, 69, 83, 77, 82` pairs). Source: second audit; the two numbers are compared in reports as if they were the same quantity.
 - **Root Cause**: Literal constant written into code instead of computed from the evaluated pairs; two different aggregation rules.
-- **Solution**: Not fixed. Planned: compute persistence MAE from the evaluated pairs with the same aggregation as the models; code retired/rebuilt in Phase 2 (Reframe Plan §5.6).
+- **Solution**: Fixed 2026-11-23 (T-2.7, ac73ba6): computed from data. (Earlier note: Not fixed. Planned: compute persistence MAE from the evaluated pairs with the same aggregation as the models; code retired/rebuilt in Phase 2 (Reframe Plan §5.6).)
 - **Prevention**: Never hard-code a result as a constant; every reported metric must be computed by the same aggregation rule.
 
 ### 2026-11-22 - Research Report Abstract Cites Stale `502` / `444` Counts
@@ -278,13 +278,13 @@ Each bug entry includes:
 ### 2026-11-22 - C2 Small-N LME Inference Anti-Conservative (No REML df, Asymptotic Wald z) (`c2/lme_signatures.py#L291-L321`)
 - **Issue**: Custom profile ML (`rss_weighted / n_obs`, no REML `N-p` df term) with an asymptotic Wald z-test (`df = infinity`) is used instead of Satterthwaite/Kenward-Roger `t`-df or `CR2` cluster-robust SEs, so p-values are anti-conservative at small participant counts. Source: second audit.
 - **Root Cause**: Hand-written LME fit rather than a validated mixed-model or GEE implementation.
-- **Solution**: Not fixed. Planned (Reframe Plan §5.4): population-averaged GEE with bias-reduced cluster-robust (`CR2`) SEs and small-sample df; custom LME code retired.
+- **Solution**: Fixed 2026-11-23 (T-2.8, cd6b2fd): exact REML, Wald-t df = G − p_between; parity with statsmodels < 1e-9. (Earlier note: Not fixed. Planned (Reframe Plan §5.4): population-averaged GEE with bias-reduced cluster-robust (`CR2`) SEs and small-sample df; custom LME code retired.)
 - **Prevention**: Use validated implementations with small-sample df corrections; report the df used.
 
 ### 2026-11-22 - C3 Conformal Quantile Uses Pair Count `n` Instead of Participant Count `G`, and Inner Folds Leak (`c3/conformal.py#L34-L157`)
 - **Issue**: `conformal_quantile` uses the pair count `n` rather than the independent participant count `G`, and inner folds leak through pre-CV scaling, ungrouped `ElasticNetCV`, and reused `gkf` splits. Source: second audit (`conformal.py#L34-L157`, `#L159-L224`).
 - **Root Cause**: Pairs treated as exchangeable units although several pairs per participant are correlated; preprocessing fitted before the inner CV split.
-- **Solution**: Not fixed. Planned (Reframe Plan §5.5): participant-level `G` quantiles with `1/m_p` weighting, grouped inner CV, and preprocessing fitted inside each fold.
+- **Solution**: Fixed 2026-11-23 (T-2.7b, 6971068): 1/m_p participant-weighted quantiles; grouped scaler-in-pipeline tuning; cross-fitted σ̂. (Earlier note: Not fixed. Planned (Reframe Plan §5.5): participant-level `G` quantiles with `1/m_p` weighting, grouped inner CV, and preprocessing fitted inside each fold.)
 - **Prevention**: Conformal calibration quantiles use independent clusters; all preprocessing and tuning sit inside the fold that is being calibrated.
 
 ### 2026-11-22 - No Runtime Check That `fecalcal` and `fecalcal_ng_ml` Agree (`clinical/__init__.py#L45`)

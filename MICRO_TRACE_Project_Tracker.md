@@ -1,6 +1,6 @@
 # MICRO-TRACE | Project Tracker
 
-> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-1 complete (R0-01..R1-03); Protocol Amendment 1 frozen; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
+> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-2 complete (R0-01..R2-12); Protocol Amendment 1 frozen; Gate 2 passed; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
 
 ## Master Plan: MICRO-TRACE | Master Execution Plan
 *Update Status, Owner, Due date, and evidence as work progresses. Dropdowns are included.*
@@ -57,6 +57,18 @@
 | R1-01 | R1 Reframe v2 | Guilds | Curate cited guild_v2 member allowlist (exact IDs, HMP2 v3 existence, evidence-independence rule) | 48 members (16/13/7/1/1/6/4), 67 fetched citations; frozen in Amendment 1 §7 (commit 74877d6) | Critical | R0-02 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R1-02 | R1 Reframe v2 | Protocol | Write and freeze Protocol Amendment 1 (science only) | docs/MICRO_TRACE_Protocol_Amendment_1.md v1.0 FROZEN, owner-approved Gate 1 2026-11-23 (commit 74877d6) | Critical | R1-01 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R1-03 | R1 Reframe v2 | Docs | Update CLAUDE.md and AGENTS.md overviews to C1-C3 scope | Commit 32e6c8a | Medium | None | Done | Orchestrator (Claude) | 2026-11-23 |
+| R2-01 | R2 Reframe v2 | Environment | uv.lock, extras, torch-free core, neural.py, archive v1, test hygiene | commit d569820; clean envs core 211 / neural 251 / full 256 passed | Critical | R1-02 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R2-02 | R2 Reframe v2 | Data parsing | Shared categorical parser + parse audit (Abdominal pain 'None' fix) | commit d5ba05f; categorical_parse_audit.csv n_unmapped=0 | Critical | R2-01 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R2-03 | R2 Reframe v2 | Covariates | Cleaned covariates, c2_current_fc_cohort.csv, demographics/flow JSON, C2 reads cleaned tables | commit d90dfdb; 503 visits, IBD dev 317/56 | Critical | R2-02 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R2-04 | R2 Reframe v2 | Paths/M1 | Strict path helper, site one-hot, ibd_only switch, visit-store covariates | commit 552537e | High | R2-03 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R2-05 | R2 Reframe v2 | Guilds | guilds_v2.yaml from Amendment 1 §7, exact tokens, ADR-017 | commit e2570fc; 48 members, 16/13/7/1/1/6/4 matched | Critical | R2-01 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R2-06 | R2 Reframe v2 | Arms | Isolate 7 arms; gate MicroTrace-Attn inputs; zero-leakage test | commit 7aeb89a; 29-rule check vs Amendment §4.3 | Critical | R2-05 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R2-07 | R2 Reframe v2 | Trajectories/Attn | As-of trajectory transforms; best_epoch_ inner select + refit; deterministic CPU | commit 0be65c1; bit-identical reruns | High | R2-06 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R2-08 | R2 Reframe v2 | Inner CV/JSON | Grouped GridSearchCV inner CV; DirAcc None; computed persistence MAE; safe_json_dump | commit ac73ba6 | High | R2-06 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R2-09 | R2 Reframe v2 | Conformal | Leak-free participant-grouped OOF cross-conformal module | commit 6971068 | High | R2-01 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R2-10 | R2 Reframe v2 | C2 REML | Exact 1D profile REML + Mundlak + Wald-t df=G-p_between | commit cd6b2fd; parity vs statsmodels < 1e-9 | Critical | R2-03 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R2-11 | R2 Reframe v2 | Rebuild | Rebuild cohorts, visit store, caches; IBD-primary feature audit | commit b0dd1f1; deterministic across 2 runs | High | R2-10 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R2-12 | R2 Reframe v2 | Gate | Gate 2 verification and memory/tracker updates | goals/phase-2.md Gate 2 table (orchestrator evidence) | High | R2-11 | Done | Orchestrator (Claude) | 2026-11-23 |
 
 ## Dataset Audit: MICRO-TRACE | Dataset Feasibility Audit
 *Record evidence, not just a yes/no. Status dropdown: Pending / Pass / Fail / N/A.*
@@ -143,6 +155,7 @@
 | D-021 | 2026-11-22 | Nested family selection and Holm multiplicity (confirmatory families) | Best-of-four family picked on outer folds vs nested per-arm selection; uncorrected vs Holm within claim family | Each arm is a full nested procedure: inside every outer training fold the family is chosen among ElasticNet, QuantileRegressor(0.5), HGB-L2, HGB-L1 by inner participant-grouped CV (middle GroupKFold(3); lowest middle-OOF MAE; ties within +0.002 go to the simpler family), refit, and scored once on the outer fold. Holm within each claim family: Microbiome (4 contrasts: M2, M3, M4 vs M1; M5 vs M1_traj) and Clinical (2 contrasts: M1 vs LAD AR(1), M1 vs LAD AR(1)+horizon); two-sided participant-cluster bootstrap p (B = 2,000), family-wise alpha = 0.05; unadjusted 95% CIs reported. Fixed-family, RandomForest and MicroTrace-Attn results descriptive only; test-set replication is same-sign point estimate on 13 IBD test participants. | docs/MICRO_TRACE_Reframe_Plan.md §4.2, §5.3; ADR-016 | Confirmed |
 | D-022 | 2026-11-22 | C2 Wald-t degrees of freedom | Asymptotic z reference vs Wald-t with cluster-level df | Wald-t inference on the 56 IBD dev participants: t = beta_within / SE, referred to a t-distribution with df = G − p_between (G = participants in the fit; p_between = intercept + time-invariant covariates and dummies + all _between terms + _is_missing indicators). Conservative approximation, not Satterthwaite or Kenward-Roger; stated limitation. Replaces the asymptotic z reference; stays pure Python. | docs/MICRO_TRACE_Reframe_Plan.md §5.4; ADR-016 | Confirmed |
 | D-023 | 2026-11-23 | Protocol Amendment 1 frozen (Gate 1) | Approve as drafted vs revise; guild options G-1..G-3 | Owner approved Amendment 1 v1.0 incl. P-1..P-6 (LLOQ 15.6 sensitivity, pathway annotation flag, Montreal descriptive stratum, P1-09 229-pair rescoring, audit items, schema keys), O-1..O-13 clarifications (Holm p<0.05 dev criterion, MDE method, IBD folds, ratio formula), G-1 keep single-member guilds, G-2 keep nested pathways (disclosed), G-3 extra citation search + evidence-independence rule (no HMP2-only citations). | docs/MICRO_TRACE_Protocol_Amendment_1.md; commit 74877d6 | Confirmed |
+| D-024 | 2026-11-23 | Guild allowlist v2 replaces substring matching (ADR-017) | Keyword matching; data-driven selection; MetaCyc superpathway pruning | guilds_v2.yaml = Amendment 1 §7 (48 cited members); exact tokens; >=1 match gate; evidence-independence rule; nested pathways kept and disclosed (owner G-2). | docs/project_notes/decisions.md ADR-017; commit e2570fc | Confirmed |
 
 ## Sources: MICRO-TRACE | Source Register
 *Starting references. Verify current versions, exact variables, access conditions, and claims before manuscript use.*
@@ -169,11 +182,11 @@
 ### Execution & Audit KPIs
 | Project KPI | Current Value |
 | --- | --- |
-| Total execution tasks | 50 |
-| Tasks completed | 37 |
+| Total execution tasks | 62 |
+| Tasks completed | 49 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Task completion | 74.0% (37/50) |
+| Task completion | 79.0% (49/62) |
 | Dataset checks total | 29 |
 | Dataset checks passed | 25 |
 | Dataset checks failed | 0 |

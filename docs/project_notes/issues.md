@@ -146,6 +146,17 @@ This file tracks completed and upcoming phase workstreams for **MICRO-TRACE** (a
   - `CLAUDE.md` / `AGENTS.md` overviews updated to C1–C3 (`32e6c8a`).
 - **Artifacts**: `docs/MICRO_TRACE_Protocol_Amendment_1.md`, `CLAUDE.md`, `AGENTS.md`, `MICRO_TRACE_Project_Tracker.{md,xlsx}` (R1-01..R1-03, D-023).
 
+### 2026-11-23 - Reframe v2 Phase 2 (`R2-01` to `R2-12`): Data-Layer Fixes and Guild Curation
+- **Status**: Completed (Gate 2 passed; plan §8.2 Phase 2; commits `d569820` … `b0dd1f1`)
+- **Description**:
+  - Environment: exact pins + `uv.lock` (68 packages), extras `[dev]`/`[neural]`/`[webapp]`, torch-free core, `MicroTrace-Attn` in `c1/neural.py`, v1 runners archived; clean-env suites: core `211` passed, neural `251`, full `256`.
+  - Data layer: shared categorical parser (fixed `Abdominal pain = "None"` read as NA, 1,044 rows; `categorical_parse_audit.csv` `n_unmapped = 0`); cleaned covariates with `_is_missing` flags from the primary non-`_TR` MGX sample; new `c2_current_fc_cohort.csv` (503 visits; IBD dev 317 / 56) and `cohort_demographics_and_flow.json` (FC stats dev-only); strict repo-root path helper; study-site one-hot and `ibd_only` switch.
+  - Guilds: `guilds_v2.yaml` (48 cited members, Amendment 1 §7; ADR-017); exact tokens; guild values verified against hand computation on 1,638 samples.
+  - Models: 7 isolated arms (`M1`, `M1+seq`, `M1_traj`, `M2`–`M5`); MicroTrace-Attn gated to `M1_traj`/`M5`, `best_epoch_` inner selection + refit, deterministic CPU; as-of trajectory transforms (`_logratio` only hbi/sccai/shannon); grouped `GridSearchCV(Pipeline)` inner CV; persistence DirAcc `None` and computed MAE; strict `safe_json_dump`.
+  - C2/C3: exact 1D profile REML with Mundlak design and Wald-t `df = G − p_between` (parity with statsmodels < 1e-9 on real features); leak-free participant-grouped OOF cross-conformal module (`U2_locally_weighted_oof_conformal`, `1/m_p` weighting).
+  - Rebuild (IBD-primary feature audit: 286 dev / 55 test pairs, 7 arms) deterministic across two runs; split unchanged.
+- **Artifacts**: `micro_trace/{pyproject.toml,uv.lock}`, `micro_trace/configs/guilds_v2.yaml`, `micro_trace/src/micro_trace/{c1,c2,c3,loading}/`, `micro_trace/reports/{c1,data_quality}/`, `docs/project_notes/{bugs,decisions}.md`.
+
 ---
 
 ## Upcoming Workstreams
