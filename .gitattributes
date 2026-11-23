@@ -1,0 +1,5 @@
+# Frozen test artifacts and compressed outputs must keep their exact bytes on checkout (freeze hashes).
+micro_trace/reports/freeze/** -text
+*.joblib binary
+*.gz binary
+*.xlsx binary
