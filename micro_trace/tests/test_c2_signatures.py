@@ -37,8 +37,10 @@ def _make_synthetic_c2_data(n_participants: int = 25, visits_per_p: int = 5, see
                     "cv_fold": fold,
                     "partition": "dev",
                     "diagnosis": diag,
-                    "antibiotics_flag": float(v == 2),
-                    "immunosuppressants_flag": float(diag == "CD"),
+                    "antibiotics": float(v == 2),
+                    "immunosuppressants": float(diag == "CD") if v < 4 else 0.0,
+                    "log_read_depth": 7.0 + rng.normal(0, 0.2),
+                    "site_name": ["MGH", "Emory", "Cincinnati"][p_idx % 3],
                     "consent_age": 30.0 + p_idx,
                     "sex_male": float(p_idx % 2),
                     "target_fc_log10": y,
@@ -93,7 +95,6 @@ def test_lme_single_feature_and_bh_fdr():
         feats,
         family_name="guild",
         target_name="current_fc",
-        covariate_cols=["diagnosis", "antibiotics_flag", "consent_age", "sex_male"],
     )
     assert len(res) == 3
     assert "fdr_bh" in res.columns
@@ -102,14 +103,16 @@ def test_lme_single_feature_and_bh_fdr():
     assert patho_row["beta"] > 0.2
     assert scfa_row["beta"] < -0.2
     assert patho_row["fdr_bh"] < 0.05
-    assert (res["fdr_bh"] >= res["p_value"] - 1e-12).all()
+    assert (res["fdr_bh"] >= res["p_within"] - 1e-12).all()
+    assert (res["method"] == "reml_1d_profile").all() and (res["df_t"] > 0).all()
 
 
 def test_lme_handles_constant_or_tiny_input_gracefully():
     cohort_df, _, _ = _make_synthetic_c2_data(n_participants=10, visits_per_p=3)
     res = fit_lme_single_feature(cohort_df, np.ones(len(cohort_df)))
     assert res["converged"] is False
-    assert res["p_value"] == 1.0
+    assert res["status"] == "insufficient_data"
+    assert np.isnan(res["p_value"]) and np.isnan(res["beta"])  # never 0 / 1.0
 
 
 def test_build_c2_future_fc_cohort_uses_cleaned_columns(tmp_path):

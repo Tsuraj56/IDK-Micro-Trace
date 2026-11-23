@@ -13,6 +13,7 @@ Implements:
 
 from __future__ import annotations
 
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -21,6 +22,8 @@ import pandas as pd
 from scipy import optimize, stats
 
 from micro_trace.c1.features import default_guilds_cfg, guild_feature_columns
+
+logger = logging.getLogger(__name__)
 
 # Guild columns come from the frozen allowlist (paths.guilds_v2_path in c1_config.yaml, ADR-017);
 # the three diversity summaries are not guilds and are listed explicitly.
@@ -152,145 +155,369 @@ def fit_transform_clr_train_only(
     return train_clr, eval_clr, kept_cols, pseudocount
 
 
+def attach_features(
+    cohort_df: pd.DataFrame,
+    feature_table: pd.DataFrame,
+    key: str = "clean_mgx_sample_id",
+    zero_sum_col: str = "is_zero_sum_mgx_sample",
+) -> pd.DataFrame:
+    """Left-join feature columns onto the cohort by `key`, strictly.
+
+    `feature_table` is keyed by `key` (a column of that name, or its index). Raises if a cohort
+    row's key is absent from the table, unless that row is flagged zero-sum in `zero_sum_col`
+    (its feature values are then NaN, never filled). Also raises on duplicate table keys and on
+    feature columns that already exist in the cohort.
+    """
+    if key not in cohort_df.columns:
+        raise KeyError(f"cohort is missing key column {key!r}")
+    table = feature_table
+    if key in table.columns:
+        table = table.set_index(key)
+    table = table.copy()
+    table.index = table.index.astype(str)
+    if table.index.has_duplicates:
+        raise ValueError(f"feature table has duplicate {key} values")
+    overlap = [c for c in table.columns if c in cohort_df.columns]
+    if overlap:
+        raise ValueError(f"feature columns already present in cohort: {overlap[:5]}")
+
+    keys = cohort_df[key].astype(str)
+    absent = ~keys.isin(table.index)
+    if zero_sum_col in cohort_df.columns:
+        zero_sum = cohort_df[zero_sum_col].astype(bool)
+    else:
+        zero_sum = pd.Series(False, index=cohort_df.index)
+    bad = absent & ~zero_sum
+    if bad.any():
+        raise ValueError(
+            f"{int(bad.sum())} cohort rows have {key} missing from the feature table "
+            f"and are not zero-sum flagged: {keys[bad].tolist()[:5]}"
+        )
+    feats = table.reindex(keys.values)
+    feats.index = cohort_df.index
+    return pd.concat([cohort_df, feats], axis=1)
+
+
+# ---------------------------------------------------------------------------------------------
+# Mundlak design
+# ---------------------------------------------------------------------------------------------
+
+_ZERO_VAR_TOL = 1e-12
+_COLLINEAR_TOL = 1e-8
+
+
+def _participant_mean(values: np.ndarray, inv: np.ndarray, n_groups: int) -> np.ndarray:
+    sums = np.bincount(inv, weights=values, minlength=n_groups)
+    counts = np.bincount(inv, minlength=n_groups)
+    return (sums / counts)[inv]
+
+
+def build_mundlak_design(
+    df: pd.DataFrame,
+    feature_col: str,
+    group_col: str = "participant_id",
+    time_varying: tuple[str, ...] = ("log_read_depth", "antibiotics", "immunosuppressants"),
+    time_invariant_numeric: tuple[str, ...] = ("consent_age", "sex_male"),
+    categorical: tuple[str, ...] = ("diagnosis", "site_name"),
+) -> tuple[np.ndarray, list[str], dict[str, Any]]:
+    """Mundlak design for the RQ2a participant random-intercept model (Amendment 1 section 5.1).
+
+    Columns in order: `intercept`, `x_within` (feature minus participant mean, divided by the
+    pooled within-participant SD sqrt(sum (x - xbar_g)^2 / (n - G))), `x_between` (participant
+    mean, unscaled), then `<cov>_within` / `<cov>_between` per time-varying covariate, the
+    uncentered time-invariant numeric covariates, `drop_first` dummies of each categorical over
+    the sorted levels observed in `df` (reference = first), and `<cov>_is_missing` indicators for
+    every covariate with a missing value in `df`. Missing numeric values are replaced by the mean
+    of the observed values (before the within/between split), always together with the indicator.
+    A missing categorical value gets all-zero dummies (reference level) together with its
+    indicator. Zero-variance and exactly collinear columns are dropped and listed in
+    `info["dropped"]`. `info` also holds `p_between`, `G` and `n`.
+    """
+    for col in (feature_col, group_col, *time_varying, *time_invariant_numeric, *categorical):
+        if col not in df.columns:
+            raise KeyError(f"design column {col!r} not in dataframe")
+    n = len(df)
+    groups = df[group_col]
+    if groups.isna().any():
+        raise ValueError(f"{group_col} contains missing values")
+    _, inv = np.unique(groups.astype(str).values, return_inverse=True)
+    n_groups = int(inv.max()) + 1 if n else 0
+
+    x = pd.to_numeric(df[feature_col], errors="coerce").to_numpy(dtype=float)
+    if not np.isfinite(x).all():
+        raise ValueError(f"feature {feature_col!r} has missing or non-finite values in the fit sample")
+    if n - n_groups < 1:
+        raise ValueError("no within-participant degrees of freedom (n - G < 1)")
+    x_mean_g = _participant_mean(x, inv, n_groups)
+    ss_within = float(np.sum((x - x_mean_g) ** 2))
+    pooled_sd = float(np.sqrt(ss_within / (n - n_groups)))
+    if not pooled_sd > _ZERO_VAR_TOL:
+        raise ValueError(f"feature {feature_col!r} has zero within-participant variance")
+
+    cols: dict[str, np.ndarray] = {
+        "intercept": np.ones(n, dtype=float),
+        "x_within": (x - x_mean_g) / pooled_sd,
+        "x_between": x_mean_g,
+    }
+    missing_flags: dict[str, np.ndarray] = {}
+
+    def _numeric(col: str) -> np.ndarray:
+        vals = pd.to_numeric(df[col], errors="coerce").to_numpy(dtype=float)
+        miss = ~np.isfinite(vals)
+        if miss.any():
+            if miss.all():
+                raise ValueError(f"covariate {col!r} is entirely missing in the fit sample")
+            missing_flags[col] = miss.astype(float)
+            vals = np.where(miss, vals[~miss].mean(), vals)
+        return vals
+
+    for col in time_varying:
+        vals = _numeric(col)
+        mean_g = _participant_mean(vals, inv, n_groups)
+        cols[f"{col}_within"] = vals - mean_g
+        cols[f"{col}_between"] = mean_g
+    for col in time_invariant_numeric:
+        cols[col] = _numeric(col)
+    for col in categorical:
+        raw = df[col]
+        miss = raw.isna().to_numpy()
+        if miss.all():
+            raise ValueError(f"covariate {col!r} is entirely missing in the fit sample")
+        if miss.any():
+            missing_flags[col] = miss.astype(float)
+        levels = sorted(raw[~miss].astype(str).unique())
+        as_str = raw.astype(str).to_numpy()
+        for level in levels[1:]:
+            cols[f"{col}_{level}"] = ((as_str == level) & ~miss).astype(float)
+    for col, flag in missing_flags.items():
+        cols[f"{col}_is_missing"] = flag
+
+    names = list(cols)
+    dropped: list[dict[str, str]] = []
+    kept: list[str] = []
+    basis = np.empty((n, 0))
+    for name in names:
+        v = cols[name]
+        if name != "intercept" and float(np.std(v)) <= _ZERO_VAR_TOL:
+            dropped.append({"column": name, "reason": "zero_variance"})
+            continue
+        if kept:
+            coef, *_ = np.linalg.lstsq(basis, v, rcond=None)
+            resid = float(np.linalg.norm(v - basis @ coef))
+            if resid <= _COLLINEAR_TOL * max(float(np.linalg.norm(v)), 1.0):
+                dropped.append({"column": name, "reason": "collinear"})
+                continue
+        kept.append(name)
+        basis = np.column_stack([basis, v])
+
+    p_between = sum(1 for name in kept if not name.endswith("_within"))
+    info = {"p_between": int(p_between), "dropped": dropped, "G": n_groups, "n": n}
+    return basis, kept, info
+
+
+# ---------------------------------------------------------------------------------------------
+# Exact profile REML for a participant random intercept
+# ---------------------------------------------------------------------------------------------
+
+_LOG_GAMMA_LO = -12.0
+_LOG_GAMMA_HI = 12.0
+_LOG_GAMMA_GRID = 97
+_BRENT_XATOL = 1e-12
+_BRENT_MAXITER = 500
+
+
+def _group_codes(groups: np.ndarray, n: int) -> tuple[np.ndarray, int]:
+    _, inv = np.unique(np.asarray(groups).astype(str), return_inverse=True)
+    if len(inv) != n:
+        raise ValueError("groups length does not match number of rows")
+    return inv, int(inv.max()) + 1
+
+
+def fit_reml_random_intercept(X: np.ndarray, y: np.ndarray, groups: np.ndarray) -> dict[str, Any]:
+    """Exact profile REML for y = X b + u_g + e, u_g ~ N(0, s2_u), e ~ N(0, s2_e).
+
+    With gamma = s2_u / s2_e, V_g = I + gamma 11' and V_g^{-1} = I - c_g 11', c_g = gamma / (1 + n_g
+    gamma). For fixed gamma: b(gamma) = (X'V^-1 X)^-1 X'V^-1 y, rss_w = r'V^-1 r,
+    s2_e(gamma) = rss_w / (n - p), and the profiled -2 REML (up to a constant) is
+    (n - p) log s2_e + sum_g log(1 + n_g gamma) + log det(X'V^-1 X).
+    gamma is searched on a log grid over [exp(-12), exp(12)], the best cell is refined with a
+    tight bounded Brent search on log gamma, and gamma = 0 is checked as the boundary. A best
+    grid point at the upper end (gamma unbounded) is reported as not converged.
+    """
+    X = np.asarray(X, dtype=float)
+    y = np.asarray(y, dtype=float)
+    if X.ndim != 2 or y.ndim != 1 or X.shape[0] != y.shape[0]:
+        raise ValueError("X must be (n, p) and y (n,) with matching n")
+    if not (np.isfinite(X).all() and np.isfinite(y).all()):
+        raise ValueError("X and y must be finite")
+    n, p = X.shape
+    if n - p < 1:
+        raise ValueError(f"need n > p (n={n}, p={p})")
+    inv, n_groups = _group_codes(groups, n)
+    n_g = np.bincount(inv, minlength=n_groups).astype(float)
+    s_x = np.zeros((n_groups, p))
+    np.add.at(s_x, inv, X)
+    s_y = np.bincount(inv, weights=y, minlength=n_groups)
+    xtx = X.T @ X
+    xty = X.T @ y
+
+    def _profile(gamma: float) -> tuple[float, np.ndarray, np.ndarray, float]:
+        c = gamma / (1.0 + n_g * gamma)
+        a = xtx - (s_x * c[:, None]).T @ s_x
+        b = xty - s_x.T @ (c * s_y)
+        beta = np.linalg.solve(a, b)
+        resid = y - X @ beta
+        s_r = s_y - s_x @ beta
+        rss_w = float(resid @ resid - np.sum(c * s_r**2))
+        if not rss_w > 0.0:
+            raise ValueError("non-positive weighted residual sum of squares (degenerate fit)")
+        sign, logdet_a = np.linalg.slogdet(a)
+        if sign <= 0:
+            raise ValueError("X'V^-1 X is not positive definite (rank-deficient design)")
+        obj = (n - p) * np.log(rss_w / (n - p)) + float(np.sum(np.log1p(n_g * gamma))) + logdet_a
+        return float(obj), beta, a, rss_w
+
+    def _obj_log(log_gamma: float) -> float:
+        return _profile(float(np.exp(log_gamma)))[0]
+
+    grid = np.linspace(_LOG_GAMMA_LO, _LOG_GAMMA_HI, _LOG_GAMMA_GRID)
+    vals = np.array([_obj_log(g) for g in grid])
+    n_iter = len(grid)
+    best = int(np.argmin(vals))
+    obj_zero = _profile(0.0)[0]
+
+    if best == len(grid) - 1:
+        converged = False
+        gamma_hat, obj_hat = float(np.exp(grid[-1])), float(vals[-1])
+    else:
+        lo = grid[max(best - 1, 0)]
+        hi = grid[best + 1]
+        opt = optimize.minimize_scalar(
+            _obj_log,
+            bounds=(lo, hi),
+            method="bounded",
+            options={"xatol": _BRENT_XATOL, "maxiter": _BRENT_MAXITER},
+        )
+        n_iter += int(opt.nit)
+        converged = bool(opt.success)
+        gamma_hat, obj_hat = float(np.exp(opt.x)), float(opt.fun)
+        if vals[best] < obj_hat:
+            gamma_hat, obj_hat = float(np.exp(grid[best])), float(vals[best])
+    boundary = bool(obj_zero <= obj_hat)
+    if boundary:
+        gamma_hat, obj_hat = 0.0, obj_zero
+
+    _, beta, a, rss_w = _profile(gamma_hat)
+    sigma2_e = rss_w / (n - p)
+    cov_beta = sigma2_e * np.linalg.inv(a)
+    finite = bool(np.isfinite(beta).all() and np.isfinite(cov_beta).all() and np.isfinite(sigma2_e))
+    return {
+        "beta": beta,
+        "cov_beta": cov_beta,
+        "gamma": gamma_hat,
+        "sigma2_e": float(sigma2_e),
+        "sigma2_u": float(gamma_hat * sigma2_e),
+        "boundary": boundary,
+        "converged": bool(converged and finite),
+        "n_iter": int(n_iter),
+        "objective": float(obj_hat),
+    }
+
+
+def _nan_result(n_obs: int, n_groups: int, status: str, reason: str) -> dict[str, Any]:
+    return {
+        "beta": np.nan, "se": np.nan, "ci_low": np.nan, "ci_high": np.nan, "p_value": np.nan,
+        "direction": "undetermined", "converged": False, "method": "reml_1d_profile",
+        "n_obs": int(n_obs), "n_participants": int(n_groups),
+        "beta_within": np.nan, "se_within": np.nan, "t_within": np.nan, "df_t": np.nan,
+        "p_within": np.nan, "beta_between": np.nan, "boundary": False, "gamma": np.nan,
+        "p_between": np.nan, "dropped_columns": "", "status": status, "status_reason": reason,
+    }
+
+
 def fit_lme_single_feature(
     df: pd.DataFrame,
     feature_values: np.ndarray,
     outcome_col: str = "target_fc_log10",
     group_col: str = "participant_id",
-    covariate_cols: list[str] | None = None,
+    time_varying: tuple[str, ...] = ("log_read_depth", "antibiotics", "immunosuppressants"),
+    time_invariant_numeric: tuple[str, ...] = ("consent_age", "sex_male"),
+    categorical: tuple[str, ...] = ("diagnosis", "site_name"),
+    min_obs: int = 15,
+    min_participants: int = 5,
 ) -> dict[str, Any]:
-    """Fit participant random-intercept LME: outcome ~ feature + covariates + (1 | participant_id)."""
-    work = pd.DataFrame(
-        {
-            "y": pd.to_numeric(df[outcome_col], errors="coerce").values,
-            "x": pd.to_numeric(feature_values, errors="coerce"),
-            "group": df[group_col].astype(str).values,
-        }
-    )
+    """RQ2a fit: outcome ~ Mundlak(feature, covariates) + (1 | participant), exact profile REML.
 
-    cov_names: list[str] = []
-    if covariate_cols:
-        for col in covariate_cols:
-            if col not in df.columns:
-                continue
-            if col == "diagnosis":
-                work["diag_CD"] = (df[col].astype(str) == "CD").astype(float).values
-                work["diag_UC"] = (df[col].astype(str) == "UC").astype(float).values
-                cov_names.extend(["diag_CD", "diag_UC"])
-            else:
-                vals = pd.to_numeric(df[col], errors="coerce").values
-                if np.isnan(vals).any():
-                    med = np.nanmedian(vals)
-                    vals = np.where(np.isnan(vals), 0.0 if np.isnan(med) else med, vals)
-                if np.nanstd(vals) > 1e-12:
-                    work[col] = vals
-                    cov_names.append(col)
-
-    work = work.dropna(subset=["y", "x"]).reset_index(drop=True)
+    Inference on `x_within` (standardised by the pooled within-participant SD) is Wald-t with
+    df = G - p_between (Amendment 1 section 5.1). Rows with a missing outcome or feature are
+    dropped; covariate gaps follow `build_mundlak_design`. Fits that cannot be run (n < `min_obs`,
+    G < `min_participants`, zero within-participant variance, df <= 0) return NaN statistics with
+    status "insufficient_data", never 0 or 1.
+    """
+    work = df.copy()
+    work["_y"] = pd.to_numeric(df[outcome_col], errors="coerce").to_numpy(dtype=float)
+    work["_x"] = pd.to_numeric(pd.Series(np.asarray(feature_values), index=df.index), errors="coerce")
+    work = work[np.isfinite(work["_y"].to_numpy()) & np.isfinite(work["_x"].to_numpy())]
+    work = work.reset_index(drop=True)
     n_obs = len(work)
-    n_participants = work["group"].nunique()
-    if n_obs < 15 or n_participants < 5 or np.std(work["x"]) < 1e-12:
-        return {
-            "beta": 0.0,
-            "se": np.nan,
-            "ci_low": np.nan,
-            "ci_high": np.nan,
-            "p_value": 1.0,
-            "direction": "neutral",
-            "converged": False,
-            "method": "skipped",
-            "n_obs": n_obs,
-            "n_participants": n_participants,
-        }
+    n_groups = int(work[group_col].astype(str).nunique()) if n_obs else 0
+    if n_obs < min_obs or n_groups < min_participants:
+        return _nan_result(n_obs, n_groups, "insufficient_data", "too_few_observations_or_participants")
+    within_ss = float(np.sum((work["_x"] - work.groupby(group_col)["_x"].transform("mean")) ** 2))
+    if not within_ss > _ZERO_VAR_TOL:
+        return _nan_result(n_obs, n_groups, "insufficient_data", "zero_within_participant_variance")
 
-    # Standardize x for comparable effect sizes (SD change in outcome per 1-SD change in feature)
-    x_std = (work["x"] - work["x"].mean()) / (work["x"].std(ddof=0) + 1e-12)
-    work["x_std"] = x_std
+    X, names, info = build_mundlak_design(
+        work, "_x", group_col, time_varying, time_invariant_numeric, categorical
+    )
+    df_t = info["G"] - info["p_between"]
+    if df_t < 1 or n_obs - X.shape[1] < 1:
+        return _nan_result(n_obs, n_groups, "insufficient_data", "non_positive_degrees_of_freedom")
 
-    X_cols = ["x_std"] + cov_names
-    X = np.column_stack([np.ones(n_obs, dtype=float), work[X_cols].values.astype(float)])
-    y_vec = work["y"].values.astype(float)
-    groups = work["group"].values
+    fit = fit_reml_random_intercept(X, work["_y"].to_numpy(dtype=float), work[group_col].to_numpy())
+    dropped_txt = ";".join(f"{d['column']}:{d['reason']}" for d in info["dropped"])
+    if not fit["converged"]:
+        out = _nan_result(n_obs, n_groups, "not_converged", "optimiser_did_not_converge")
+        out.update({
+            "boundary": bool(fit["boundary"]), "gamma": float(fit["gamma"]),
+            "p_between": int(info["p_between"]), "dropped_columns": dropped_txt, "df_t": float(df_t),
+        })
+        return out
 
-    unique_groups, group_inv = np.unique(groups, return_inverse=True)
-    group_indices = [np.where(group_inv == g)[0] for g in range(len(unique_groups))]
-    group_sizes = np.array([len(idx) for idx in group_indices], dtype=float)
-
-    def _gls_given_gamma(gamma: float) -> tuple[float, np.ndarray, np.ndarray, float]:
-        p = X.shape[1]
-        xtx = np.zeros((p, p), dtype=float)
-        xty = np.zeros(p, dtype=float)
-        for idx, n_g in zip(group_indices, group_sizes):
-            Xg = X[idx]
-            yg = y_vec[idx]
-            c = gamma / (1.0 + n_g * gamma) if gamma > 0 else 0.0
-            Xg_sum = Xg.sum(axis=0, keepdims=True)
-            yg_sum = yg.sum()
-            xtx += Xg.T @ Xg - c * (Xg_sum.T @ Xg_sum)
-            xty += Xg.T @ yg - c * (Xg_sum.ravel() * yg_sum)
-
-        xtx_reg = xtx + 1e-10 * np.eye(p)
-        beta_hat = np.linalg.solve(xtx_reg, xty)
-        resid = y_vec - X @ beta_hat
-
-        rss_weighted = 0.0
-        for idx, n_g in zip(group_indices, group_sizes):
-            rg = resid[idx]
-            c = gamma / (1.0 + n_g * gamma) if gamma > 0 else 0.0
-            rss_weighted += float(np.dot(rg, rg) - c * (rg.sum() ** 2))
-
-        sigma2_e = max(1e-12, rss_weighted / n_obs)
-        logdet = float(np.sum(np.log1p(group_sizes * gamma))) if gamma > 0 else 0.0
-        nll2 = n_obs * np.log(sigma2_e) + logdet
-        cov_beta = sigma2_e * np.linalg.inv(xtx_reg)
-        return nll2, beta_hat, cov_beta, sigma2_e
-
-    converged = False
-    beta = 0.0
-    se = np.nan
-    p_val = 1.0
-    method = "lme_profile_ml"
-
-    try:
-        opt = optimize.minimize_scalar(
-            lambda g: _gls_given_gamma(float(g))[0],
-            bounds=(0.0, 50.0),
-            method="bounded",
-            options={"xatol": 1e-4, "maxiter": 60},
-        )
-        gamma_opt = float(opt.x)
-        # Check boundary gamma = 0.0 as well
-        nll0, _, _, _ = _gls_given_gamma(0.0)
-        if nll0 <= float(opt.fun):
-            gamma_opt = 0.0
-        _, beta_hat, cov_beta, _ = _gls_given_gamma(gamma_opt)
-        beta = float(beta_hat[1])  # index 1 is x_std (index 0 is intercept)
-        var_b = float(cov_beta[1, 1])
-        if np.isfinite(beta) and np.isfinite(var_b) and var_b > 0:
-            se = float(np.sqrt(var_b))
-            z_stat = beta / se
-            p_val = float(2.0 * stats.norm.sf(abs(z_stat)))
-            converged = True
-    except Exception:
-        converged = False
-        method = "failed"
-
-    ci_low = float(beta - 1.96 * se) if np.isfinite(se) else np.nan
-    ci_high = float(beta + 1.96 * se) if np.isfinite(se) else np.nan
+    iw = names.index("x_within")
+    beta = float(fit["beta"][iw])
+    se = float(np.sqrt(fit["cov_beta"][iw, iw]))
+    t_stat = beta / se
+    p_val = float(2.0 * stats.t.sf(abs(t_stat), df=df_t))
+    t_crit = float(stats.t.ppf(0.975, df=df_t))
+    beta_between = float(fit["beta"][names.index("x_between")])
     direction = "positive" if beta > 0 else ("negative" if beta < 0 else "neutral")
-
     return {
-        "beta": beta,
-        "se": se,
-        "ci_low": ci_low,
-        "ci_high": ci_high,
-        "p_value": p_val if np.isfinite(p_val) else 1.0,
-        "direction": direction,
-        "converged": bool(converged),
-        "method": method,
-        "n_obs": int(n_obs),
-        "n_participants": int(n_participants),
+        "beta": beta, "se": se, "ci_low": beta - t_crit * se, "ci_high": beta + t_crit * se,
+        "p_value": p_val, "direction": direction, "converged": True, "method": "reml_1d_profile",
+        "n_obs": int(n_obs), "n_participants": int(n_groups),
+        "beta_within": beta, "se_within": se, "t_within": float(t_stat), "df_t": float(df_t),
+        "p_within": p_val, "beta_between": beta_between, "boundary": bool(fit["boundary"]),
+        "gamma": float(fit["gamma"]), "p_between": int(info["p_between"]),
+        "dropped_columns": dropped_txt,
+        "status": "boundary" if fit["boundary"] else "ok", "status_reason": "",
     }
+
+
+def benjamini_hochberg(p_values: np.ndarray) -> np.ndarray:
+    """BH step-up q-values; the whole (finite, in [0, 1]) array is the family."""
+    p = np.asarray(p_values, dtype=float)
+    if not np.isfinite(p).all() or (p < 0).any() or (p > 1).any():
+        raise ValueError("BH requires finite p-values in [0, 1]")
+    m = len(p)
+    if m == 0:
+        return p.copy()
+    order = np.argsort(p)
+    q = p[order] * m / np.arange(1, m + 1)
+    q = np.minimum.accumulate(q[::-1])[::-1]
+    out = np.empty(m)
+    out[order] = np.clip(q, 0.0, 1.0)
+    return out
 
 
 def run_lme_family_scan(
@@ -298,18 +525,26 @@ def run_lme_family_scan(
     feature_df: pd.DataFrame,
     family_name: str,
     target_name: str,
-    covariate_cols: list[str],
     outcome_col: str = "target_fc_log10",
+    design_kwargs: dict[str, Any] | None = None,
 ) -> pd.DataFrame:
-    """Run participant random-intercept LME across all features in a family with BH-FDR."""
+    """Fit every feature of a family (rows of `feature_df` aligned to `cohort_df`), BH on p_within.
+
+    Non-converged and insufficient-data features stay in the BH denominator with p = 1.0 for the
+    BH computation only; their reported p_within and fdr_bh stay NaN. Counts are added as columns
+    (`n_tests`, `n_not_converged`, `n_insufficient`, `n_boundary`) and logged.
+    """
+    if len(feature_df) != len(cohort_df):
+        raise ValueError("feature_df and cohort_df must have the same number of rows")
+    kwargs = dict(design_kwargs or {})
     rows = []
     for col in feature_df.columns:
         res = fit_lme_single_feature(
             df=cohort_df,
-            feature_values=feature_df[col].values,
+            feature_values=feature_df[col].to_numpy(),
             outcome_col=outcome_col,
             group_col="participant_id",
-            covariate_cols=covariate_cols,
+            **kwargs,
         )
         res["feature"] = col
         res["family"] = family_name
@@ -317,21 +552,28 @@ def run_lme_family_scan(
         rows.append(res)
 
     out = pd.DataFrame(rows)
-    if len(out) > 0:
-        p_vals = out["p_value"].values.astype(float)
-        n_tests = len(p_vals)
-        order = np.argsort(p_vals)
-        ranked = p_vals[order]
-        q_vals = ranked * n_tests / np.arange(1, n_tests + 1)
-        q_vals = np.minimum.accumulate(q_vals[::-1])[::-1]
-        q_vals = np.clip(q_vals, 0.0, 1.0)
-        fdr_vals = np.empty_like(q_vals)
-        fdr_vals[order] = q_vals
-        out["fdr_bh"] = fdr_vals
-        out = out.sort_values(["fdr_bh", "p_value", "feature"], ascending=[True, True, True]).reset_index(drop=True)
-    else:
-        out["fdr_bh"] = []
-    return out
+    if len(out) == 0:
+        for c in ("fdr_bh", "n_tests", "n_not_converged", "n_insufficient", "n_boundary"):
+            out[c] = []
+        return out
+    p_raw = out["p_within"].to_numpy(dtype=float)
+    usable = np.isfinite(p_raw)
+    q = benjamini_hochberg(np.where(usable, p_raw, 1.0))
+    out["fdr_bh"] = np.where(usable, q, np.nan)
+    n_nc = int((out["status"] == "not_converged").sum())
+    n_ins = int((out["status"] == "insufficient_data").sum())
+    n_bd = int((out["status"] == "boundary").sum())
+    out["n_tests"] = len(out)
+    out["n_not_converged"] = n_nc
+    out["n_insufficient"] = n_ins
+    out["n_boundary"] = n_bd
+    if n_nc or n_ins or n_bd:
+        logger.warning(
+            "LME family %s/%s: %d tests, %d not converged and %d insufficient (both kept in the BH "
+            "denominator), %d boundary fits",
+            family_name, target_name, len(out), n_nc, n_ins, n_bd,
+        )
+    return out.sort_values(["fdr_bh", "p_within", "feature"], ascending=True).reset_index(drop=True)
 
 
 def run_subtype_sensitivity(
@@ -339,10 +581,11 @@ def run_subtype_sensitivity(
     feature_df: pd.DataFrame,
     features_to_check: list[str],
     target_name: str,
-    covariate_cols: list[str],
+    design_kwargs: dict[str, Any] | None = None,
 ) -> pd.DataFrame:
     """Check directional consistency across CD, UC, and nonIBD subtypes."""
-    sub_covs = [c for c in covariate_cols if c != "diagnosis"]
+    kwargs = dict(design_kwargs or {})
+    kwargs.setdefault("categorical", ("site_name",))
     rows = []
     for diag in ["CD", "UC", "nonIBD"]:
         sub = cohort_df[cohort_df["diagnosis"] == diag].reset_index(drop=True)
@@ -352,7 +595,7 @@ def run_subtype_sensitivity(
             if feat not in sub_feat.columns:
                 continue
             res = fit_lme_single_feature(
-                sub, sub_feat[feat].values, covariate_cols=sub_covs
+                sub, sub_feat[feat].values, **kwargs
             )
             res["feature"] = feat
             res["diagnosis_subgroup"] = diag
