@@ -526,6 +526,59 @@ def fit_lme_single_feature(
     }
 
 
+def fit_within_estimator(
+    df: pd.DataFrame,
+    feature_values: np.ndarray,
+    outcome_col: str = "target_fc_log10",
+    group_col: str = "participant_id",
+    time_varying: tuple[str, ...] = ("log_read_depth", "antibiotics", "immunosuppressants"),
+    time_invariant_numeric: tuple[str, ...] = ("consent_age", "sex_male"),
+    categorical: tuple[str, ...] = ("diagnosis", "site_name"),
+    min_obs: int = 15,
+    min_participants: int = 5,
+) -> dict[str, Any]:
+    """Fixed-effects (within) estimate of the RQ2a `x_within` coefficient, without between-participant terms.
+
+    Uses the same rows, the same standardised `x_within` and the same within-participant covariate columns
+    as `build_mundlak_design`, and regresses the participant-demeaned outcome on them by OLS. Because the
+    Mundlak design carries a participant mean for every time-varying regressor, this equals the REML
+    `beta_within` (Mundlak 1978); it stays identified when the between-participant part is not, as at the
+    13-participant test set. Used only by the Phase 6 C2 one-shot replication (ledger I-046), which needs
+    beta_within for sign concordance and correlation and no test-set inference: SE, t, p and CI stay NaN.
+    """
+    work = df.copy()
+    work["_y"] = pd.to_numeric(df[outcome_col], errors="coerce").to_numpy(dtype=float)
+    work["_x"] = pd.to_numeric(pd.Series(np.asarray(feature_values), index=df.index), errors="coerce")
+    work = work[np.isfinite(work["_y"].to_numpy()) & np.isfinite(work["_x"].to_numpy())]
+    work = work.reset_index(drop=True)
+    n_obs = len(work)
+    n_groups = int(work[group_col].astype(str).nunique()) if n_obs else 0
+    if n_obs < min_obs or n_groups < min_participants:
+        return _nan_result(n_obs, n_groups, "insufficient_data", "too_few_observations_or_participants")
+    within_ss = float(np.sum((work["_x"] - work.groupby(group_col)["_x"].transform("mean")) ** 2))
+    if not within_ss > _ZERO_VAR_TOL:
+        return _nan_result(n_obs, n_groups, "insufficient_data", "zero_within_participant_variance")
+    X, names, info = build_mundlak_design(
+        work, "_x", group_col, time_varying, time_invariant_numeric, categorical
+    )
+    w_idx = [i for i, name in enumerate(names) if name.endswith("_within")]
+    Xw = X[:, w_idx]
+    if np.linalg.matrix_rank(Xw) < Xw.shape[1] or n_obs - n_groups - Xw.shape[1] < 1:
+        return _nan_result(n_obs, n_groups, "insufficient_data", "within_design_not_identified")
+    y = work["_y"].to_numpy(dtype=float)
+    y_dm = y - work.groupby(group_col)["_y"].transform("mean").to_numpy(dtype=float)
+    coef, *_ = np.linalg.lstsq(Xw, y_dm, rcond=None)
+    beta = float(coef[[names[i] for i in w_idx].index("x_within")])
+    out = _nan_result(n_obs, n_groups, "estimate_only", "within_estimator_no_inference")
+    out.update({
+        "beta": beta, "beta_within": beta, "converged": True, "method": "within_fe",
+        "direction": "positive" if beta > 0 else ("negative" if beta < 0 else "neutral"),
+        "p_between": int(info["p_between"]),
+        "dropped_columns": ";".join(f"{d['column']}:{d['reason']}" for d in info["dropped"]),
+    })
+    return out
+
+
 def benjamini_hochberg(p_values: np.ndarray) -> np.ndarray:
     """BH step-up q-values; the whole (finite, in [0, 1]) array is the family."""
     p = np.asarray(p_values, dtype=float)

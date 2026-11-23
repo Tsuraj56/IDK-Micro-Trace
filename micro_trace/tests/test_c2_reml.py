@@ -437,3 +437,34 @@ def test_estimate_only_when_no_degrees_of_freedom():
     assert est["status"] == "estimate_only" and est["df_t"] < 1
     assert np.isfinite(est["beta_within"]) and np.isfinite(est["se_within"]) and est["beta_within"] < 0
     assert np.isnan(est["p_within"]) and np.isnan(est["t_within"]) and np.isnan(est["ci_low"])
+
+
+def test_within_estimator_equals_reml_beta_within_and_survives_no_df():
+    """I-046: the within (FE) estimator reproduces the Mundlak REML beta_within and stays identified when
+    the between-participant part is not."""
+    from micro_trace.c2.lme_signatures import fit_lme_single_feature, fit_within_estimator
+    rng = np.random.default_rng(11)
+    n_p, n_v = 20, 6
+    pid = np.repeat([f"P{i}" for i in range(n_p)], n_v)
+    df = pd.DataFrame({
+        "participant_id": pid,
+        "log_read_depth": rng.normal(7, 0.3, n_p * n_v),
+        "antibiotics": rng.integers(0, 2, n_p * n_v).astype(float),
+        "immunosuppressants": rng.integers(0, 2, n_p * n_v).astype(float),
+        "consent_age": np.repeat(rng.normal(30, 8, n_p), n_v),
+        "sex_male": np.repeat(rng.integers(0, 2, n_p).astype(float), n_v),
+        "diagnosis": np.repeat(np.where(np.arange(n_p) % 2 == 0, "CD", "UC"), n_v),
+        "site_name": np.repeat(np.array(["A", "B", "C", "D"])[np.arange(n_p) % 4], n_v),
+    })
+    x = rng.normal(size=n_p * n_v) + np.repeat(rng.normal(size=n_p), n_v)
+    df["target_fc_log10"] = 2.0 - 0.3 * x + np.repeat(rng.normal(0, 0.5, n_p), n_v) + rng.normal(0, 0.2, n_p * n_v)
+    re = fit_lme_single_feature(df, x)
+    fe = fit_within_estimator(df, x)
+    assert re["status"] in ("ok", "boundary") and fe["status"] == "estimate_only"
+    assert abs(re["beta_within"] - fe["beta_within"]) < 1e-9
+    assert np.isnan(fe["p_within"]) and np.isnan(fe["se_within"])
+    small = df[df["participant_id"].isin([f"P{i}" for i in range(6)])].reset_index(drop=True)
+    xs = x[: len(small)]
+    assert fit_lme_single_feature(small, xs, min_participants=3)["status"] == "insufficient_data"
+    fe_small = fit_within_estimator(small, xs, min_participants=3)
+    assert fe_small["status"] == "estimate_only" and np.isfinite(fe_small["beta_within"])

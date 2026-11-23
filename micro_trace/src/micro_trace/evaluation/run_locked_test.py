@@ -40,7 +40,7 @@ from micro_trace.c1.run_c1_v2 import (
     raw_probability,
     stratum_ci_allowed,
 )
-from micro_trace.c2.lme_signatures import fit_lme_single_feature
+from micro_trace.c2.lme_signatures import fit_lme_single_feature, fit_within_estimator
 from micro_trace.c2.run_c2_v2 import KEY, _guild_features, valid_profile_ids
 from micro_trace.c3.run_c3_v2 import (
     ACCEPTANCE_GRID,
@@ -424,9 +424,10 @@ def replicate_rq2a(cohort: pd.DataFrame, species: pd.DataFrame, pathways: pd.Dat
         feats = tables[fam]
         feats.index = cohort.index
         for col in fam_spec[fam]["retained_features"]:
-            # drops zero-variance/collinear covariates itself; beta_within is estimated even when
-            # df = G - p_between < 1 at N = 13 (5.2 item 5 needs no test inference; ledger I-044)
-            r = fit_lme_single_feature(cohort, feats[col].to_numpy(), estimate_only_if_no_df=True)
+            # Within (fixed-effects) estimate of beta_within: equal to the REML Mundlak beta_within on all 486
+            # development features (max |diff| 1.4e-15) and identified at N = 13, where the full Mundlak REML is
+            # not (ledger I-044, I-046; owner decision 2026-11-23). No test inference (5.2 item 5).
+            r = fit_within_estimator(cohort, feats[col].to_numpy())
             d = fam_spec[fam]["dev"][col]
             rows.append({
                 "family": fam, "feature": col, "beta_test": r["beta_within"], "se_test": r["se_within"],
