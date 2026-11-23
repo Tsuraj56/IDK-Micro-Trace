@@ -6,7 +6,7 @@ import logging
 import argparse
 import pandas as pd
 
-from micro_trace.loading import load_yaml, load_metadata
+from micro_trace.loading import load_yaml, load_metadata, safe_json_dump
 from micro_trace.inventory import build_inventory
 from micro_trace.schema import inspect_schema
 from micro_trace.microbiome import audit_microbiome_tables
@@ -102,8 +102,7 @@ def run_pipeline(config_path: str, is_synthetic: bool = False) -> dict:
     metrics = evaluate_feasibility(
         inv_df, schema_df, id_audit_df, part_df, fc_df, tax_df, func_df, pairs_df, flow_df, split_df, all_issues
     )
-    with open(os.path.join(rep_dir, "audit_metrics.json"), "w", encoding="utf-8") as f:
-        json.dump(metrics, f, indent=2)
+    safe_json_dump(metrics, os.path.join(rep_dir, "audit_metrics.json"))
 
     # 8. Figures & Markdown Reports
     logger.info("Step 8: Generating 8 figures and Markdown reports")

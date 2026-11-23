@@ -47,18 +47,17 @@ def test_compute_directional_accuracy():
     acc = compute_directional_accuracy(delta_true, delta_pred)
     assert acc == 75.0
 
-    # Persistence baseline (all zeros): 0 matches for non-zero transitions
+    # Persistence baseline (all zeros): directional accuracy does not apply (Amendment 1 s.4.2)
     pers_pred = np.zeros_like(delta_true)
-    acc_pers = compute_directional_accuracy(delta_true, pers_pred)
-    assert acc_pers == 0.0
+    assert compute_directional_accuracy(delta_true, pers_pred) is None
 
     # Empty array
-    assert compute_directional_accuracy(np.array([]), np.array([])) == 0.0
+    assert compute_directional_accuracy(np.array([]), np.array([])) is None
 
     # Float precision noise: predictions below tol are treated as zero
     noisy_zero_pred = np.array([1e-9, -1e-9, 1e-12, -1e-15, 0.0])
     acc_noisy = compute_directional_accuracy(delta_true, noisy_zero_pred, tol=1e-6)
-    assert acc_noisy == 0.0
+    assert acc_noisy is None
 
 
 def test_compute_delta_regression_metrics_exactness():
@@ -81,6 +80,10 @@ def test_compute_delta_regression_metrics_exactness():
     assert metrics["mae_reconstructed"] == metrics["mae_delta"]
     assert metrics["rmse_reconstructed"] == metrics["rmse_delta"]
     assert 0.0 <= metrics["directional_accuracy"] <= 100.0
+
+    # Persistence (all-zero delta prediction): directional accuracy is not applicable
+    pers = compute_delta_regression_metrics(y_true, y_idx.copy(), delta_true, np.zeros_like(delta_true))
+    assert pers["directional_accuracy"] is None
 
 
 def test_regression_metrics_edge_cases():
@@ -123,7 +126,8 @@ def test_tabular_ml_models_fit_and_predict():
     y = 0.5 * X[:, 0] - 0.3 * X[:, 1] + 1.5
 
     # Elastic Net
-    en = ElasticNetBenchmark(cv=2, max_iter=500).fit(X, y)
+    groups = np.repeat([f"P{i}" for i in range(10)], 5)
+    en = ElasticNetBenchmark(max_iter=500).fit(X, y, groups)
     en_preds = en.predict(X)
     assert en_preds.shape == (50,)
     assert np.isfinite(en_preds).all()
@@ -336,7 +340,7 @@ def test_c1_delta_benchmark_preserves_untouched_test_partition(tmp_path):
     summary_clean = run_c1_delta_benchmark(
         cfg_path=cfg_file,
         arms=("M1",),
-        families=("ElasticNetCV",),
+        families=("ElasticNet",),
         evaluate_test=False,
         dev_pairs=dev_pairs,
         test_pairs=test_pairs,
@@ -346,6 +350,13 @@ def test_c1_delta_benchmark_preserves_untouched_test_partition(tmp_path):
         output_json_name="clean_summary.json",
     )
     assert summary_clean["test_partition_status"] == "untouched_held_out"
+    # persistence MAE is computed from the dev data (pooled), never hardcoded
+    expected_pers_mae = round(float(np.mean(np.abs(
+        dev_pairs["future_log10_fc_plus_1"].to_numpy() - dev_pairs["index_log10_fc_same_day"].to_numpy()
+    ))), 4)
+    assert summary_clean["persistence_baseline_mae"] == expected_pers_mae
+    pers_row = [r for r in summary_clean["summary_table"] if r["arm"] == "Persistence"][0]
+    assert pers_row["cv_directional_acc"] is None
     cv_clean = summary_clean["best_cv_model"]["cv_mae_reconstructed"]
 
     # 2. Corrupted test set
@@ -356,7 +367,7 @@ def test_c1_delta_benchmark_preserves_untouched_test_partition(tmp_path):
     summary_corrupted = run_c1_delta_benchmark(
         cfg_path=cfg_file,
         arms=("M1",),
-        families=("ElasticNetCV",),
+        families=("ElasticNet",),
         evaluate_test=False,
         dev_pairs=dev_pairs,
         test_pairs=corrupted_test,

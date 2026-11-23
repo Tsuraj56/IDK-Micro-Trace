@@ -5,7 +5,7 @@ Implements candidate model families and shared baselines (ADR-001, ADR-009, PRD 
    - B0: Training-set mean target baseline
    - B1 / Persistence: Most recent FC persistence reference (zero-delta in delta formulation)
 2. Tabular ML Families:
-   - Elastic Net (L1+L2 regularized linear model with cross-validated penalty tuning)
+   - Elastic Net (L1+L2 linear model; participant-grouped inner GridSearchCV, scaler fitted inside each split)
    - Random Forest Regressor
    - HistGradientBoosting Regressor (native missingness handling and gradient boosting)
 3. Deep Architecture (MicroTrace-Attn):
@@ -23,7 +23,6 @@ Implements candidate model families and shared baselines (ADR-001, ADR-009, PRD 
 
 from __future__ import annotations
 
-import json
 import logging
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -35,8 +34,12 @@ import pandas as pd
 from scipy.stats import spearmanr
 from sklearn.base import BaseEstimator, RegressorMixin
 from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
-from sklearn.linear_model import ElasticNetCV
+from sklearn.linear_model import ElasticNet
+from sklearn.model_selection import GridSearchCV, GroupKFold, KFold
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
+
+from micro_trace.loading import safe_json_dump
 
 
 logger = logging.getLogger("micro_trace.c1.models")
@@ -101,7 +104,7 @@ def compute_directional_accuracy(
     delta_y_true: np.ndarray,
     delta_y_pred: np.ndarray,
     tol: float = 1e-6,
-) -> float:
+) -> float | None:
     """Calculate directional accuracy percentage on non-zero transitions.
 
     Evaluates:
@@ -119,18 +122,22 @@ def compute_directional_accuracy(
 
     Returns
     -------
-    float
-        Percentage of correct directional transitions [0.0 - 100.0].
+    float | None
+        Percentage of correct directional transitions [0.0 - 100.0], or None when the metric
+        does not apply: no pairs, no non-zero true transition, or every prediction is within
+        `tol` of zero (e.g. Persistence; Amendment 1 s.4.2).
     """
     d_t = np.asarray(delta_y_true, dtype=np.float64).ravel()
     d_p = np.asarray(delta_y_pred, dtype=np.float64).ravel()
 
     if len(d_t) == 0:
-        return 0.0
+        return None
 
     nonzero_mask = np.abs(d_t) > tol
     if not np.any(nonzero_mask):
-        return 0.0
+        return None
+    if np.all(np.abs(d_p) <= tol):
+        return None
 
     t_signs = np.sign(d_t[nonzero_mask])
     p_signs = np.where(np.abs(d_p[nonzero_mask]) > tol, np.sign(d_p[nonzero_mask]), 0.0)
@@ -144,8 +151,11 @@ def compute_delta_regression_metrics(
     delta_true: np.ndarray,
     delta_pred: np.ndarray,
     tol: float = 1e-6,
-) -> dict[str, float]:
-    """Calculate combined delta and reconstructed calprotectin metrics."""
+) -> dict[str, float | None]:
+    """Calculate combined delta and reconstructed calprotectin metrics.
+
+    `directional_accuracy` is None when it does not apply (see compute_directional_accuracy).
+    """
     rec_metrics = compute_regression_metrics(y_true_reconstructed, y_pred_reconstructed)
     delta_metrics = compute_regression_metrics(delta_true, delta_pred)
     dir_acc = compute_directional_accuracy(delta_true, delta_pred, tol=tol)
@@ -162,6 +172,17 @@ def compute_delta_regression_metrics(
         "spearman_rho_delta": delta_metrics["spearman_rho"],
         "directional_accuracy": dir_acc,
     }
+
+
+def compute_persistence_mae(y_true: np.ndarray, y_index: np.ndarray) -> float:
+    """Pooled MAE of the Persistence baseline (y_hat_next = y_index) over all supplied pairs."""
+    y_t = np.asarray(y_true, dtype=np.float64).ravel()
+    y_i = np.asarray(y_index, dtype=np.float64).ravel()
+    if y_t.shape != y_i.shape:
+        raise ValueError(f"y_true and y_index shapes differ: {y_t.shape} vs {y_i.shape}")
+    if len(y_t) == 0:
+        raise ValueError("Cannot compute persistence MAE on zero pairs")
+    return float(np.mean(np.abs(y_t - y_i)))
 
 
 # ==============================================================================
@@ -225,54 +246,71 @@ class PersistenceBaseline(BaseEstimator, RegressorMixin):
 # ==============================================================================
 
 class ElasticNetBenchmark(BaseEstimator, RegressorMixin):
-    """Standardized Elastic Net regressor with cross-validated penalty tuning."""
+    """Elastic Net tuned by participant-grouped inner CV (Amendment 1 s.4.1, s.4.4).
+
+    `GridSearchCV(Pipeline([StandardScaler, ElasticNet(max_iter=5000)]))` over l1_ratio x alpha,
+    scoring negative MSE, with `GroupKFold(n_splits=min(3, n_unique_participants))` splits so the
+    scaler is refitted on the training part of every inner split. NaN features raise.
+    """
 
     def __init__(
         self,
-        l1_ratios: tuple[float, ...] = (0.1, 0.5, 0.7, 0.9, 0.99),
-        cv: int = 3,
-        n_alphas: int = 30,
-        alphas: np.ndarray | list[float] | int | None = None,
-        tol: float = 1e-3,
-        max_iter: int = 1500,
+        l1_ratios: tuple[float, ...] = (0.1, 0.5, 0.7, 0.9, 0.95, 1.0),
+        alphas: np.ndarray | list[float] = np.logspace(-4, 0, 13),
+        max_iter: int = 5000,
         random_state: int = 42,
     ) -> None:
         self.l1_ratios = l1_ratios
-        self.cv = cv
-        self.n_alphas = n_alphas
-        self.alphas = alphas if alphas is not None else n_alphas
-        self.tol = tol
+        self.alphas = alphas
         self.max_iter = max_iter
         self.random_state = random_state
-        self.scaler_: StandardScaler | None = None
-        self.model_: ElasticNetCV | None = None
 
-    def fit(self, X: np.ndarray, y: np.ndarray) -> ElasticNetBenchmark:
+    def fit(self, X: np.ndarray, y: np.ndarray, groups: np.ndarray | None = None) -> ElasticNetBenchmark:
+        if groups is None:
+            raise ValueError("ElasticNetBenchmark.fit requires participant `groups` for grouped inner CV")
         X_arr = np.asarray(X, dtype=np.float64)
         y_arr = np.asarray(y, dtype=np.float64).ravel()
+        g_arr = np.asarray(groups)
+        if not (len(X_arr) == len(y_arr) == len(g_arr)):
+            raise ValueError(f"X, y, groups length mismatch: {len(X_arr)}, {len(y_arr)}, {len(g_arr)}")
+        if not np.isfinite(X_arr).all():
+            raise ValueError("ElasticNetBenchmark received non-finite features; impute upstream (no silent zeroing)")
 
-        self.scaler_ = StandardScaler()
-        X_scaled = self.scaler_.fit_transform(X_arr)
-        X_scaled = np.nan_to_num(X_scaled, nan=0.0)
+        n_unique = len(np.unique(g_arr))
+        if n_unique >= 2:
+            splitter = GroupKFold(n_splits=min(3, n_unique))
+            self.cv_splits_ = list(splitter.split(X_arr, y_arr, g_arr))
+        else:
+            # Plan s.5.6 item 7: synthetic tests with < 2 participants only; real runs never reach this.
+            logger.warning(
+                "Grouped inner CV fallback: %d unique participant(s); using shuffled KFold (synthetic tests only)",
+                n_unique,
+            )
+            splitter = KFold(n_splits=min(3, len(X_arr)), shuffle=True, random_state=42)
+            self.cv_splits_ = list(splitter.split(X_arr, y_arr))
 
-        self.model_ = ElasticNetCV(
-            l1_ratio=list(self.l1_ratios),
-            cv=self.cv,
-            alphas=self.alphas,
-            tol=self.tol,
-            max_iter=self.max_iter,
-            random_state=self.random_state,
-            n_jobs=-1,
+        pipe = Pipeline([
+            ("scaler", StandardScaler()),
+            ("enet", ElasticNet(max_iter=self.max_iter, random_state=self.random_state)),
+        ])
+        self.search_ = GridSearchCV(
+            pipe,
+            param_grid={
+                "enet__l1_ratio": list(self.l1_ratios),
+                "enet__alpha": [float(a) for a in np.asarray(self.alphas, dtype=np.float64)],
+            },
+            scoring="neg_mean_squared_error",
+            cv=self.cv_splits_,
+            n_jobs=1,
+            refit=True,
         )
-        self.model_.fit(X_scaled, y_arr)
+        self.search_.fit(X_arr, y_arr)
         return self
 
     def predict(self, X: np.ndarray) -> np.ndarray:
-        if self.scaler_ is None or self.model_ is None:
+        if not hasattr(self, "search_"):
             raise RuntimeError("ElasticNetBenchmark must be fitted before predict()")
-        X_arr = np.asarray(X, dtype=np.float64)
-        X_scaled = np.nan_to_num(self.scaler_.transform(X_arr), nan=0.0)
-        return self.model_.predict(X_scaled)
+        return self.search_.predict(np.asarray(X, dtype=np.float64))
 
 
 class RandomForestBenchmark(BaseEstimator, RegressorMixin):
@@ -292,7 +330,7 @@ class RandomForestBenchmark(BaseEstimator, RegressorMixin):
         self.model_: RandomForestRegressor | None = None
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> RandomForestBenchmark:
-        X_arr = np.nan_to_num(np.asarray(X, dtype=np.float64), nan=0.0)
+        X_arr = np.asarray(X, dtype=np.float64)
         y_arr = np.asarray(y, dtype=np.float64).ravel()
 
         self.model_ = RandomForestRegressor(
@@ -308,7 +346,7 @@ class RandomForestBenchmark(BaseEstimator, RegressorMixin):
     def predict(self, X: np.ndarray) -> np.ndarray:
         if self.model_ is None:
             raise RuntimeError("RandomForestBenchmark must be fitted before predict()")
-        X_arr = np.nan_to_num(np.asarray(X, dtype=np.float64), nan=0.0)
+        X_arr = np.asarray(X, dtype=np.float64)
         return self.model_.predict(X_arr)
 
 
@@ -437,16 +475,24 @@ def run_c1_model_benchmark(
 
     results_records: list[dict[str, Any]] = []
 
-    # 1. Evaluate B0 (Mean Baseline)
-    mean_b0 = MeanBaseline().fit(np.zeros((len(y_dev), 1)), y_dev)
-    b0_dev_preds = mean_b0.predict(np.zeros((len(y_dev), 1)))
-    b0_cv_metrics = compute_regression_metrics(y_dev, b0_dev_preds)
+    # 1. Evaluate B0 (Mean Baseline) strictly out-of-fold: training-fold mean predicted on the held-out fold
+    b0_oof = np.full(len(y_dev), np.nan, dtype=np.float64)
+    b0_fold_maes: list[float] = []
+    for fold in range(5):
+        tr_m = (dev_pairs["cv_fold"] != fold).to_numpy()
+        va_m = (dev_pairs["cv_fold"] == fold).to_numpy()
+        b0_fold = MeanBaseline().fit(np.zeros((int(tr_m.sum()), 1)), y_dev[tr_m])
+        b0_oof[va_m] = b0_fold.predict(np.zeros((int(va_m.sum()), 1)))
+        b0_fold_maes.append(compute_regression_metrics(y_dev[va_m], b0_oof[va_m])["mae"])
+    if np.isnan(b0_oof).any():
+        raise ValueError("B0 out-of-fold predictions missing for some dev pairs; cv_fold must cover 0..4")
+    b0_cv_metrics = compute_regression_metrics(y_dev, b0_oof)
 
     b0_record = {
         "arm": "B0",
         "model_family": "MeanBaseline",
         "cv_mae_mean": b0_cv_metrics["mae"],
-        "cv_mae_std": 0.0,
+        "cv_mae_std": round(float(np.std(b0_fold_maes)), 4),
         "cv_rmse_mean": b0_cv_metrics["rmse"],
         "cv_r2_mean": b0_cv_metrics["r2"],
         "cv_spearman_rho_mean": b0_cv_metrics["spearman_rho"],
@@ -498,6 +544,7 @@ def run_c1_model_benchmark(
             y_f_val = y_dev[val_mask]
 
             fold_data.append({
+                "groups_train": dev_pairs.loc[train_mask, "participant_id"].to_numpy(),
                 "X_train": X_f_train,
                 "X_val": X_f_val,
                 "y_train": y_f_train,
@@ -520,7 +567,10 @@ def run_c1_model_benchmark(
 
                 model_cls = MODEL_FAMILIES[fam_name]
                 model = model_cls()
-                model.fit(X_f_train, y_f_train)
+                if fam_name == "ElasticNet":
+                    model.fit(X_f_train, y_f_train, f_info["groups_train"])
+                else:
+                    model.fit(X_f_train, y_f_train)
                 preds_val = model.predict(X_f_val)
 
                 f_metrics = compute_regression_metrics(y_f_val, preds_val)
@@ -557,8 +607,7 @@ def run_c1_model_benchmark(
         "summary_table": results_records,
     }
     out_json = reports_dir / "c1_model_summary.json"
-    with open(out_json, "w", encoding="utf-8") as f:
-        json.dump(summary_dict, f, indent=2)
+    safe_json_dump(summary_dict, out_json)
 
     return summary_dict
 
@@ -567,7 +616,7 @@ def run_c1_delta_benchmark(
     cfg_path: str | Path,
     arms: tuple[str, ...] = MODELING_ARMS,
     families: tuple[str, ...] = (
-        "ElasticNetCV",
+        "ElasticNet",
         "RandomForest",
         "HistGradientBoosting",
         "MicroTrace-Attn-SmoothL1",
@@ -675,7 +724,7 @@ def run_c1_delta_benchmark(
         "model_family": "PersistenceBaseline",
         "cv_mae_reconstructed": round(float(np.mean(m0_fold_rec_maes)), 4),
         "cv_mae_delta": round(float(np.mean(m0_fold_rec_maes)), 4),
-        "cv_directional_acc": 0.0,  # Persistence makes no directional call
+        "cv_directional_acc": None,  # directional accuracy does not apply to Persistence (Amendment s.4.2)
         "cv_spearman_rho_reconstructed": round(float(np.mean(m0_fold_rec_rhos)), 4),
         "cv_r2_reconstructed": round(float(np.mean(m0_fold_rec_r2s)), 4),
         "cv_rmse_reconstructed": round(float(np.mean(m0_fold_rec_rmses)), 4),
@@ -751,6 +800,7 @@ def run_c1_delta_benchmark(
                 seq_f_val = fold_pipe.build_causal_sequences(dev_pairs[val_mask], visit_store_df, omics_dict)
 
             fold_data.append({
+                "groups_train": dev_pairs.loc[train_mask, "participant_id"].to_numpy(),
                 "X_train": X_f_train,
                 "X_val": X_f_val,
                 "delta_train": delta_f_train,
@@ -771,7 +821,7 @@ def run_c1_delta_benchmark(
                 continue  # arm-gated: no sequence input outside M1_traj / M5 (Amendment s.4.5)
             fold_rec_maes: list[float] = []
             fold_delta_maes: list[float] = []
-            fold_dir_accs: list[float] = []
+            fold_dir_accs: list[float | None] = []
             fold_rec_rhos: list[float] = []
             fold_rec_r2s: list[float] = []
             fold_rec_rmses: list[float] = []
@@ -802,9 +852,9 @@ def run_c1_delta_benchmark(
                         target_mode="delta",
                     )
                     pred_delta = trainer.predict(f_info["seq_val"])
-                elif fam_name in ("ElasticNetCV", "ElasticNet"):
-                    model = ElasticNetBenchmark(cv=3, random_state=42 + fold_idx)
-                    model.fit(X_train, delta_train)
+                elif fam_name == "ElasticNet":
+                    model = ElasticNetBenchmark(random_state=42 + fold_idx)
+                    model.fit(X_train, delta_train, f_info["groups_train"])
                     pred_delta = model.predict(X_val)
                 elif fam_name == "RandomForest":
                     model = RandomForestBenchmark(n_estimators=150, max_depth=8, random_state=42 + fold_idx)
@@ -835,14 +885,16 @@ def run_c1_delta_benchmark(
             mean_rec_mae = round(float(np.mean(fold_rec_maes)), 4)
             std_rec_mae = round(float(np.std(fold_rec_maes)), 4)
             mean_delta_mae = round(float(np.mean(fold_delta_maes)), 4)
-            mean_dir_acc = round(float(np.mean(fold_dir_accs)), 2)
+            applicable_dir_accs = [d for d in fold_dir_accs if d is not None]
+            mean_dir_acc = round(float(np.mean(applicable_dir_accs)), 2) if applicable_dir_accs else None
+            dir_acc_text = "N/A" if mean_dir_acc is None else f"{mean_dir_acc:.1f}%"
             mean_r2 = round(float(np.mean(fold_rec_r2s)), 4)
             mean_rho = round(float(np.mean(fold_rec_rhos)), 4)
             mean_rmse = round(float(np.mean(fold_rec_rmses)), 4)
 
             print(
                 f"  -> Arm {arm} | {fam_name}: Reconstructed MAE = {mean_rec_mae:.4f} (+/- {std_rec_mae:.4f}) | "
-                f"Delta MAE = {mean_delta_mae:.4f} | Dir Acc = {mean_dir_acc:.1f}% | R2 = {mean_r2:.4f} | Rho = {mean_rho:.4f}",
+                f"Delta MAE = {mean_delta_mae:.4f} | Dir Acc = {dir_acc_text} | R2 = {mean_r2:.4f} | Rho = {mean_rho:.4f}",
                 flush=True,
             )
 
@@ -870,7 +922,7 @@ def run_c1_delta_benchmark(
         "benchmark_timestamp": datetime.now(timezone.utc).isoformat(),
         "target_formulation": "Delta_y = log10(FC_{t+1} + 1) - log10(FC_t + 1)",
         "reconstructed_formulation": "hat{y}_{t+1} = log10(FC_t + 1) + hat{Delta y}",
-        "persistence_baseline_mae": 0.2687,
+        "persistence_baseline_mae": round(compute_persistence_mae(y_dev_level, y_dev_idx), 4),
         "evaluated_arms": list(arms),
         "evaluated_families": list(families),
         "dev_pairs_count": len(dev_pairs),
@@ -882,8 +934,7 @@ def run_c1_delta_benchmark(
     }
 
     out_json = reports_dir / output_json_name
-    with open(out_json, "w", encoding="utf-8") as f:
-        json.dump(summary_dict, f, indent=2)
+    safe_json_dump(summary_dict, out_json)
     logger.info(f"Saved Delta benchmark summary to {out_json}")
 
     return summary_dict

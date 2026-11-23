@@ -13,7 +13,6 @@ value or feature row is written anywhere.
 
 from __future__ import annotations
 
-import json
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -23,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from micro_trace.c1.features import C1FeaturePipeline
+from micro_trace.loading import safe_json_dumps
 from micro_trace.webapp.simulator import (
     ACCEPTANCE_GRID,
     SLIDER_FEATURES,
@@ -112,7 +112,7 @@ def main() -> dict[str, Any]:
         "sklearn_version": __import__("sklearn").__version__,
         "test_partition_status": "untouched_held_out (not loaded)",
     }
-    print(json.dumps(audit, indent=2))
+    print(safe_json_dumps(audit))
 
     # ---- dev feature rows for the API ----
     X_dev = np.zeros((len(dev_df), len(names)))
@@ -130,7 +130,7 @@ def main() -> dict[str, Any]:
 
     joblib.dump({"arm": ARM, "alpha": ALPHA, "names": names, "bundles": bundles, "pairs": pairs,
                  "X_dev": X_dev, "slider_ranges": slider_ranges}, out_dir / "simulator_bundle.joblib", compress=3)
-    (out_dir / "export_audit.json").write_text(json.dumps(audit, indent=2), encoding="utf-8")
+    (out_dir / "export_audit.json").write_text(safe_json_dumps(audit), encoding="utf-8")
 
     # ---- static site data ----
     psum = pd.read_csv(reports / "feasibility" / "participant_summary.csv")
@@ -199,7 +199,7 @@ def main() -> dict[str, Any]:
         "guilds": guild_members,
         "simulator": {"arm": ARM, "sliderRanges": slider_ranges, "participants": participants},
     }
-    (web_data / "site_data.json").write_text(json.dumps(site, separators=(",", ":")), encoding="utf-8")
+    (web_data / "site_data.json").write_text(safe_json_dumps(site, indent=None, separators=(",", ":")), encoding="utf-8")
     print(f"wrote {web_data / 'site_data.json'} ({len(participants)} dev participants)")
     return audit
 

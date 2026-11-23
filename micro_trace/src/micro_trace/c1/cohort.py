@@ -14,7 +14,6 @@ from __future__ import annotations
 import argparse
 import io
 from datetime import datetime, timezone
-import json
 import os
 from pathlib import Path
 from typing import Any
@@ -23,7 +22,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from micro_trace.loading import load_yaml, resolve_project_paths, resolve_repo_path
+from micro_trace.loading import load_yaml, resolve_project_paths, resolve_repo_path, safe_json_dump
 
 REQUIRED_RAW_FILES: dict[str, str] = {
     "metadata": "metadata/hmp2_metadata_2018-08-20.csv",
@@ -1031,8 +1030,7 @@ def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> d
         n_fc_participants=int(fc_events["participant_id"].nunique()),
         n_0d_visit_participants=len(matched_0d_pids),
     )
-    with open(path_demo, "w", encoding="utf-8") as f:
-        json.dump(demo, f, indent=2, sort_keys=True, allow_nan=False)
+    safe_json_dump(demo, path_demo)
 
     c1_consecutive_0d.to_csv(path_consec_0d, index=False)
     c1_all_horizons_0d.to_csv(path_all_0d, index=False)
@@ -1158,8 +1156,7 @@ def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> d
         },
     }
 
-    with open(path_summary, "w", encoding="utf-8") as f:
-        json.dump(summary, f, indent=2)
+    safe_json_dump(summary, path_summary)
 
     return summary
 

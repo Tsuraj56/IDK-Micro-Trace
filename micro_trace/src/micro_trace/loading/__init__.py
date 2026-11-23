@@ -1,9 +1,14 @@
 """Configuration and safe data loading utilities."""
 import os
 import gzip
+import json
+import math
 from dataclasses import dataclass
+from datetime import date, datetime
 from pathlib import Path
+from typing import Any
 
+import numpy as np
 import yaml
 import pandas as pd
 
@@ -26,6 +31,51 @@ def resolve_repo_path(path: str | Path, strict: bool = True) -> Path:
     if strict and not resolved.exists():
         raise FileNotFoundError(f"Required path does not exist: {resolved} (configured as {path!s})")
     return resolved
+
+
+def to_json_safe(obj: Any) -> Any:
+    """Recursively convert `obj` to strictly JSON-serialisable Python values.
+
+    - dict keys -> str; bool / np.bool_ are matched BEFORE the int checks (True stays true).
+    - np.integer -> int; float / np.floating -> float, non-finite (nan, +/-inf) -> None.
+    - np.ndarray / tuple / list / set-free sequences -> list; datetime / pd.Timestamp -> ISO string.
+    - Path -> str. None, str pass through. Anything else raises TypeError (no silent str()).
+    """
+    if obj is None or isinstance(obj, str):
+        return obj
+    if isinstance(obj, (bool, np.bool_)):
+        return bool(obj)
+    if isinstance(obj, (int, np.integer)):
+        return int(obj)
+    if isinstance(obj, (float, np.floating)):
+        value = float(obj)
+        return value if math.isfinite(value) else None
+    if obj is pd.NaT:
+        return None
+    if isinstance(obj, (pd.Timestamp, datetime, date)):
+        return obj.isoformat()
+    if isinstance(obj, Path):
+        return str(obj)
+    if isinstance(obj, dict):
+        return {str(k): to_json_safe(v) for k, v in obj.items()}
+    if isinstance(obj, np.ndarray):
+        return [to_json_safe(v) for v in obj.tolist()]
+    if isinstance(obj, (list, tuple)):
+        return [to_json_safe(v) for v in obj]
+    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serialisable by to_json_safe")
+
+
+def safe_json_dumps(obj: Any, **kwargs: Any) -> str:
+    """Strict JSON string: to_json_safe + allow_nan=False. Defaults indent=2, sort_keys=True."""
+    options: dict[str, Any] = {"indent": 2, "sort_keys": True}
+    options.update(kwargs)
+    options["allow_nan"] = False
+    return json.dumps(to_json_safe(obj), **options)
+
+
+def safe_json_dump(obj: Any, path: str | Path, **kwargs: Any) -> None:
+    """Write `obj` to `path` as strict JSON (UTF-8), see safe_json_dumps for options."""
+    Path(path).write_text(safe_json_dumps(obj, **kwargs), encoding="utf-8")
 
 
 @dataclass(frozen=True)

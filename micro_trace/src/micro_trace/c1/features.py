@@ -21,7 +21,6 @@ import argparse
 import copy
 from datetime import datetime, timezone
 import gzip
-import json
 import os
 from pathlib import Path
 from typing import Any
@@ -42,7 +41,7 @@ from micro_trace.c1.cohort import (
     parse_categorical_series,
     select_primary_mgx_samples,
 )
-from micro_trace.loading import load_yaml, resolve_project_paths, resolve_repo_path
+from micro_trace.loading import load_yaml, resolve_project_paths, resolve_repo_path, safe_json_dump
 
 # Curated guild definitions live in micro_trace/configs/guilds_v2.yaml (Protocol Amendment 1 s.7,
 # ADR-017); nothing about guild membership is hardcoded in this module.
@@ -1877,8 +1876,7 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
     }
 
     audit_json_path = reports_dir / "c1_feature_audit.json"
-    with open(audit_json_path, "w", encoding="utf-8") as f:
-        json.dump(audit_summary, f, indent=2)
+    safe_json_dump(audit_summary, audit_json_path)
 
     return audit_summary
 
