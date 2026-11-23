@@ -424,7 +424,9 @@ def replicate_rq2a(cohort: pd.DataFrame, species: pd.DataFrame, pathways: pd.Dat
         feats = tables[fam]
         feats.index = cohort.index
         for col in fam_spec[fam]["retained_features"]:
-            r = fit_lme_single_feature(cohort, feats[col].to_numpy())  # drops zero-variance/collinear covariates itself
+            # drops zero-variance/collinear covariates itself; beta_within is estimated even when
+            # df = G - p_between < 1 at N = 13 (5.2 item 5 needs no test inference; ledger I-044)
+            r = fit_lme_single_feature(cohort, feats[col].to_numpy(), estimate_only_if_no_df=True)
             d = fam_spec[fam]["dev"][col]
             rows.append({
                 "family": fam, "feature": col, "beta_test": r["beta_within"], "se_test": r["se_within"],

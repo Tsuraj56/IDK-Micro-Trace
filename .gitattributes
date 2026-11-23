@@ -4,3 +4,4 @@ micro_trace/reports/freeze/** -text
 *.gz binary
 *.xlsx binary
 micro_trace/reports/freeze_post_hoc/** -text
+micro_trace/reports/freeze_post_hoc_2/** -text

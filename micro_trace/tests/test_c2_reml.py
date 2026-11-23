@@ -410,3 +410,30 @@ def test_real_ibd_dev_parity_with_statsmodels():
     if os.environ.get("MT_WRITE_EVIDENCE") == "1":
         EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
         table.to_csv(EVIDENCE_DIR / "parity_real.csv", index=False)
+
+
+def test_estimate_only_when_no_degrees_of_freedom():
+    """Post-freeze fix (ledger I-044): with df = G - p_between < 1 the default refuses to fit, while
+    estimate_only_if_no_df returns beta_within (same REML estimate) with t/p/CI left NaN."""
+    from micro_trace.c2.lme_signatures import fit_lme_single_feature
+    rng = np.random.default_rng(7)
+    n_p, n_v = 6, 6
+    pid = np.repeat([f"P{i}" for i in range(n_p)], n_v)
+    df = pd.DataFrame({
+        "participant_id": pid,
+        "log_read_depth": rng.normal(7, 0.3, n_p * n_v),
+        "antibiotics": rng.integers(0, 2, n_p * n_v).astype(float),
+        "immunosuppressants": rng.integers(0, 2, n_p * n_v).astype(float),
+        "consent_age": np.repeat(rng.normal(30, 8, n_p), n_v),
+        "sex_male": np.repeat([0.0, 1.0, 0.0, 1.0, 1.0, 0.0], n_v),
+        "diagnosis": np.repeat(["CD", "UC", "CD", "UC", "CD", "UC"], n_v),
+        "site_name": np.repeat(["A", "B", "C", "A", "B", "C"], n_v),
+    })
+    x = rng.normal(size=n_p * n_v)
+    df["target_fc_log10"] = 2.0 - 0.3 * x + rng.normal(0, 0.2, n_p * n_v)
+    default = fit_lme_single_feature(df, x, min_participants=3)
+    assert default["status"] == "insufficient_data"
+    est = fit_lme_single_feature(df, x, min_participants=3, estimate_only_if_no_df=True)
+    assert est["status"] == "estimate_only" and est["df_t"] < 1
+    assert np.isfinite(est["beta_within"]) and np.isfinite(est["se_within"]) and est["beta_within"] < 0
+    assert np.isnan(est["p_within"]) and np.isnan(est["t_within"]) and np.isnan(est["ci_low"])

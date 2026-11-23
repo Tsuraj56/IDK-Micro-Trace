@@ -450,8 +450,14 @@ def fit_lme_single_feature(
     categorical: tuple[str, ...] = ("diagnosis", "site_name"),
     min_obs: int = 15,
     min_participants: int = 5,
+    estimate_only_if_no_df: bool = False,
 ) -> dict[str, Any]:
     """RQ2a fit: outcome ~ Mundlak(feature, covariates) + (1 | participant), exact profile REML.
+
+    `estimate_only_if_no_df=True` is used only by the Phase 6 C2 one-shot replication (Amendment 5.2 item 5,
+    which needs beta_within for sign concordance and correlation and no test-set inference): when
+    df = G - p_between < 1 but the REML fit itself is identified, beta_within/SE are still estimated and
+    t, p and CI stay NaN with status "estimate_only" (post-freeze fix, ledger I-044).
 
     Inference on `x_within` (standardised by the pooled within-participant SD) is Wald-t with
     df = G - p_between (Amendment 1 section 5.1). Rows with a missing outcome or feature are
@@ -476,7 +482,8 @@ def fit_lme_single_feature(
         work, "_x", group_col, time_varying, time_invariant_numeric, categorical
     )
     df_t = info["G"] - info["p_between"]
-    if df_t < 1 or n_obs - X.shape[1] < 1:
+    no_df = df_t < 1
+    if n_obs - X.shape[1] < 1 or (no_df and not estimate_only_if_no_df):
         return _nan_result(n_obs, n_groups, "insufficient_data", "non_positive_degrees_of_freedom")
 
     fit = fit_reml_random_intercept(X, work["_y"].to_numpy(dtype=float), work[group_col].to_numpy())
@@ -492,6 +499,16 @@ def fit_lme_single_feature(
     iw = names.index("x_within")
     beta = float(fit["beta"][iw])
     se = float(np.sqrt(fit["cov_beta"][iw, iw]))
+    if no_df:  # estimate_only_if_no_df: point estimate without Wald-t inference
+        out = _nan_result(n_obs, n_groups, "estimate_only", "non_positive_degrees_of_freedom")
+        out.update({
+            "beta": beta, "se": se, "beta_within": beta, "se_within": se, "converged": True,
+            "direction": "positive" if beta > 0 else ("negative" if beta < 0 else "neutral"),
+            "beta_between": float(fit["beta"][names.index("x_between")]), "boundary": bool(fit["boundary"]),
+            "gamma": float(fit["gamma"]), "p_between": int(info["p_between"]), "dropped_columns": dropped_txt,
+            "df_t": float(df_t),
+        })
+        return out
     t_stat = beta / se
     p_val = float(2.0 * stats.t.sf(abs(t_stat), df=df_t))
     t_crit = float(stats.t.ppf(0.975, df=df_t))
