@@ -185,6 +185,14 @@ def compute_persistence_mae(y_true: np.ndarray, y_index: np.ndarray) -> float:
     return float(np.mean(np.abs(y_t - y_i)))
 
 
+def load_cached_visit_store(processed_dir: str | Path) -> pd.DataFrame:
+    """Load the cached causal visit trajectory store (`visit_trajectory_store.csv.gz`); it must exist."""
+    store_path = Path(processed_dir) / "visit_trajectory_store.csv.gz"
+    if not store_path.is_file():
+        raise FileNotFoundError(f"Cached visit trajectory store not found: {store_path}")
+    return pd.read_csv(store_path, low_memory=False)
+
+
 # ==============================================================================
 # 2. Baseline Regressors
 # ==============================================================================

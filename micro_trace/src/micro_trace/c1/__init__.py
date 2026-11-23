@@ -33,6 +33,15 @@ if TYPE_CHECKING:
     )
 
 
+_RUN_V2_EXPORTS = (
+    "load_dev_pairs",
+    "run_nested_arm",
+    "participant_cluster_bootstrap",
+    "holm_adjust",
+    "select_final_model",
+)
+
+
 def __getattr__(name: str):
     if name in ("build_c1_cohorts", "create_participant_split_80_20", "verify_raw_mgx_files"):
         from micro_trace.c1 import cohort
@@ -62,6 +71,9 @@ def __getattr__(name: str):
     if name in ("ContinuousTimeEmbedding", "MicroTraceAttn", "MicroTraceAttnTrainer"):
         from micro_trace.c1 import neural
         return getattr(neural, name)
+    if name in _RUN_V2_EXPORTS:
+        from micro_trace.c1 import run_c1_v2
+        return getattr(run_c1_v2, name)
     raise AttributeError(f"module '{__name__}' has no attribute '{name}'")
 
 
@@ -86,4 +98,5 @@ __all__ = [
     "MicroTraceAttnTrainer",
     "run_c1_model_benchmark",
     "run_c1_delta_benchmark",
+    *_RUN_V2_EXPORTS,
 ]

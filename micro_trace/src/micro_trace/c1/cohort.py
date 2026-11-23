@@ -395,6 +395,24 @@ def build_categorical_parse_audit(
     return pd.DataFrame(rows, columns=CATEGORICAL_AUDIT_COLUMNS)
 
 
+FC_DUAL_COLUMN_TOLERANCE = 1e-3  # ug/g; observed max |fecalcal - fecalcal_ng_ml| is 9.7e-05 (ledger I-031)
+
+
+def combine_fc_columns(primary: pd.Series, secondary: pd.Series) -> pd.Series:
+    """Combine the two FC columns (primary first). Raise if any row holds both and they differ > 1e-3."""
+    p = pd.to_numeric(primary, errors="coerce")
+    q = pd.to_numeric(secondary, errors="coerce")
+    both = p.notna() & q.notna()
+    if both.any():
+        diff = (p[both] - q[both]).abs()
+        if (diff > FC_DUAL_COLUMN_TOLERANCE).any():
+            raise ValueError(
+                f"{int((diff > FC_DUAL_COLUMN_TOLERANCE).sum())} events have both FC columns with "
+                f"|difference| > {FC_DUAL_COLUMN_TOLERANCE} (max {float(diff.max()):.6g}); refusing to combine"
+            )
+    return p.combine_first(q)
+
+
 def select_primary_mgx_samples(meta_df: pd.DataFrame, schema_cfg: dict[str, Any]) -> dict[Any, str]:
     """Map collection_event_id -> primary metagenomic sample ID (single source for the whole build).
 
@@ -753,9 +771,7 @@ def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> d
     fc1_col = schema_cfg["outcomes"]["fc_primary"]
     fc2_col = schema_cfg["outcomes"]["fc_secondary"]
 
-    meta_df["fc_combined"] = pd.to_numeric(meta_df[fc1_col], errors="coerce").combine_first(
-        pd.to_numeric(meta_df[fc2_col], errors="coerce")
-    )
+    meta_df["fc_combined"] = combine_fc_columns(meta_df[fc1_col], meta_df[fc2_col])
     meta_df["dt_parsed"] = pd.to_datetime(meta_df[date_col], errors="coerce")
 
     # Extract event-level clinical covariates
