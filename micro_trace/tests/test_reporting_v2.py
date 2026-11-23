@@ -490,3 +490,18 @@ def test_flow_inconsistency_raises(reports, tmp_path):
     (reports / "c1/cohort_demographics_and_flow.json").write_text(json.dumps(f))
     with pytest.raises(bma.InputContractError):
         _build(reports, tmp_path / "ms")
+
+
+def test_cohort_facts_counts_and_floor():
+    from micro_trace.reporting.cohort_facts import compute_cohort_facts
+    store = pd.DataFrame({
+        "participant_id": ["A", "A", "B", "C", "C"],
+        "diagnosis": ["CD", "CD", "UC", "nonIBD", "nonIBD"],
+        "fc_value": [10.0, 300.0, None, 15.0, 40.0],
+    })
+    audit = pd.DataFrame({"participant_id": ["A", "B", "C"], "partition": ["dev", "dev", "test"]})
+    f = compute_cohort_facts(store, audit, pd.Index(["s1", "s2"]))
+    assert f["participants"] == 3 and f["participants_by_diagnosis"] == {"CD": 1, "UC": 1, "nonIBD": 1}
+    assert f["mgx_samples"] == 2 and f["test_participants_excluded"] == 1
+    assert f["non_test"] == {"participants": 2, "participants_with_fc": 1, "fc_events": 2,
+                             "fc_events_le_15_ug_g": 1, "fc_max_ug_g": 300.0}

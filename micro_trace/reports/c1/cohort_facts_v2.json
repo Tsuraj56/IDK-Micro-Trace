@@ -1,0 +1,17 @@
+{
+  "mgx_samples": 1638,
+  "non_test": {
+    "fc_events": 529,
+    "fc_events_le_15_ug_g": 90,
+    "fc_max_ug_g": 493.7,
+    "participants": 113,
+    "participants_with_fc": 80
+  },
+  "participants": 131,
+  "participants_by_diagnosis": {
+    "CD": 66,
+    "UC": 38,
+    "nonIBD": 27
+  },
+  "test_participants_excluded": 18
+}
