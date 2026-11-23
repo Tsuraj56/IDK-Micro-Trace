@@ -1,4 +1,4 @@
-"""Unit and leakage tests for Phase P3 (C3: Cross-Conformal CV+ & Selective Abstention)."""
+"""Unit and leakage tests for Phase P3 (C3: OOF Cross-Conformal & Selective Abstention)."""
 
 from __future__ import annotations
 
@@ -98,10 +98,10 @@ def test_evaluate_uncertainty_systems_cv_u0_to_u3_and_subgroups():
 
     assert len(oof) == 160
     # U0 has constant width per fold; U2 has adaptive patient-specific width (std > 0)
-    assert sys_sum["U2_locally_weighted_cv_plus"]["width_std"] > 0.01
+    assert sys_sum["U2_locally_weighted_oof_conformal"]["width_std"] > 0.01
     # Coverage should be reasonably close to 90% nominal on synthetic data
     assert 0.80 <= sys_sum["U0_homoscedastic_conformal"]["coverage"] <= 0.99
-    assert 0.80 <= sys_sum["U2_locally_weighted_cv_plus"]["coverage"] <= 0.99
+    assert 0.80 <= sys_sum["U2_locally_weighted_oof_conformal"]["coverage"] <= 0.99
 
     # Risk-coverage curve: acceptance decreases monotonically
     assert len(rc) == 6
@@ -143,5 +143,5 @@ def test_u2_no_undercoverage_in_high_dimensions():
         )
 
     res = evaluate_uncertainty_systems_cv(fold_data, alpha=0.10, seed=42)
-    u2_cov = res["system_summary"]["U2_locally_weighted_cv_plus"]["coverage"]
+    u2_cov = res["system_summary"]["U2_locally_weighted_oof_conformal"]["coverage"]
     assert u2_cov >= 0.85, f"U2 under-covered in p > n regime: {u2_cov:.3f}"

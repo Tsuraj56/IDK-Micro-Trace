@@ -1,10 +1,10 @@
 """Phase P3 (C3) Uncertainty Calibration & Selective Abstention.
 
 Implements:
-  - U0: Homoscedastic Cross-Conformal intervals around point predictor
-  - U1: Quantile Regression intervals (HistGradientBoosting quantile 0.05 / 0.95)
-  - U2: 5-fold Participant-Grouped Cross-Conformal (CV+) with locally-weighted
-        residuals r_i = |y_i - y_hat_i| / sigma_hat(x_i)
+  - U0: Homoscedastic participant-grouped OOF cross-conformal intervals (1/m_p-weighted quantile)
+  - U1: Uncalibrated quantile regression (HistGradientBoosting 0.05 / 0.50 / 0.95), diagnostic only
+  - U2: participant-grouped OOF cross-conformal with locally-weighted residuals
+        r_i = |y_i - y_hat_i| / sigma_hat(x_i) (1/m_p-weighted quantile; cross-fitted Ridge scale model)
   - U3: Selective Abstention (Accept_i = 1 if width_i <= tau) with train-fold-only
         tau calibration and Risk-Coverage curves
   - Subgroup Calibration Audit across diagnosis, FC range, and forecast horizon
@@ -17,10 +17,13 @@ from typing import Any
 
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
-from sklearn.linear_model import ElasticNetCV, RidgeCV
+from sklearn.base import clone
+from sklearn.ensemble import HistGradientBoostingRegressor
+from sklearn.exceptions import ConvergenceWarning
+from sklearn.linear_model import ElasticNet, Ridge
 from sklearn.metrics import mean_absolute_error, mean_squared_error
-from sklearn.model_selection import GroupKFold
+from sklearn.model_selection import GridSearchCV, GroupKFold, KFold
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
 
@@ -89,6 +92,82 @@ def compute_interval_metrics(
     }
 
 
+def participant_weighted_left_quantile(
+    values: np.ndarray,
+    participant_ids: np.ndarray,
+    level: float,
+) -> float:
+    """Left-continuous 1/m_p-weighted empirical quantile (no +1 conformal bump).
+
+    Each participant gets total weight 1/G split equally over that participant's values; returns the
+    smallest value whose cumulative weight reaches ``level`` (the largest value if none does).
+    """
+    v = np.asarray(values, dtype=float)
+    pids = np.asarray(participant_ids)
+    if len(v) == 0 or not np.all(np.isfinite(v)):
+        raise ValueError("Weighted quantile needs a non-empty, finite value array.")
+    unique_pids, inverse, counts = np.unique(pids, return_inverse=True, return_counts=True)
+    weights = 1.0 / (len(unique_pids) * counts[inverse])
+    order = np.argsort(v, kind="stable")
+    cdf = np.cumsum(weights[order])
+    cdf = cdf / cdf[-1]
+    idx = int(np.searchsorted(cdf, level - 1e-12, side="left"))
+    return float(v[order][min(idx, len(v) - 1)])
+
+
+def _inner_cv(groups: np.ndarray):
+    """Grouped CV for tuning: GroupKFold(min(3, n_unique)); KFold only when < 2 participants."""
+    n_unique = len(np.unique(groups))
+    if n_unique >= 2:
+        return GroupKFold(n_splits=min(3, n_unique))
+    if len(groups) < 2:
+        raise ValueError("Need at least 2 training rows to tune a model.")
+    return KFold(n_splits=min(3, len(groups)))
+
+
+def _base_search(seed: int) -> GridSearchCV:
+    """Default tabular base model: scaler inside the pipeline so it is refit in every inner split."""
+    return GridSearchCV(
+        Pipeline([("scaler", StandardScaler()), ("enet", ElasticNet(max_iter=5000, random_state=seed))]),
+        param_grid={
+            "enet__l1_ratio": [0.1, 0.5, 0.7, 0.9, 0.95, 1.0],
+            "enet__alpha": np.logspace(-4, 0, 13),
+        },
+        scoring="neg_mean_squared_error",
+        cv=None,  # set per call from the participant groups
+    )
+
+
+def _scale_search() -> GridSearchCV:
+    """Residual-scale model (Amendment 1 section 6.2): standardised Ridge on log1p(|e|)."""
+    return GridSearchCV(
+        Pipeline([("scaler", StandardScaler()), ("ridge", Ridge())]),
+        param_grid={"ridge__alpha": np.logspace(-2, 3, 12)},
+        scoring="neg_mean_squared_error",
+        cv=None,  # set per call from the participant groups
+    )
+
+
+def _fit_grouped(search: GridSearchCV, X: np.ndarray, y: np.ndarray, groups: np.ndarray) -> GridSearchCV:
+    """Fit a cloned GridSearchCV with participant-grouped inner CV."""
+    s = clone(search).set_params(cv=_inner_cv(groups))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", category=ConvergenceWarning)
+        s.fit(X, y, groups=groups)
+    return s
+
+
+def _crossfit_partition(groups: np.ndarray, seed: int) -> np.ndarray:
+    """Deterministic participant-shuffled 3-fold assignment (second partition, rng seed + 1)."""
+    uniq = np.unique(groups)
+    if len(uniq) < 2:
+        raise ValueError("Cross-fitting needs at least 2 participants.")
+    n_folds = min(3, len(uniq))
+    shuffled = np.random.default_rng(seed + 1).permutation(uniq)
+    pid_fold = {pid: i % n_folds for i, pid in enumerate(shuffled)}
+    return np.array([pid_fold[g] for g in groups], dtype=int)
+
+
 def _fit_base_point_and_sigma(
     X_tr: np.ndarray,
     y_tr: np.ndarray,
@@ -96,68 +175,55 @@ def _fit_base_point_and_sigma(
     X_va: np.ndarray,
     seed: int = 42,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Fit base point predictor and locally-weighted uncertainty scaler sigma_hat(x) strictly on train."""
-    scaler = StandardScaler()
-    X_tr_s = scaler.fit_transform(X_tr)
-    X_va_s = scaler.transform(X_va)
+    """Fit the default tabular base model and residual-scale model sigma_hat(x) strictly on training data.
 
-    # Base point predictor: ElasticNetCV (strongest tabular family in C1)
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore")
-        base = ElasticNetCV(l1_ratio=[0.1, 0.5, 0.9], cv=4, random_state=seed, max_iter=3000, tol=1e-3)
-        base.fit(X_tr_s, y_tr)
+    Returns (oof_tr_pred, y_hat_va, sigma_tr, sigma_va).
+    Every scaler lives inside a Pipeline so it is fit on the inner-training part only.
+    sigma_tr comes from a participant-shuffled 3-fold cross-fitted Ridge (second partition, rng seed + 1);
+    sigma_va from the Ridge refit on all training residuals; sigma_floor = max(0.05, 5th percentile of the
+    in-sample-fitted full-Ridge training predictions), computed on training data only.
+    """
+    X_tr = np.asarray(X_tr, dtype=float)
+    X_va = np.asarray(X_va, dtype=float)
+    y_tr = np.asarray(y_tr, dtype=float)
+    p_tr = np.asarray(p_tr)
+    if not (np.all(np.isfinite(X_tr)) and np.all(np.isfinite(X_va)) and np.all(np.isfinite(y_tr))):
+        raise ValueError("Non-finite values in conformal inputs; impute upstream, not here.")
 
-    # Inner-CV OOF residuals on training set to fit conformal quantile & sigma_hat(x) without leakage
-    n_unique_p = len(np.unique(p_tr))
-    n_inner = min(4, max(2, n_unique_p))
-    gkf = GroupKFold(n_splits=n_inner)
+    base = _fit_grouped(_base_search(seed), X_tr, y_tr, p_tr)
+    y_hat_va = base.predict(X_va)
+
+    n_unique = len(np.unique(p_tr))
+    if n_unique < 2:
+        raise ValueError("OOF residuals need at least 2 training participants.")
+
+    # Base inner OOF residuals: GroupKFold(3) partition; each inner model is the same grouped search.
     oof_tr_pred = np.zeros(len(y_tr), dtype=float)
-    oof_tr_rf_std = np.zeros(len(y_tr), dtype=float)
+    for in_tr, in_cal in GroupKFold(n_splits=min(3, n_unique)).split(X_tr, y_tr, groups=p_tr):
+        m_in = _fit_grouped(_base_search(seed), X_tr[in_tr], y_tr[in_tr], p_tr[in_tr])
+        oof_tr_pred[in_cal] = m_in.predict(X_tr[in_cal])
 
-    for in_tr, in_cal in gkf.split(X_tr_s, y_tr, groups=p_tr):
-        with warnings.catch_warnings():
-            warnings.simplefilter("ignore")
-            m_in = ElasticNetCV(l1_ratio=[0.1, 0.5, 0.9], cv=3, random_state=seed, max_iter=2000, tol=1e-3)
-            m_in.fit(X_tr_s[in_tr], y_tr[in_tr])
-            oof_tr_pred[in_cal] = m_in.predict(X_tr_s[in_cal])
+    log_abs_res = np.log1p(np.abs(y_tr - oof_tr_pred))
 
-        rf_in = RandomForestRegressor(
-            n_estimators=100, max_depth=8, min_samples_leaf=5, random_state=seed, n_jobs=-1
-        )
-        rf_in.fit(X_tr_s[in_tr], y_tr[in_tr])
-        tree_preds = np.array([t.predict(X_tr_s[in_cal]) for t in rf_in.estimators_])
-        oof_tr_rf_std[in_cal] = np.std(tree_preds, axis=0)
+    # Cross-fitted sigma_hat for the training residuals (second, shuffled participant partition).
+    part = _crossfit_partition(p_tr, seed)
+    pred_cf = np.zeros(len(y_tr), dtype=float)
+    for k in np.unique(part):
+        tr_idx = np.flatnonzero(part != k)
+        ho_idx = np.flatnonzero(part == k)
+        m_k = _fit_grouped(_scale_search(), X_tr[tr_idx], log_abs_res[tr_idx], p_tr[tr_idx])
+        pred_cf[ho_idx] = m_k.predict(X_tr[ho_idx])
 
-    # Fit full-train RF for validation tree-spread std
-    rf_full = RandomForestRegressor(
-        n_estimators=100, max_depth=8, min_samples_leaf=5, random_state=seed, n_jobs=-1
-    )
-    rf_full.fit(X_tr_s, y_tr)
-    va_tree_preds = np.array([t.predict(X_va_s) for t in rf_full.estimators_])
-    va_rf_std = np.std(va_tree_preds, axis=0)
+    scale_full = _fit_grouped(_scale_search(), X_tr, log_abs_res, p_tr)
+    sigma_in = np.expm1(np.clip(scale_full.predict(X_tr), 0.0, 10.0))
+    sigma_floor = max(0.05, float(np.percentile(sigma_in, 5)))
 
-    # Auxiliary residual predictor on |y_tr - oof_tr_pred| (strictly OOF for sigma_tr)
-    abs_res_tr = np.abs(y_tr - oof_tr_pred)
-    log_abs_res_tr = np.log1p(abs_res_tr)
-    oof_tr_res_hat = np.zeros(len(y_tr), dtype=float)
-    for in_tr, in_cal in gkf.split(X_tr_s, y_tr, groups=p_tr):
-        res_in = RidgeCV(alphas=np.logspace(-2, 3, 12))
-        res_in.fit(X_tr_s[in_tr], log_abs_res_tr[in_tr])
-        oof_tr_res_hat[in_cal] = np.expm1(np.clip(res_in.predict(X_tr_s[in_cal]), 0.0, 3.0))
-
-    res_reg = RidgeCV(alphas=np.logspace(-2, 3, 12))
-    res_reg.fit(X_tr_s, log_abs_res_tr)
-    va_res_hat = np.expm1(np.clip(res_reg.predict(X_va_s), 0.0, 3.0))
-
-    # Combine RF tree spread + OOF residual magnitude predictor, floored at sigma_min
-    sigma_tr = 0.5 * oof_tr_rf_std + 0.5 * oof_tr_res_hat
-    sigma_va = 0.5 * va_rf_std + 0.5 * va_res_hat
-    sigma_floor = max(0.05, float(np.percentile(sigma_tr, 5)))
-    sigma_tr = np.maximum(sigma_tr, sigma_floor)
-    sigma_va = np.maximum(sigma_va, sigma_floor)
-
-    y_hat_va = base.predict(X_va_s)
+    sigma_tr = np.maximum(np.expm1(np.clip(pred_cf, 0.0, 10.0)), sigma_floor)
+    sigma_va = np.maximum(np.expm1(np.clip(scale_full.predict(X_va), 0.0, 10.0)), sigma_floor)
     return oof_tr_pred, y_hat_va, sigma_tr, sigma_va
+
+
+_META_COLS = ("diagnosis", "index_fc_same_day", "future_fc", "elapsed_days", "consent_age", "site_name")
 
 
 def evaluate_uncertainty_systems_cv(
@@ -166,13 +232,13 @@ def evaluate_uncertainty_systems_cv(
     acceptance_grid: tuple[float, ...] = (1.0, 0.9, 0.8, 0.7, 0.6, 0.5),
     seed: int = 42,
 ) -> dict[str, Any]:
-    """Evaluate U0, U1, U2, and U3 across 5 participant-grouped CV folds.
+    """Evaluate U0, U1, U2, and U3 across participant-grouped outer folds (OOF cross-conformal).
 
     Each element of fold_data must contain:
       - fold: int
       - X_tr, y_tr, p_tr
       - X_va, y_va, p_va
-      - meta_va: DataFrame with optional columns ['diagnosis', 'index_fc_same_day', 'future_fc', 'elapsed_days']
+      - meta_va: DataFrame with optional columns ['diagnosis', 'index_fc_same_day', 'future_fc', 'elapsed_days', 'consent_age', 'site_name']
     """
     oof_rows = []
     tau_records: dict[float, list[float]] = {acc: [] for acc in acceptance_grid}
@@ -193,8 +259,7 @@ def evaluate_uncertainty_systems_cv(
 
         # U0: Homoscedastic conformal
         abs_res_tr = np.abs(y_tr - oof_tr_pred)
-        q_u0 = conformal_quantile(abs_res_tr, alpha=alpha)
-        q_u0_cluster = participant_cluster_conformal_quantile(abs_res_tr, p_tr, alpha=alpha)
+        q_u0 = participant_cluster_conformal_quantile(abs_res_tr, p_tr, alpha=alpha)
         u0_lo = y_hat_va - q_u0
         u0_hi = y_hat_va + q_u0
 
@@ -215,18 +280,23 @@ def evaluate_uncertainty_systems_cv(
         u1_mid = q_mid_m.predict(X_va)
         u1_hi = np.maximum(u1_lo + 1e-4, q_hi_m.predict(X_va))
 
-        # U2: Locally-Weighted Cross-Conformal (CV+)
+        # U2: locally weighted participant-grouped OOF cross-conformal
         norm_res_tr = abs_res_tr / sigma_tr
-        q_u2 = conformal_quantile(norm_res_tr, alpha=alpha)
-        q_u2_cluster = participant_cluster_conformal_quantile(norm_res_tr, p_tr, alpha=alpha)
+        q_u2 = participant_cluster_conformal_quantile(norm_res_tr, p_tr, alpha=alpha)
+        q_u2_unweighted = conformal_quantile(norm_res_tr, alpha=alpha)  # diagnostic only
         u2_half = q_u2 * sigma_va
         u2_lo = y_hat_va - u2_half
         u2_hi = y_hat_va + u2_half
 
         # U3: Train-fold-only tau calibration for each target acceptance rate
         tr_widths_u2 = 2.0 * q_u2 * sigma_tr
+        # inf stays internal so `width <= tau` is safe; converted to None only in the summary below.
         fold_taus = {
-            acc: (float("inf") if acc >= 1.0 else float(np.quantile(tr_widths_u2, acc)))
+            acc: (
+                float("inf")
+                if acc >= 1.0
+                else participant_weighted_left_quantile(tr_widths_u2, p_tr, acc)
+            )
             for acc in acceptance_grid
         }
         for acc, tau_val in fold_taus.items():
@@ -242,7 +312,6 @@ def evaluate_uncertainty_systems_cv(
                 "u0_lo": float(u0_lo[i]),
                 "u0_hi": float(u0_hi[i]),
                 "u0_width": float(u0_hi[i] - u0_lo[i]),
-                "u0_cluster_width": float(2.0 * q_u0_cluster),
                 "u1_pred": float(u1_mid[i]),
                 "u1_lo": float(u1_lo[i]),
                 "u1_hi": float(u1_hi[i]),
@@ -250,13 +319,13 @@ def evaluate_uncertainty_systems_cv(
                 "u2_lo": float(u2_lo[i]),
                 "u2_hi": float(u2_hi[i]),
                 "u2_width": float(u2_hi[i] - u2_lo[i]),
-                "u2_cluster_lo": float(y_hat_va[i] - q_u2_cluster * sigma_va[i]),
-                "u2_cluster_hi": float(y_hat_va[i] + q_u2_cluster * sigma_va[i]),
+                "u2_unweighted_lo": float(y_hat_va[i] - q_u2_unweighted * sigma_va[i]),
+                "u2_unweighted_hi": float(y_hat_va[i] + q_u2_unweighted * sigma_va[i]),
             }
             for acc in acceptance_grid:
                 row[f"u3_accept_{int(round(acc * 100))}"] = int((u2_hi[i] - u2_lo[i]) <= fold_taus[acc])
             if meta_va is not None and i < len(meta_va):
-                for col in ["diagnosis", "index_fc_same_day", "future_fc", "elapsed_days"]:
+                for col in _META_COLS:
                     if col in meta_va.columns:
                         row[col] = meta_va.iloc[i][col]
             oof_rows.append(row)
@@ -270,11 +339,11 @@ def evaluate_uncertainty_systems_cv(
         "U1_quantile_regression": compute_interval_metrics(
             oof_df["y_true"], oof_df["u1_pred"], oof_df["u1_lo"], oof_df["u1_hi"]
         ),
-        "U2_locally_weighted_cv_plus": compute_interval_metrics(
+        "U2_locally_weighted_oof_conformal": compute_interval_metrics(
             oof_df["y_true"], oof_df["y_pred_base"], oof_df["u2_lo"], oof_df["u2_hi"]
         ),
-        "U2_cluster_weighted_sensitivity": compute_interval_metrics(
-            oof_df["y_true"], oof_df["y_pred_base"], oof_df["u2_cluster_lo"], oof_df["u2_cluster_hi"]
+        "U2_unweighted_diagnostic": compute_interval_metrics(
+            oof_df["y_true"], oof_df["y_pred_base"], oof_df["u2_unweighted_lo"], oof_df["u2_unweighted_hi"]
         ),
     }
 
@@ -289,10 +358,14 @@ def evaluate_uncertainty_systems_cv(
         m["target_acceptance"] = float(acc)
         m["observed_acceptance"] = float(len(accepted) / len(oof_df)) if len(oof_df) > 0 else 0.0
         finite_taus = [t for t in tau_records[acc] if np.isfinite(t)]
-        m["mean_train_tau"] = float(np.mean(finite_taus)) if finite_taus else float("inf")
+        m["mean_train_tau"] = float(np.mean(finite_taus)) if finite_taus else None
         risk_cov_rows.append(m)
 
     risk_cov_df = pd.DataFrame(risk_cov_rows)
+    # Keep None (not NaN) for all-infinite tau lists: object dtype preserves it.
+    risk_cov_df["mean_train_tau"] = risk_cov_df["mean_train_tau"].astype(object).where(
+        risk_cov_df["mean_train_tau"].notna(), None
+    )
     subgroup_df = compute_subgroup_calibration_audit(oof_df)
 
     return {
