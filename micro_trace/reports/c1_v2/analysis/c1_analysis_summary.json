@@ -1,0 +1,105 @@
+{
+  "B": 2000,
+  "cd_montreal_participants": {
+    "cd_colonic_involving": 22,
+    "cd_ileal_only": 8,
+    "cd_missing": 4,
+    "uc_participants_not_applicable": 22
+  },
+  "confirmatory_wins": {
+    "all": {
+      "M1 vs LAD_AR1": false,
+      "M1 vs LAD_AR1_horizon": false,
+      "M2 vs M1": false,
+      "M3 vs M1": false,
+      "M4 vs M1": false,
+      "M5 vs M1_traj": false
+    },
+    "lloq": {
+      "M1 vs LAD_AR1": false,
+      "M1 vs LAD_AR1_horizon": false,
+      "M2 vs M1": false,
+      "M3 vs M1": false,
+      "M4 vs M1": false,
+      "M5 vs M1_traj": false
+    },
+    "p4_229": {
+      "M1 vs LAD_AR1": false,
+      "M1 vs LAD_AR1_horizon": false,
+      "M2 vs M1": false,
+      "M3 vs M1": false,
+      "M4 vs M1": false,
+      "M5 vs M1_traj": false
+    },
+    "primary_ibd": {
+      "M1 vs LAD_AR1": false,
+      "M1 vs LAD_AR1_horizon": false,
+      "M2 vs M1": false,
+      "M3 vs M1": false,
+      "M4 vs M1": false,
+      "M5 vs M1_traj": false
+    }
+  },
+  "created_at": "2026-11-23T13:11:19+00:00",
+  "environment": {
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.13.13",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1"
+  },
+  "final_model": {
+    "bootstrap_ci_95": [
+      0.21171061719152062,
+      0.3044953020510509
+    ],
+    "model_id": "LAD_AR1_horizon",
+    "oof_mae": 0.2568805714906224,
+    "selected_by_tiebreak": false
+  },
+  "final_model_on_all_descriptive": {
+    "candidates_within_band": [
+      {
+        "name": "LAD_AR1_horizon",
+        "oof_mae": 0.26039911494930457
+      }
+    ],
+    "model_id": "LAD_AR1_horizon",
+    "oof_mae": 0.26039911494930457,
+    "selected_by_tiebreak": false
+  },
+  "notes": [
+    "[primary_ibd] final model LAD_AR1_horizon equals reference LAD_AR1_horizon: contrast omitted",
+    "[all] final model LAD_AR1_horizon equals reference LAD_AR1_horizon: contrast omitted"
+  ],
+  "outputs": [
+    "c1_analysis_summary.json",
+    "c1_contrasts.csv",
+    "c1_decision_curves.csv",
+    "c1_informative_testing.json",
+    "c1_mde.csv",
+    "c1_metrics.csv",
+    "c1_rq1b.json",
+    "c1_rq1c_strata.csv",
+    "c1_rq1d.csv"
+  ],
+  "p4_breakdown": {
+    "antibiotics_changed": 26,
+    "both_changed": 2,
+    "changed": 57,
+    "immunosuppressants_changed": 33,
+    "unchanged": 229
+  },
+  "populations": {
+    "all": {
+      "pairs": 371,
+      "participants": 75
+    },
+    "ibd": {
+      "pairs": 286,
+      "participants": 56
+    }
+  },
+  "seed": 42
+}

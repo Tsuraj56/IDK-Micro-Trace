@@ -1,0 +1,51 @@
+{
+  "all_candidate_oof_mae": {
+    "B0": 0.50290835039107,
+    "LAD_AR1": 0.2615361694867902,
+    "LAD_AR1_horizon": 0.2568805714906224,
+    "M1": 0.27484443256921326,
+    "M1+seq": 0.26306782391429717,
+    "M1_traj": 0.2657708667085455,
+    "M2": 0.2642829415203601,
+    "M3": 0.26625629251753496,
+    "M4": 0.268972010256014,
+    "M5": 0.2697069478753497,
+    "OLS_AR1": 0.2969160974267692,
+    "OLS_AR1_horizon": 0.2933906450227832,
+    "Persistence": 0.26622806313097547
+  },
+  "arm": "baseline",
+  "bootstrap_ci_95": [
+    0.21171061719152062,
+    0.3044953020510509
+  ],
+  "candidates_within_band": [
+    {
+      "name": "LAD_AR1_horizon",
+      "oof_mae": 0.2568805714906224
+    }
+  ],
+  "descriptive_pick_on_all_population": {
+    "candidates_within_band": [
+      {
+        "name": "LAD_AR1_horizon",
+        "oof_mae": 0.26039911494930457
+      }
+    ],
+    "model_id": "LAD_AR1_horizon",
+    "oof_mae": 0.26039911494930457,
+    "selected_by_tiebreak": false
+  },
+  "family": "LAD_AR1_horizon",
+  "fitted_form": "y_next_hat = a + b1*y_index + b2*log1p(days) + b3*y_index*log1p(days), LAD",
+  "hyperparameters": null,
+  "lowest_mae_candidate": "LAD_AR1_horizon",
+  "min_oof_mae": 0.2568805714906224,
+  "model_id": "LAD_AR1_horizon",
+  "oof_mae": 0.2568805714906224,
+  "selected_by_tiebreak": false,
+  "selection_name": "LAD_AR1_horizon",
+  "selection_population": "ibd",
+  "target_mode": "next-visit log10(FC+1) level",
+  "tie_band": 0.002
+}

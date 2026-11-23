@@ -1,0 +1,30 @@
+{
+  "definition": "mean_log10_fc = participant mean of log10(FC+1) over their FC-measured visits; share = FC-measured visits among visits with an MGX sample; tests_per_30d = FC-measured visits per 30 days of follow-up (first to last visit); halves split at the midpoint of the participant's follow-up.",
+  "n_mgx_visits": 793,
+  "n_mgx_visits_with_fc": 318,
+  "n_participants": 56,
+  "n_participants_excluded_no_fc_or_no_mgx": 0,
+  "overall_share_mgx_with_fc": 0.4010088272383354,
+  "population": "ibd development (CD+UC)",
+  "reference_A1_F13": {
+    "note": "quoted from Amendment 3.1, different participant set",
+    "p": 0.002,
+    "rho": 0.31
+  },
+  "share_tested_by_follow_up_half": {
+    "mean_share_first_half": 0.5126825335158668,
+    "mean_share_second_half": 0.3266200363422585,
+    "n_participants": 54,
+    "wilcoxon_p": 2.7283096572405024e-05
+  },
+  "spearman_mean_log10fc_vs_share": {
+    "n": 56,
+    "p": 0.2674270535898436,
+    "rho": 0.15074853216815265
+  },
+  "spearman_mean_log10fc_vs_tests_per_30d": {
+    "n": 56,
+    "p": 0.4661948978327226,
+    "rho": 0.0993744259812041
+  }
+}
