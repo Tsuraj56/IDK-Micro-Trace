@@ -1,6 +1,6 @@
 # MICRO-TRACE | Project Tracker
 
-> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-2 complete (R0-01..R2-12); Protocol Amendment 1 frozen; Gate 2 passed; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
+> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-3 complete (R0-01..R3-05); Protocol Amendment 1 frozen; Gate 3 passed; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
 
 ## Master Plan: MICRO-TRACE | Master Execution Plan
 *Update Status, Owner, Due date, and evidence as work progresses. Dropdowns are included.*
@@ -69,6 +69,11 @@
 | R2-10 | R2 Reframe v2 | C2 REML | Exact 1D profile REML + Mundlak + Wald-t df=G-p_between | commit cd6b2fd; parity vs statsmodels < 1e-9 | Critical | R2-03 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R2-11 | R2 Reframe v2 | Rebuild | Rebuild cohorts, visit store, caches; IBD-primary feature audit | commit b0dd1f1; deterministic across 2 runs | High | R2-10 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R2-12 | R2 Reframe v2 | Gate | Gate 2 verification and memory/tracker updates | goals/phase-2.md Gate 2 table (orchestrator evidence) | High | R2-11 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R3-01 | R3 Reframe v2 | C1 runner | Nested family selection, 6 baselines, metrics, bootstrap/Holm, final-model rule | commit 44a2919; baselines refit to 5e-12 | Critical | R2-12 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R3-02 | R3 Reframe v2 | Secondary/Platt | RandomForest, MicroTrace-Attn (M1_traj/M5), residual-to-probability Platt pipeline | commit 6a875cc; p_raw hand check | High | R3-01 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R3-03 | R3 Reframe v2 | Full runs | 7 arms x IBD/all + RF/Attn + probabilities; P-1 FC-floor refit | commit 9fb8af9; 286/56 and 371/75; deterministic | Critical | R3-02 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R3-04 | R3 Reframe v2 | Analyses | Contrasts (Holm), 1/m_p, MDE, RQ1b-d, P-1/P-4 sensitivities, informative testing | commit 5e2658b; own bootstrap + sklearn AUROC match | Critical | R3-03 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R3-05 | R3 Reframe v2 | Final model/Gate | final_model.json (LAD_AR1_horizon) and Gate 3 | goals/phase-3.md Gate 3 table | High | R3-04 | Done | Orchestrator (Claude) | 2026-11-23 |
 
 ## Dataset Audit: MICRO-TRACE | Dataset Feasibility Audit
 *Record evidence, not just a yes/no. Status dropdown: Pending / Pass / Fail / N/A.*
@@ -156,6 +161,7 @@
 | D-022 | 2026-11-22 | C2 Wald-t degrees of freedom | Asymptotic z reference vs Wald-t with cluster-level df | Wald-t inference on the 56 IBD dev participants: t = beta_within / SE, referred to a t-distribution with df = G − p_between (G = participants in the fit; p_between = intercept + time-invariant covariates and dummies + all _between terms + _is_missing indicators). Conservative approximation, not Satterthwaite or Kenward-Roger; stated limitation. Replaces the asymptotic z reference; stays pure Python. | docs/MICRO_TRACE_Reframe_Plan.md §5.4; ADR-016 | Confirmed |
 | D-023 | 2026-11-23 | Protocol Amendment 1 frozen (Gate 1) | Approve as drafted vs revise; guild options G-1..G-3 | Owner approved Amendment 1 v1.0 incl. P-1..P-6 (LLOQ 15.6 sensitivity, pathway annotation flag, Montreal descriptive stratum, P1-09 229-pair rescoring, audit items, schema keys), O-1..O-13 clarifications (Holm p<0.05 dev criterion, MDE method, IBD folds, ratio formula), G-1 keep single-member guilds, G-2 keep nested pathways (disclosed), G-3 extra citation search + evidence-independence rule (no HMP2-only citations). | docs/MICRO_TRACE_Protocol_Amendment_1.md; commit 74877d6 | Confirmed |
 | D-024 | 2026-11-23 | Guild allowlist v2 replaces substring matching (ADR-017) | Keyword matching; data-driven selection; MetaCyc superpathway pruning | guilds_v2.yaml = Amendment 1 §7 (48 cited members); exact tokens; >=1 match gate; evidence-independence rule; nested pathways kept and disclosed (owner G-2). | docs/project_notes/decisions.md ADR-017; commit e2570fc | Confirmed |
+| D-025 | 2026-11-23 | C2 failed MGX profiles excluded per family (ADR-018) | Keep frozen 317 visits; drop all 6 failed visits | 318 IBD dev visits; species 316, pathways 314; owner decision; deviation disclosed | docs/project_notes/decisions.md ADR-018; commit 39e8b7d | Confirmed |
 
 ## Sources: MICRO-TRACE | Source Register
 *Starting references. Verify current versions, exact variables, access conditions, and claims before manuscript use.*
@@ -182,11 +188,11 @@
 ### Execution & Audit KPIs
 | Project KPI | Current Value |
 | --- | --- |
-| Total execution tasks | 62 |
-| Tasks completed | 49 |
+| Total execution tasks | 67 |
+| Tasks completed | 54 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Task completion | 79.0% (49/62) |
+| Task completion | 80.6% (54/67) |
 | Dataset checks total | 29 |
 | Dataset checks passed | 25 |
 | Dataset checks failed | 0 |

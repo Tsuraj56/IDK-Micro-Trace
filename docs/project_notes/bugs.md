@@ -298,3 +298,18 @@ Each bug entry includes:
 - **Root Cause**: pandas' default `na_values` include `"None"`, `"NA"`, `"N/A"`, `"null"` and similar; categorical clinical columns were read without `keep_default_na=False`.
 - **Solution**: Fixed 2026-11-23 (T-2.2): shared parser in `c1/cohort.py` reads categorical columns with `keep_default_na=False`, maps to numeric codes before writing cohort CSVs; `reports/data_quality/categorical_parse_audit.csv` shows `n_unmapped = 0` and flags 1,044 default-NA collisions. Original plan: read categorical clinical columns with `keep_default_na=False` (empty string as the only NA marker), map `"none"` to `0`, and make the categorical parse audit report any value that collides with pandas' default NA strings.
 - **Prevention**: Never read survey/categorical columns with pandas default NA parsing; the parse audit compares value counts with and without default NA handling.
+
+### 2026-11-23 - Stale zero-sum list put failed MGX profiles into C2 (I-038)
+- **Issue**: `DEFAULT_ZERO_SUM_SAMPLES = [MSM5LLDM, MSM5LLDS]` (v1 era) built the C2 cohort, but both profiles are valid in MetaPhlAn3/HUMAnN3, while `HSMA33IO`, `PSM7J1AW` (taxonomy 100% UNKNOWN) and `HSM6XRS8`, `HSM7J4QJ` (all-zero HUMAnN) were kept and entered RQ2a as zero-CLR rows (guilds as log10(1e-6)).
+- **Root Cause**: hard-coded sample list instead of a data-driven check; the caches hold 11 species and 14 pathway all-zero profiles.
+- **Solution**: owner decision 2026-11-23 (fix per family): C2 uses 318 IBD dev visits; a visit leaves only the families whose cache profile sums to 0 (species 316, pathways 314, 56 participants). C1 was unaffected (per-row zero check + `is_zero_sum_or_missing_omics` indicator). Commit `39e8b7d`.
+- **Prevention**: never use hard-coded sample exclusion lists; derive failed profiles from the data per omics layer; Methods states the deviation from the frozen "317 visits".
+
+### 2026-11-23 - Multiplicative replacement ignored the closure constant (I-037)
+- **Issue**: non-zeros were scaled by `1 − n_zeros·δ`, which assumes rows sum to 1; the retained matrix is a subcomposition.
+- **Solution**: scale by `1 − n_zeros·δ / c` with `c` the row total (Martín-Fernández 2003); fixed before any robustness result, with a test.
+
+### 2026-11-23 - Concurrent heavy runs killed for low memory (I-036)
+- **Issue**: C1 full run and C2 robustness at 6 jobs each on a 15.8 GB machine (~3 GB free) were OOM-killed.
+- **Solution**: run heavy jobs sequentially with 2-3 joblib workers (`.orchestrator/v2/scratch/heavy_*.sh`).
+

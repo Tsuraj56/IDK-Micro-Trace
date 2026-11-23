@@ -157,6 +157,15 @@ This file tracks completed and upcoming phase workstreams for **MICRO-TRACE** (a
   - Rebuild (IBD-primary feature audit: 286 dev / 55 test pairs, 7 arms) deterministic across two runs; split unchanged.
 - **Artifacts**: `micro_trace/{pyproject.toml,uv.lock}`, `micro_trace/configs/guilds_v2.yaml`, `micro_trace/src/micro_trace/{c1,c2,c3,loading}/`, `micro_trace/reports/{c1,data_quality}/`, `docs/project_notes/{bugs,decisions}.md`.
 
+### 2026-11-23 - Reframe v2 Phase 3 (`R3-01` to `R3-05`): C1 Re-run on Development CV
+- **Status**: Completed (Gate 3 passed; plan §8.2 Phase 3; commits `44a2919`, `6a875cc`, `9fb8af9`, `5e2658b`)
+- **Description**:
+  - `c1/run_c1_v2.py`: nested family selection (outer 5 / middle GroupKFold(3) / inner grouped GridSearchCV), six baselines, RandomForest and MicroTrace-Attn secondary comparisons, residual-to-probability pipeline with Platt calibration, P-1 FC floor.
+  - Full runs (IBD 286 pairs / 56 participants; all 371 / 75): OOF in `reports/c1_v2/primary/`, P-1 refit in `reports/c1_v2/sens_lloq/`.
+  - `c1/analyze_c1_v2.py`: metrics, shared-resample cluster bootstrap contrasts with Holm (primary, all, P-1, P-4 on 229 pairs), MDE, RQ1b-d, informative testing; `final_model.json` = `LAD_AR1_horizon` (OOF MAE 0.2569).
+  - Result (development only): no microbiome arm beats M1 (ΔMAE +0.006 to +0.011, Holm p >= 0.30); M1 is worse than LAD AR(1) (−0.013) and LAD AR(1)+horizon (−0.018), Holm p 0.008. Nested selection often picks QuantileRegressor(alpha 0.1), which keeps only index FC.
+- **Artifacts**: `micro_trace/src/micro_trace/c1/{run_c1_v2,analyze_c1_v2}.py`, `micro_trace/tests/test_c1_v2*.py`, `micro_trace/reports/c1_v2/`.
+
 ---
 
 ## Upcoming Workstreams

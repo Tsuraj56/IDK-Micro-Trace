@@ -346,3 +346,20 @@ This file logs all architectural and experimental protocol decisions (`ADR-001` 
 - ⚠️ v1 guild results (`c1_guild_definitions.csv` counts, M2/M3/M4/M5 guild features, C2 guild signatures) are not comparable with v2; the old `c1_guild_definitions.csv` is superseded when reports are rebuilt (T-2.9).
 - ⚠️ `fguild_sulfur_h2s` (`PWY-1541` nonzero in `33` of `1,638` samples) is expected to fail the `>= 10%` retention rule downstream and be reported as insufficient prevalence; this is expected, not an error.
 - ✅ All guild column lists (`c1/features.py`, `c2/lme_signatures.py`) are derived from the YAML; column names (`<guild_id>_log`, `guild_protective_vs_pathobiont_logratio`) are unchanged.
+
+### ADR-018: Failed MGX profiles excluded per omics family in C2 (2026-11-23)
+**Context:**
+- The C2 cohort relied on a stale v1 zero-sum list; failed profiles were silently imputed as compositional centres (I-038).
+
+**Decision:**
+- Owner decision 2026-11-23: C2 uses all 318 IBD dev current-FC visits; a visit is dropped only from the families whose profile is empty in the data (species/taxonomic guilds 316, pathways/functional guilds 314; 56 participants). The same rule applies to robustness, RQ2c and the Phase 6 replication.
+- Operational definitions fixed before results: an RQ2a hit is "supported" by a check if it keeps its sign with BH-FDR < 0.05 (checks: pc 1e-5, multiplicative replacement, non-CLR log10, all 56 LOO drops); RQ2b is not run when RQ2a has no pathway hit.
+
+**Alternatives Considered:**
+- Drop all 6 failed-profile visits from every family (loses valid species data) -> Rejected.
+- Keep the frozen 317-visit cohort (silent imputation) -> Rejected.
+
+**Consequences:**
+- ✅ No imputed microbiome values in C2 inference.
+- ❌ Per-family n differs from the Amendment's "317 visits"; disclosed as a deviation.
+
