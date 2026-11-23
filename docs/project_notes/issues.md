@@ -186,6 +186,15 @@ This file tracks completed and upcoming phase workstreams for **MICRO-TRACE** (a
   - §6.3 calibration values computed for Phase 6 (`c3_dev_calibration.json`). Full suite 384 passed.
 - **Artifacts**: `micro_trace/src/micro_trace/c3/{conformal,run_c3_v2}.py`, `micro_trace/tests/test_c3_v2.py`, `micro_trace/reports/c3_v2/`.
 
+### 2026-11-23 - Reframe v2 Phase 6 (`R6-01` to `R6-03`): Freeze and Test Evaluation (post hoc)
+- **Status**: Completed with post-hoc disclosure (Gate 6; freeze commit `5ec0089`, manifest `07b5d80`; results `bc4576c`, `4c35024`)
+- **Description**:
+  - Locked scorer with hash/approval/single-run guards (23 synthetic tests); suite fitted on development data only (Persistence, LAD AR(1), LAD AR(1)+horizon = final, M1, M2); owner approved unblinding 2026-11-23.
+  - Frozen run crashed before results (missing consent_age in the C3 subgroup audit, I-043) → post-hoc run 1 (`c8fa81c`): C1 and C3. C2 replication needed the within (FE) estimator (I-044–I-046; equals REML beta_within on all 486 dev features to 1.4e-15) → post-hoc run 3 (`50b3297`). Frozen models byte-identical in every manifest.
+  - Test (13 IBD participants, 55 pairs, post hoc): MAE M1 0.194, final 0.196, Persistence 0.197, M2 0.197, LAD AR(1) 0.198; M2 vs M1 −0.003 (no microbiome gain); M1 vs LAD AR(1) +0.004 (dev sign not replicated). U0 coverage 0.964 visit / 0.965 participant-weighted.
+  - C2 replication: R. bicirculans same sign, near zero (−0.004 vs −0.086); dev–test beta correlation pathways r 0.66 (74% sign agreement), guilds 0.51, species 0.16.
+- **Artifacts**: `micro_trace/src/micro_trace/evaluation/`, `micro_trace/reports/{freeze*,test_v2}/`.
+
 ---
 
 ## Upcoming Workstreams

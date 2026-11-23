@@ -1,6 +1,6 @@
 # MICRO-TRACE | Project Tracker
 
-> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-5 complete (R0-01..R5-02); Protocol Amendment 1 frozen; Gate 5 passed; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
+> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-6 complete (R0-01..R6-03); test set evaluated once (post hoc reruns disclosed); Gate 6 passed; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
 
 ## Master Plan: MICRO-TRACE | Master Execution Plan
 *Update Status, Owner, Due date, and evidence as work progresses. Dropdowns are included.*
@@ -82,6 +82,9 @@
 | R4-06 | R4 Reframe v2 | Gate | Gate 4 verification and notes/tracker | goals/phase-4.md Gate 4 table | High | R4-05 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R5-01 | R5 Reframe v2 | C3 runner | Cross-conformal U0/U2/U1/U3 around final model + Persistence; RQ3a-c; 6.3 dev values | commit ee340b7; q_u0 and coverage recomputed exactly | Critical | R4-06 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R5-02 | R5 Reframe v2 | Gate | Gate 5 verification, ADR-019, full suite 384 passed | goals/phase-5.md Gate 5 table | High | R5-01 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R6-01 | R6 Reframe v2 | Locked scorer | Guards (hash, approval, single run, post hoc) + test reader; 23 synthetic tests | commit 5ec0089 (freeze point) | Critical | R5-02 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R6-02 | R6 Reframe v2 | Freeze | Dev-only locked suite, sigma, Platt; manifest with code/lock hashes; owner approval | commit 07b5d80; 43 hashes verified | Critical | R6-01 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R6-03 | R6 Reframe v2 | Test evaluation | Single test evaluation; post hoc after crash (I-043) and C2 FE fix (I-046) | commits bc4576c, 4c35024; disclosed | Critical | R6-02 | Done | Orchestrator (Claude) | 2026-11-23 |
 
 ## Dataset Audit: MICRO-TRACE | Dataset Feasibility Audit
 *Record evidence, not just a yes/no. Status dropdown: Pending / Pass / Fail / N/A.*
@@ -172,6 +175,7 @@
 | D-025 | 2026-11-23 | C2 failed MGX profiles excluded per family (ADR-018) | Keep frozen 317 visits; drop all 6 failed visits | 318 IBD dev visits; species 316, pathways 314; owner decision; deviation disclosed | docs/project_notes/decisions.md ADR-018; commit 39e8b7d | Confirmed |
 | D-026 | 2026-11-23 | RQ2a supported-hit rule fixed before results; RQ2b empty scope | Undefined support rule; build unused RQ2b streaming | Supported = same sign and FDR < 0.05 per check (pc 1e-5, mult repl, log10, all LOO); RQ2b not run with 0 pathway hits | decisions.md (orchestrator) 2026-11-23; ADR-018 | Confirmed |
 | D-027 | 2026-11-23 | C3 wraps the final C1 model only; U2/U3 dropped by gate (ADR-019) | Multi-model C3; CV+; CQR | U0 reported (Spearman gate -0.09); 6.3 values computed for Phase 6 | docs/project_notes/decisions.md ADR-019; commit ee340b7 | Confirmed |
+| D-028 | 2026-11-23 | Post-hoc test reruns with separate manifests; C2 replication via within estimator | Relax freeze guard; report C2 not estimable | Guard kept strict; per-fix manifest + owner approval; FE equals REML beta_within on 486 dev features | decisions.md (orchestrator) 2026-11-23; ledger I-043..I-046 | Confirmed |
 
 ## Sources: MICRO-TRACE | Source Register
 *Starting references. Verify current versions, exact variables, access conditions, and claims before manuscript use.*
@@ -198,11 +202,11 @@
 ### Execution & Audit KPIs
 | Project KPI | Current Value |
 | --- | --- |
-| Total execution tasks | 75 |
-| Tasks completed | 62 |
+| Total execution tasks | 78 |
+| Tasks completed | 65 |
 | Tasks in progress | 1 |
 | Tasks blocked | 0 |
-| Task completion | 82.7% (62/75) |
+| Task completion | 83.3% (65/78) |
 | Dataset checks total | 29 |
 | Dataset checks passed | 25 |
 | Dataset checks failed | 0 |
