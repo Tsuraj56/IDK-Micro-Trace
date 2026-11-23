@@ -23,6 +23,8 @@ import numpy as np
 import pandas as pd
 import yaml
 
+from micro_trace.loading import load_yaml, resolve_project_paths, resolve_repo_path
+
 REQUIRED_RAW_FILES: dict[str, str] = {
     "metadata": "metadata/hmp2_metadata_2018-08-20.csv",
     "mgx_taxonomy_v3": "products/HMP2/MGX/2018-05-04/taxonomic_profiles_3.tsv.gz",
@@ -51,23 +53,11 @@ CLINICAL_COVARIATE_COLS: list[str] = [
 ]
 
 
-def resolve_existing_path(configured_path: str | Path, fallback_candidates: list[Path] | None = None) -> Path:
-    """Resolve a configured path, checking fallbacks if the path does not exist."""
-    p = Path(configured_path)
-    if p.exists():
-        return p.resolve()
-    if fallback_candidates:
-        for fb in fallback_candidates:
-            if fb.exists():
-                return fb.resolve()
-    return p
-
-
 def verify_raw_mgx_files(cfg: dict[str, Any]) -> dict[str, str]:
     """Verify required HMP2 raw files exist in cfg['paths']['raw_data_dir'].
 
-    Checks Google Drive (/content/drive/MyDrive/Micro-Trace/micro-trace-data/raw)
-    with fallback to local repository paths (DataSet/hmp2).
+    The raw dir is resolved against the repository root (never the cwd); each file must exist
+    at its exact REQUIRED_RAW_FILES sub-path.
 
     Raises FileNotFoundError with specific path if any required file is missing or empty.
     Returns dict mapping key -> resolved path string.
@@ -82,59 +72,15 @@ def verify_raw_mgx_files(cfg: dict[str, Any]) -> dict[str, str]:
     if not raw_dir_cfg:
         raise ValueError("Configuration missing cfg['paths']['raw_data_dir']")
 
-    raw_path = Path(raw_dir_cfg)
-    repo_root = Path(__file__).resolve().parents[4]
-    pkg_root = Path(__file__).resolve().parents[2]
-
-    resolved_raw_dir = None
-    if raw_path.exists() and raw_path.is_dir():
-        resolved_raw_dir = raw_path.resolve()
-    elif (repo_root / raw_path).exists() and (repo_root / raw_path).is_dir():
-        resolved_raw_dir = (repo_root / raw_path).resolve()
-    elif str(raw_dir_cfg).replace("\\", "/").endswith("DataSet/hmp2") or str(raw_dir_cfg).startswith("/content/drive") or "micro-trace-data" in str(raw_dir_cfg):
-        candidate_raw_dirs = [
-            Path("/content/drive/MyDrive/Micro-Trace/micro-trace-data/raw"),
-            pkg_root.parent / "micro-trace-data" / "raw",
-            repo_root.parent / "micro-trace-data" / "raw",
-            repo_root / "DataSet" / "hmp2",
-            repo_root / "micro-trace-data" / "raw",
-            Path.cwd() / "DataSet" / "hmp2",
-            Path.cwd() / "micro-trace-data" / "raw",
-        ]
-        for cand in candidate_raw_dirs:
-            if cand.exists() and cand.is_dir():
-                resolved_raw_dir = cand.resolve()
-                break
-
-    if not resolved_raw_dir:
-        raise FileNotFoundError(
-            f"Required raw data directory does not exist: {raw_dir_cfg}"
-        )
+    resolved_raw_dir = resolve_repo_path(raw_dir_cfg, strict=True)
+    if not resolved_raw_dir.is_dir():
+        raise FileNotFoundError(f"Required raw data directory does not exist: {resolved_raw_dir}")
 
     resolved_files: dict[str, str] = {}
     for key, rel_subpath in REQUIRED_RAW_FILES.items():
-        candidate_paths = [
-            (resolved_raw_dir / rel_subpath).resolve(),
-            (Path("/content/drive/MyDrive/Micro-Trace/micro-trace-data/raw") / rel_subpath).resolve(),
-            (repo_root / "DataSet" / "hmp2" / rel_subpath).resolve(),
-        ]
-        # Also check simplified local directory structure (e.g. mgx/ filename)
-        fname = Path(rel_subpath).name
-        candidate_paths.append((resolved_raw_dir / "mgx" / fname).resolve())
-        candidate_paths.append((resolved_raw_dir / fname).resolve())
-        candidate_paths.append((repo_root / "DataSet" / "hmp2" / "mgx" / fname).resolve())
-        if key == "metadata":
-            candidate_paths.append((resolved_raw_dir / "metadata" / fname).resolve())
-            candidate_paths.append((repo_root / "DataSet" / "hmp2" / "metadata" / fname).resolve())
-
-        found_path: Path | None = None
-        for cp in candidate_paths:
-            if cp.exists() and cp.is_file() and cp.stat().st_size > 0:
-                found_path = cp
-                break
-
-        if found_path is None:
-            raise FileNotFoundError(f"Required raw file missing: {rel_subpath}")
+        found_path = (resolved_raw_dir / rel_subpath).resolve()
+        if not found_path.is_file() or found_path.stat().st_size == 0:
+            raise FileNotFoundError(f"Required raw file missing or empty: {found_path}")
         resolved_files[key] = str(found_path)
 
     return resolved_files
@@ -757,35 +703,9 @@ def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> d
     If reports_dir is given, every output is written there instead of the configured
     c1_reports_dir (used by tests so they never write into the committed reports).
     """
-    repo_root = Path(__file__).resolve().parents[4]
-    cfg_file = Path(cfg_path)
-    if not cfg_file.exists():
-        fallbacks = [
-            repo_root / "micro_trace" / "configs" / "c1_config.yaml",
-            Path.cwd() / "configs" / "c1_config.yaml",
-            Path.cwd() / "micro_trace" / "configs" / "c1_config.yaml",
-        ]
-        cfg_file = resolve_existing_path(cfg_file, fallbacks)
-        if not cfg_file.exists():
-            raise FileNotFoundError(f"Config file not found: {cfg_path}")
-
-    with open(cfg_file, "r", encoding="utf-8") as f:
-        cfg = yaml.safe_load(f)
-
-    # Resolve schema mapping
-    schema_path_cfg = cfg.get("paths", {}).get("schema_mapping_path")
-    schema_path = Path(schema_path_cfg) if schema_path_cfg else Path()
-    schema_fallbacks = [
-        repo_root / "micro_trace" / "configs" / "schema_mapping.yaml",
-        Path.cwd() / "configs" / "schema_mapping.yaml",
-        Path.cwd() / "micro_trace" / "configs" / "schema_mapping.yaml",
-    ]
-    resolved_schema_path = resolve_existing_path(schema_path, schema_fallbacks)
-    if not resolved_schema_path.exists():
-        raise FileNotFoundError(f"Schema mapping file not found at {schema_path_cfg}")
-
-    with open(resolved_schema_path, "r", encoding="utf-8") as f:
-        schema_cfg = yaml.safe_load(f)
+    project_paths = resolve_project_paths(cfg_path, strict=True)
+    cfg = load_yaml(str(project_paths.config_path))
+    schema_cfg = load_yaml(str(project_paths.schema_mapping_path))
 
     # Verify raw MGX files
     raw_files = verify_raw_mgx_files(cfg)
@@ -815,11 +735,7 @@ def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> d
     if reports_dir is not None:
         audit_dir = Path(reports_dir) / "data_quality"
     else:
-        c1_dir_cfg = cfg.get("paths", {}).get("c1_reports_dir", "micro_trace/reports/c1")
-        audit_dir = resolve_existing_path(
-            Path(c1_dir_cfg),
-            [repo_root / "micro_trace" / "reports" / "c1", Path.cwd() / "micro_trace" / "reports" / "c1"],
-        ).parent / "data_quality"
+        audit_dir = project_paths.data_quality_dir
     audit_dir.mkdir(parents=True, exist_ok=True)
     path_audit = audit_dir / "categorical_parse_audit.csv"
     audit_df.to_csv(path_audit, index=False)  # written before parsing so the evidence survives a failure
@@ -1085,13 +1001,7 @@ def build_c1_cohorts(cfg_path: str | Path, reports_dir: Path | None = None) -> d
     if reports_dir is not None:
         output_dir = Path(reports_dir)
     else:
-        c1_reports_dir_cfg = cfg.get("paths", {}).get("c1_reports_dir", "micro_trace/reports/c1")
-        rep_path = Path(c1_reports_dir_cfg)
-        rep_fallbacks = [
-            repo_root / "micro_trace" / "reports" / "c1",
-            Path.cwd() / "micro_trace" / "reports" / "c1",
-        ]
-        output_dir = resolve_existing_path(rep_path, rep_fallbacks)
+        output_dir = project_paths.c1_reports_dir
     output_dir.mkdir(parents=True, exist_ok=True)
 
     # Save output tables

@@ -383,8 +383,7 @@ def run_c1_model_benchmark(
     omics_dict: dict[str, pd.DataFrame] | None = None,
 ) -> dict[str, Any]:
     """Execute standard Phase P1 direct level benchmark pipeline."""
-    import yaml
-    from micro_trace.c1.cohort import resolve_existing_path
+    from micro_trace.loading import load_yaml, resolve_project_paths
     from micro_trace.c1.features import (
         DEFAULT_ZERO_SUM_SAMPLES,
         C1FeaturePipeline,
@@ -392,26 +391,10 @@ def run_c1_model_benchmark(
         load_and_align_omics_tables,
     )
 
-    cfg_file = Path(cfg_path)
-    if not cfg_file.exists():
-        fallbacks = [
-            Path("/content/drive/MyDrive/Micro-Trace/micro_trace/configs/c1_config.yaml"),
-            Path("micro_trace/configs/c1_config.yaml"),
-            Path("configs/c1_config.yaml"),
-        ]
-        cfg_file = resolve_existing_path(cfg_file, fallbacks)
-
-    with open(cfg_file, "r", encoding="utf-8") as f:
-        cfg = yaml.safe_load(f)
-
-    paths_cfg = cfg.get("paths", {})
-    reports_dir = Path(paths_cfg.get("c1_reports_dir", "micro_trace/reports/c1"))
-    if not reports_dir.exists():
-        fallbacks_rep = [
-            Path("/content/drive/MyDrive/Micro-Trace/micro_trace/reports/c1"),
-            Path("micro_trace/reports/c1"),
-        ]
-        reports_dir = resolve_existing_path(reports_dir, fallbacks_rep)
+    project_paths = resolve_project_paths(cfg_path, strict=True)
+    cfg_file = project_paths.config_path
+    cfg = load_yaml(str(cfg_file))
+    reports_dir = project_paths.c1_reports_dir
 
     if dev_pairs is None or (evaluate_test and test_pairs is None):
         cohort_csv = reports_dir / "c1_cohort_consecutive_0d.csv"
@@ -429,31 +412,11 @@ def run_c1_model_benchmark(
 
     # Load Metadata & Build Trajectory Store if not provided
     if visit_store_df is None:
-        raw_path = Path(paths_cfg.get("raw_data_dir", "DataSet/hmp2"))
-        meta_file = raw_path / "metadata" / "hmp2_metadata_2018-08-20.csv"
+        meta_file = project_paths.raw_data_dir / "metadata" / "hmp2_metadata_2018-08-20.csv"
         if not meta_file.exists():
-            meta_file = resolve_existing_path(
-                meta_file,
-                [
-                    Path("/content/drive/MyDrive/Micro-Trace/micro-trace-data/raw/metadata/hmp2_metadata_2018-08-20.csv"),
-                    Path("micro-trace-data/raw/metadata/hmp2_metadata_2018-08-20.csv"),
-                    Path("DataSet/hmp2/metadata/hmp2_metadata_2018-08-20.csv"),
-                ],
-            )
+            raise FileNotFoundError(f"Metadata file missing: {meta_file}")
         meta_df = pd.read_csv(meta_file, low_memory=False)
-
-        schema_file = Path(paths_cfg.get("schema_mapping_path", "micro_trace/configs/schema_mapping.yaml"))
-        if not schema_file.exists():
-            schema_file = resolve_existing_path(
-                schema_file,
-                [
-                    Path("/content/drive/MyDrive/Micro-Trace/micro_trace/configs/schema_mapping.yaml"),
-                    Path("micro_trace/configs/schema_mapping.yaml"),
-                    Path("configs/schema_mapping.yaml"),
-                ],
-            )
-        with open(schema_file, "r", encoding="utf-8") as f:
-            schema_cfg = yaml.safe_load(f)
+        schema_cfg = load_yaml(str(project_paths.schema_mapping_path))
 
         excluded_zero = cfg.get("excluded_zero_sum_samples", DEFAULT_ZERO_SUM_SAMPLES)
         visit_store_df = build_visit_trajectory_store(
@@ -639,8 +602,7 @@ def run_c1_delta_benchmark(
     early stopping for MicroTrace-Attn is performed on an inner participant split
     of training folds, preventing any validation leakage from outer evaluation folds.
     """
-    import yaml
-    from micro_trace.c1.cohort import resolve_existing_path
+    from micro_trace.loading import load_yaml, resolve_project_paths
     from micro_trace.c1.features import (
         DEFAULT_ZERO_SUM_SAMPLES,
         C1FeaturePipeline,
@@ -648,26 +610,10 @@ def run_c1_delta_benchmark(
         load_and_align_omics_tables,
     )
 
-    cfg_file = Path(cfg_path)
-    if not cfg_file.exists():
-        fallbacks = [
-            Path("micro_trace/configs/c1_config.yaml"),
-            Path("configs/c1_config.yaml"),
-            Path("/content/drive/MyDrive/Micro-Trace/micro_trace/configs/c1_config.yaml"),
-        ]
-        cfg_file = resolve_existing_path(cfg_file, fallbacks)
-
-    with open(cfg_file, "r", encoding="utf-8") as f:
-        cfg = yaml.safe_load(f)
-
-    paths_cfg = cfg.get("paths", {})
-    reports_dir = Path(paths_cfg.get("c1_reports_dir", "micro_trace/reports/c1"))
-    if not reports_dir.exists():
-        fallbacks_rep = [
-            Path("micro_trace/reports/c1"),
-            Path("/content/drive/MyDrive/Micro-Trace/micro_trace/reports/c1"),
-        ]
-        reports_dir = resolve_existing_path(reports_dir, fallbacks_rep)
+    project_paths = resolve_project_paths(cfg_path, strict=True)
+    cfg_file = project_paths.config_path
+    cfg = load_yaml(str(cfg_file))
+    reports_dir = project_paths.c1_reports_dir
 
     if dev_pairs is None or (evaluate_test and test_pairs is None):
         cohort_csv = reports_dir / "c1_cohort_consecutive_0d.csv"
@@ -685,31 +631,11 @@ def run_c1_delta_benchmark(
 
     # Load Metadata & Build Trajectory Store if not provided
     if visit_store_df is None:
-        raw_path = Path(paths_cfg.get("raw_data_dir", "DataSet/hmp2"))
-        meta_file = raw_path / "metadata" / "hmp2_metadata_2018-08-20.csv"
+        meta_file = project_paths.raw_data_dir / "metadata" / "hmp2_metadata_2018-08-20.csv"
         if not meta_file.exists():
-            meta_file = resolve_existing_path(
-                meta_file,
-                [
-                    Path("DataSet/hmp2/metadata/hmp2_metadata_2018-08-20.csv"),
-                    Path("micro-trace-data/raw/metadata/hmp2_metadata_2018-08-20.csv"),
-                    Path("/content/drive/MyDrive/Micro-Trace/micro-trace-data/raw/metadata/hmp2_metadata_2018-08-20.csv"),
-                ],
-            )
+            raise FileNotFoundError(f"Metadata file missing: {meta_file}")
         meta_df = pd.read_csv(meta_file, low_memory=False)
-
-        schema_file = Path(paths_cfg.get("schema_mapping_path", "micro_trace/configs/schema_mapping.yaml"))
-        if not schema_file.exists():
-            schema_file = resolve_existing_path(
-                schema_file,
-                [
-                    Path("micro_trace/configs/schema_mapping.yaml"),
-                    Path("configs/schema_mapping.yaml"),
-                    Path("/content/drive/MyDrive/Micro-Trace/micro_trace/configs/schema_mapping.yaml"),
-                ],
-            )
-        with open(schema_file, "r", encoding="utf-8") as f:
-            schema_cfg = yaml.safe_load(f)
+        schema_cfg = load_yaml(str(project_paths.schema_mapping_path))
 
         excluded_zero = cfg.get("excluded_zero_sum_samples", DEFAULT_ZERO_SUM_SAMPLES)
         visit_store_df = build_visit_trajectory_store(

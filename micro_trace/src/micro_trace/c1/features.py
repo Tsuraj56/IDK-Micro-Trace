@@ -32,11 +32,14 @@ from functools import lru_cache
 
 from micro_trace.c1.cohort import (
     DEFAULT_ZERO_SUM_SAMPLES,
+    clean_covariates,
     default_schema_mapping_path,
+    extract_clinical_covariates_per_event,
     load_categorical_maps,
     parse_categorical_series,
-    resolve_existing_path,
+    select_primary_mgx_samples,
 )
+from micro_trace.loading import load_yaml, resolve_project_paths, resolve_repo_path
 
 TAXONOMIC_GUILDS: dict[str, dict[str, Any]] = {
     "guild_scfa_butyrate": {
@@ -199,33 +202,18 @@ def load_and_align_omics_tables(
     Returns dict with keys: `'species_relab'`, `'genus_relab'`, `'pathways_unstrat_relab'`,
     each a DataFrame indexed by stripped `mgx_sample_id` with feature names as columns.
     """
-    repo_root = Path(__file__).resolve().parents[4]
-    cfg_file = Path(cfg_path)
-    if not cfg_file.exists():
-        fallbacks = [
-            repo_root / "micro_trace" / "configs" / "c1_config.yaml",
-            Path.cwd() / "configs" / "c1_config.yaml",
-            Path.cwd() / "micro_trace" / "configs" / "c1_config.yaml",
-        ]
-        cfg_file = resolve_existing_path(cfg_file, fallbacks)
-        if not cfg_file.exists():
-            raise FileNotFoundError(f"Config file not found: {cfg_path}")
-
-    with open(cfg_file, "r", encoding="utf-8") as f:
-        cfg = yaml.safe_load(f)
+    cfg_file = resolve_repo_path(cfg_path, strict=True)
+    cfg = load_yaml(str(cfg_file))
 
     paths_cfg = cfg.get("paths", {})
 
-    # Check for on-disk cache
+    # Check for on-disk cache (optional by design: an explicit cache_dir, else the configured
+    # processed_c1_dir when that key is present; a missing directory simply means no cache yet)
     resolved_cache_dir: Path | None = None
     if cache_dir is not None:
         resolved_cache_dir = Path(cache_dir)
     elif paths_cfg.get("processed_c1_dir"):
-        cache_fallbacks = [
-            repo_root / "micro-trace-data" / "processed" / "c1",
-            Path.cwd() / "micro-trace-data" / "processed" / "c1",
-        ]
-        resolved_cache_dir = resolve_existing_path(paths_cfg["processed_c1_dir"], cache_fallbacks)
+        resolved_cache_dir = resolve_repo_path(paths_cfg["processed_c1_dir"], strict=False)
 
     if resolved_cache_dir and resolved_cache_dir.exists() and not force_recompute:
         cache_sp = resolved_cache_dir / "species_relab.csv.gz"
@@ -244,22 +232,9 @@ def load_and_align_omics_tables(
     raw_dir_cfg = paths_cfg.get("raw_data_dir")
     if not raw_dir_cfg:
         raise ValueError("Configuration missing cfg['paths']['raw_data_dir']")
-
-    raw_path = Path(raw_dir_cfg)
-    if raw_path.exists() and raw_path.is_dir():
-        resolved_raw_dir = raw_path
-    elif str(raw_dir_cfg).startswith("/content/drive") and not Path("/content/drive").exists():
-        fallbacks = [
-            repo_root / "micro-trace-data" / "raw",
-            Path.cwd() / "micro-trace-data" / "raw",
-            Path.cwd().parent / "micro-trace-data" / "raw",
-        ]
-        resolved_raw_dir = resolve_existing_path(raw_dir_cfg, fallbacks)
-    else:
-        resolved_raw_dir = raw_path
-
-    if not resolved_raw_dir.exists() or not resolved_raw_dir.is_dir():
-        raise FileNotFoundError(f"Required raw data directory does not exist: {raw_dir_cfg}")
+    resolved_raw_dir = resolve_repo_path(raw_dir_cfg, strict=True)
+    if not resolved_raw_dir.is_dir():
+        raise FileNotFoundError(f"Required raw data directory does not exist: {resolved_raw_dir}")
 
     tax_rel = "products/HMP2/MGX/2018-05-04/taxonomic_profiles_3.tsv.gz"
     path_rel = "products/HMP2/MGX/2018-05-04/pathabundances_3.tsv.gz"
@@ -527,11 +502,21 @@ def build_visit_trajectory_store(
     )
     m["dt_parsed"] = pd.to_datetime(m.get(date_col), errors="coerce")
 
-    # Map collection event to single MGX sample ID (preferring non-_TR)
-    mgx_rows = m[m[dt_col] == "metagenomics"].sort_values(sid_col)
-    mgx_primary = mgx_rows[~mgx_rows[sid_col].astype(str).str.endswith("_TR")].groupby(coll_col)[sid_col].first()
-    mgx_any = mgx_rows.groupby(coll_col)[sid_col].first()
-    mgx_sid_map = mgx_primary.combine_first(mgx_any).to_dict()
+    # Visit -> primary MGX sample (single source shared with the cohort build)
+    mgx_sid_map = select_primary_mgx_samples(m, schema_cfg)
+
+    # Cleaned covariates + `_is_missing` flags from the single shared implementation. Source
+    # columns absent from meta_df become all-NaN (flagged missing, never imputed); the
+    # categorical columns are parsed with the shared parser (numeric codes pass through).
+    cov_src = m.copy()
+    for col in ("reads_filtered", "reads_human"):
+        if col not in cov_src.columns:
+            cov_src[col] = np.nan
+    for col in ("sex", "Antibiotics", "Immunosuppressants (e.g. oral corticosteroids)"):
+        if col in cov_src.columns:
+            cov_src[col] = _parse_cat(cov_src, col)
+    event_cov_map = extract_clinical_covariates_per_event(cov_src, schema_cfg)
+    cov_names = list(clean_covariates({}))
 
     species_df = omics_dict.get("species_relab", pd.DataFrame())
     pathways_df = omics_dict.get("pathways_unstrat_relab", pd.DataFrame())
@@ -588,6 +573,7 @@ def build_visit_trajectory_store(
             "clean_mgx_sample_id": clean_sid,
             "has_mgx_sample": has_mgx,
             "is_zero_sum_mgx_sample": (clean_sid in excluded_zero) if clean_sid else False,
+            **{name: event_cov_map[cid][name] for name in cov_names},
         })
 
     events_df = pd.DataFrame(events)
@@ -737,6 +723,11 @@ def build_visit_trajectory_store(
     return trajectory_store_df
 
 
+def _site_slug(category: str) -> str:
+    """Column-name stem for a study-site category: lower-cased, spaces/hyphens -> '_'."""
+    return category.strip().lower().replace(" ", "_").replace("-", "_")
+
+
 class C1FeaturePipeline:
     """Strictly train-fitted (PR-03) feature extractor for C1 models (M0-M5, M_guild, M_guild_delta, B3, B4)."""
 
@@ -748,6 +739,7 @@ class C1FeaturePipeline:
         prevalence_threshold: float = 0.10,
         max_clr_species: int | None = None,
         max_clr_pathways: int | None = None,
+        ibd_only: bool = True,
     ) -> None:
         if arm not in self.VALID_ARMS:
             raise ValueError(f"Unknown model arm: {arm}. Valid arms are: {sorted(self.VALID_ARMS)}")
@@ -755,8 +747,12 @@ class C1FeaturePipeline:
         self.prevalence_threshold = float(prevalence_threshold)
         self.max_clr_species = max_clr_species
         self.max_clr_pathways = max_clr_pathways
+        # ibd_only=True: IBD-only primary analysis (training rows must be CD/UC, no nonIBD
+        # indicator). ibd_only=False: all-participant sensitivity analysis.
+        self.ibd_only = bool(ibd_only)
 
         self.is_fitted_: bool = False
+        self.site_categories_: list[str] = []
         self.train_medians_: dict[str, float] = {}
         self.retained_species_: list[str] = []
         self.retained_pathways_: list[str] = []
@@ -779,6 +775,23 @@ class C1FeaturePipeline:
         """Fit all medians, prevalence masks, pseudocounts, and top taxa strictly on train_pairs_df."""
         if train_pairs_df is None or train_pairs_df.empty:
             raise ValueError("train_pairs_df cannot be empty or None")
+
+        if self.ibd_only:
+            if "diagnosis" not in train_pairs_df.columns:
+                raise ValueError("ibd_only=True requires a 'diagnosis' column in train_pairs_df")
+            bad = sorted(set(train_pairs_df["diagnosis"].astype(str)) - {"CD", "UC"})
+            if bad:
+                raise ValueError(f"ibd_only=True but training rows have non-IBD diagnoses: {bad}")
+
+        # Study-site categories (train-fitted, sorted); eval-only sites map to the unknown level
+        if "site_name" not in train_pairs_df.columns:
+            raise ValueError("train_pairs_df requires a 'site_name' column (values may be missing)")
+        self.site_categories_ = sorted({
+            str(v).strip() for v in _get_series(train_pairs_df, "site_name").dropna() if str(v).strip() != ""
+        })
+        slugs = [_site_slug(c) for c in self.site_categories_]
+        if len(set(slugs)) != len(slugs):
+            raise ValueError(f"Study-site categories collide after normalisation: {self.site_categories_}")
 
         # 1. Fit clinical medians
         clinical_cols = [
@@ -941,7 +954,8 @@ class C1FeaturePipeline:
 
         # 1. Diagnosis one-hot
         diag_s = _get_series(pairs_df, "diagnosis").astype(str)
-        for d in ["CD", "UC", "nonIBD"]:
+        diag_levels = ["CD", "UC"] if self.ibd_only else ["CD", "UC", "nonIBD"]
+        for d in diag_levels:
             cols_out.append((diag_s == d).astype(np.float64).to_numpy()[:, None])
             names_out.append(f"diagnosis_{d}")
 
@@ -1016,6 +1030,18 @@ class C1FeaturePipeline:
         rh_miss = rh_raw.isna().astype(np.float64).to_numpy()[:, None]
         cols_out.extend([rh_frac, rh_miss])
         names_out.extend(["reads_human_frac", "reads_human_is_missing"])
+
+        # 6. Study site: training-fitted one-hot + unknown-or-missing level
+        site_raw = _get_series(pairs_df, "site_name")
+        site_s = site_raw.map(lambda v: str(v).strip() if pd.notna(v) else "")
+        known = np.zeros(len(site_s), dtype=bool)
+        for cat in self.site_categories_:
+            ind = (site_s == cat).to_numpy()
+            known |= ind
+            cols_out.append(ind.astype(np.float64)[:, None])
+            names_out.append(f"site_{_site_slug(cat)}")
+        cols_out.append((~known).astype(np.float64)[:, None])
+        names_out.append("site_unknown_or_missing")
 
         X_m1 = np.column_stack(cols_out)
         return X_m1, names_out
@@ -1563,66 +1589,18 @@ class C1FeaturePipeline:
 
 def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) -> dict[str, Any]:
     """Execute full C1 feature extraction across all arms and export audit artifacts."""
-    repo_root = Path(__file__).resolve().parents[4]
-    cfg_file = Path(cfg_path)
-    if not cfg_file.exists():
-        fallbacks = [
-            repo_root / "micro_trace" / "configs" / "c1_config.yaml",
-            Path.cwd() / "configs" / "c1_config.yaml",
-            Path.cwd() / "micro_trace" / "configs" / "c1_config.yaml",
-        ]
-        cfg_file = resolve_existing_path(cfg_file, fallbacks)
-        if not cfg_file.exists():
-            raise FileNotFoundError(f"Config file not found: {cfg_path}")
+    project_paths = resolve_project_paths(cfg_path, strict=True)
+    cfg_file = project_paths.config_path
+    cfg = load_yaml(str(cfg_file))
+    schema_cfg = load_yaml(str(project_paths.schema_mapping_path))
 
-    with open(cfg_file, "r", encoding="utf-8") as f:
-        cfg = yaml.safe_load(f)
-
-    # 1. Resolve paths
-    schema_path_cfg = cfg.get("paths", {}).get("schema_mapping_path")
-    schema_fallbacks = [
-        repo_root / "micro_trace" / "configs" / "schema_mapping.yaml",
-        Path.cwd() / "configs" / "schema_mapping.yaml",
-    ]
-    resolved_schema_path = resolve_existing_path(schema_path_cfg or "", schema_fallbacks)
-    with open(resolved_schema_path, "r", encoding="utf-8") as f:
-        schema_cfg = yaml.safe_load(f)
-
-    raw_dir_cfg = cfg.get("paths", {}).get("raw_data_dir")
-    raw_path = Path(raw_dir_cfg)
-    if raw_path.exists() and raw_path.is_dir():
-        resolved_raw_dir = raw_path
-    elif str(raw_dir_cfg).startswith("/content/drive") and not Path("/content/drive").exists():
-        fallbacks = [
-            repo_root / "micro-trace-data" / "raw",
-            Path.cwd() / "micro-trace-data" / "raw",
-            Path.cwd().parent / "micro-trace-data" / "raw",
-        ]
-        resolved_raw_dir = resolve_existing_path(raw_dir_cfg, fallbacks)
-    else:
-        resolved_raw_dir = raw_path
-
-    meta_file = resolved_raw_dir / "metadata" / "hmp2_metadata_2018-08-20.csv"
+    meta_file = project_paths.raw_data_dir / "metadata" / "hmp2_metadata_2018-08-20.csv"
     if not meta_file.exists():
         raise FileNotFoundError(f"Metadata file missing: {meta_file}")
     meta_df = pd.read_csv(meta_file, low_memory=False)
 
-    reports_dir_cfg = cfg.get("paths", {}).get("c1_reports_dir")
-    reports_fallbacks = [
-        repo_root / "micro_trace" / "reports" / "c1",
-        Path.cwd() / "reports" / "c1",
-        Path.cwd() / "micro_trace" / "reports" / "c1",
-    ]
-    reports_dir = resolve_existing_path(reports_dir_cfg or "", reports_fallbacks)
-    reports_dir.mkdir(parents=True, exist_ok=True)
-
-    processed_dir_cfg = cfg.get("paths", {}).get("processed_c1_dir")
-    processed_fallbacks = [
-        repo_root / "micro-trace-data" / "processed" / "c1",
-        Path.cwd() / "micro-trace-data" / "processed" / "c1",
-    ]
-    processed_dir = resolve_existing_path(processed_dir_cfg or "", processed_fallbacks)
-    processed_dir.mkdir(parents=True, exist_ok=True)
+    reports_dir = project_paths.c1_reports_dir
+    processed_dir = project_paths.processed_c1_dir
 
     # 2. Load and align omics (utilizes cached tables if available)
     omics_dict = load_and_align_omics_tables(cfg_file, cache_dir=processed_dir, force_recompute=force_recompute)
@@ -1793,7 +1771,7 @@ def run_c1_feature_audit(cfg_path: str | Path, force_recompute: bool = False) ->
 def main() -> None:
     """CLI entrypoint for Phase P1 (C1) Feature Engineering & Audit."""
     parser = argparse.ArgumentParser(description="MICRO-TRACE Phase P1 (C1) Feature Pipeline")
-    parser.add_argument("--config", type=str, default="configs/c1_config.yaml", help="Path to c1_config.yaml")
+    parser.add_argument("--config", type=str, default="micro_trace/configs/c1_config.yaml", help="Path to c1_config.yaml")
     parser.add_argument("--force-recompute", action="store_true", help="Force recomputation of omics tables and trajectory store")
     args = parser.parse_args()
 

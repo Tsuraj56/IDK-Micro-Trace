@@ -298,6 +298,7 @@ def test_c1_delta_benchmark_preserves_untouched_test_partition(tmp_path):
             "Bowel frequency during the day": 2.0,
             "Abdominal pain": "None",
             "General wellbeing": "Generally well",
+            "site_name": ["Cincinnati", "MGH", "Cedars-Sinai", "MGH Pediatrics", "Emory", np.nan][i % 6],
             "Antibiotics": "No",
             "Immunosuppressants (e.g. oral corticosteroids)": "No",
             "reads_filtered": 1e7,
@@ -321,6 +322,7 @@ def test_c1_delta_benchmark_preserves_untouched_test_partition(tmp_path):
         "paths": {
             "c1_reports_dir": str(tmp_path),
             "raw_data_dir": str(tmp_path),
+            "processed_c1_dir": str(tmp_path),
             "schema_mapping_path": "micro_trace/configs/schema_mapping.yaml",
         }
     }
@@ -424,6 +426,7 @@ def test_microtrace_attn_inner_val_isolation(tmp_path):
             "Bowel frequency during the day": 2.0,
             "Abdominal pain": "None",
             "General wellbeing": "Generally well",
+            "site_name": ["Cincinnati", "MGH", "Cedars-Sinai", "MGH Pediatrics", "Emory", np.nan][i % 6],
             "Antibiotics": "No",
             "Immunosuppressants (e.g. oral corticosteroids)": "No",
             "reads_filtered": 1e7,
@@ -444,6 +447,7 @@ def test_microtrace_attn_inner_val_isolation(tmp_path):
         "paths": {
             "c1_reports_dir": str(tmp_path),
             "raw_data_dir": str(tmp_path),
+            "processed_c1_dir": str(tmp_path),
             "schema_mapping_path": "micro_trace/configs/schema_mapping.yaml",
         }
     }

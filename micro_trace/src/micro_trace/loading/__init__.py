@@ -1,8 +1,79 @@
 """Configuration and safe data loading utilities."""
 import os
 import gzip
+from dataclasses import dataclass
+from pathlib import Path
+
 import yaml
 import pandas as pd
+
+# <repo root>/micro_trace/src/micro_trace/loading/__init__.py -> parents[4] is the repo root.
+# Derived from the package location, never from the current working directory.
+REPO_ROOT: Path = Path(__file__).resolve().parents[4]
+DEFAULT_C1_CONFIG: Path = REPO_ROOT / "micro_trace" / "configs" / "c1_config.yaml"
+
+
+def resolve_repo_path(path: str | Path, strict: bool = True) -> Path:
+    """Resolve `path` against the repository root (absolute paths are kept as given).
+
+    With strict=True a missing path raises FileNotFoundError naming it. There are no
+    candidate lists and no current-working-directory lookup.
+    """
+    if path is None or str(path) == "":
+        raise ValueError("Empty path passed to resolve_repo_path")
+    p = Path(path)
+    resolved = (p if p.is_absolute() else REPO_ROOT / p).resolve()
+    if strict and not resolved.exists():
+        raise FileNotFoundError(f"Required path does not exist: {resolved} (configured as {path!s})")
+    return resolved
+
+
+@dataclass(frozen=True)
+class ProjectPaths:
+    repo_root: Path
+    config_path: Path
+    schema_mapping_path: Path
+    raw_data_dir: Path
+    processed_c1_dir: Path
+    c1_reports_dir: Path
+    data_quality_dir: Path
+
+
+_REQUIRED_PATH_KEYS = ("raw_data_dir", "processed_c1_dir", "c1_reports_dir", "schema_mapping_path")
+
+
+def resolve_project_paths(cfg_path: str | Path | None = None, strict: bool = True) -> ProjectPaths:
+    """Resolve every project path named in c1_config.yaml relative to the repository root.
+
+    - cfg_path=None -> <repo_root>/micro_trace/configs/c1_config.yaml; relative cfg_path is
+      taken relative to the repo root.
+    - All four `paths:` keys (raw_data_dir, processed_c1_dir, c1_reports_dir,
+      schema_mapping_path) are required; a missing key raises KeyError.
+    - strict=True: config, schema, raw-data dir, processed dir and reports dir must already
+      exist, else FileNotFoundError naming the path (output dirs are NOT created here).
+    - data_quality_dir is derived as <c1_reports_dir parent>/data_quality and is never
+      validated here; the writer that uses it creates it.
+    """
+    config_path = DEFAULT_C1_CONFIG if cfg_path is None else resolve_repo_path(cfg_path, strict=False)
+    if strict and not config_path.is_file():
+        raise FileNotFoundError(f"Config file not found: {config_path}")
+    cfg = load_yaml(str(config_path))
+    paths_cfg = cfg.get("paths")
+    if not isinstance(paths_cfg, dict):
+        raise ValueError(f"{config_path}: missing mapping at 'paths'")
+    missing = [k for k in _REQUIRED_PATH_KEYS if not paths_cfg.get(k)]
+    if missing:
+        raise KeyError(f"{config_path}: missing required paths keys {missing}")
+    reports = resolve_repo_path(paths_cfg["c1_reports_dir"], strict=strict)
+    return ProjectPaths(
+        repo_root=REPO_ROOT,
+        config_path=config_path,
+        schema_mapping_path=resolve_repo_path(paths_cfg["schema_mapping_path"], strict=strict),
+        raw_data_dir=resolve_repo_path(paths_cfg["raw_data_dir"], strict=strict),
+        processed_c1_dir=resolve_repo_path(paths_cfg["processed_c1_dir"], strict=strict),
+        c1_reports_dir=reports,
+        data_quality_dir=reports.parent / "data_quality",
+    )
 
 def load_yaml(path: str) -> dict:
     if not os.path.exists(path):
