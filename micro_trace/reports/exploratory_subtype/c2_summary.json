@@ -1,0 +1,241 @@
+{
+  "groups": {
+    "CD": {
+      "families": {
+        "guild": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 0.9630927725421673,
+          "not_estimable": 0,
+          "robust_fallback": 0,
+          "tested": 7
+        },
+        "pathway": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 0.9984156390779921,
+          "not_estimable": 0,
+          "robust_fallback": 0,
+          "tested": 364
+        },
+        "species": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 0.15431345479617561,
+          "not_estimable": 0,
+          "robust_fallback": 0,
+          "tested": 118
+        }
+      },
+      "pairs": 178,
+      "participants": 34,
+      "v1_hits": {
+        "Barnesiella_intestinihominis": {
+          "coef": -0.16711490034546184,
+          "fdr_bh": 0.15431345479617561,
+          "p_normal": 0.00033548928815865434,
+          "p_t": 0.0013077411423404713
+        },
+        "Dialister_invisus": {
+          "coef": 0.09155000490077331,
+          "fdr_bh": 0.8145659571575905,
+          "p_normal": 0.0139994147101374,
+          "p_t": 0.02070930399553196
+        },
+        "Fusicatenibacter_saccharivorans": {
+          "coef": 0.05579706197111233,
+          "fdr_bh": 0.9177067076906344,
+          "p_normal": 0.022946254784864915,
+          "p_t": 0.031108701955614725
+        }
+      }
+    },
+    "UC": {
+      "families": {
+        "guild": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 0.8386852947623584,
+          "not_estimable": 0,
+          "robust_fallback": 0,
+          "tested": 7
+        },
+        "pathway": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 0.7807222689985136,
+          "not_estimable": 0,
+          "robust_fallback": 0,
+          "tested": 355
+        },
+        "species": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 0.5397719313395093,
+          "not_estimable": 0,
+          "robust_fallback": 0,
+          "tested": 122
+        }
+      },
+      "pairs": 108,
+      "participants": 22,
+      "v1_hits": {
+        "Barnesiella_intestinihominis": {
+          "coef": 0.07680162839302002,
+          "fdr_bh": 0.9148889387903258,
+          "p_normal": 0.14133788651209933,
+          "p_t": 0.16200334641309838
+        },
+        "Dialister_invisus": {
+          "coef": -0.04442148604445458,
+          "fdr_bh": 0.925030604778626,
+          "p_normal": 0.5323037265817232,
+          "p_t": 0.5416866689340873
+        },
+        "Fusicatenibacter_saccharivorans": {
+          "coef": -0.1669009822004741,
+          "fdr_bh": 0.5397719313395093,
+          "p_normal": 0.0008208054888764015,
+          "p_t": 0.004424360092946797
+        }
+      }
+    },
+    "nonIBD": {
+      "families": {
+        "guild": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 0.8532989474196924,
+          "not_estimable": 0,
+          "robust_fallback": 0,
+          "tested": 7
+        },
+        "pathway": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 1.0,
+          "not_estimable": 0,
+          "robust_fallback": 4,
+          "tested": 359
+        },
+        "species": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 0.9821385277552874,
+          "not_estimable": 0,
+          "robust_fallback": 3,
+          "tested": 138
+        }
+      },
+      "pairs": 85,
+      "participants": 19,
+      "v1_hits": {
+        "Barnesiella_intestinihominis": {
+          "coef": 0.014427251662282675,
+          "fdr_bh": 0.9858391862882204,
+          "p_normal": 0.8981552579379226,
+          "p_t": 0.9001140396544621
+        },
+        "Dialister_invisus": {
+          "coef": -0.004020240705991386,
+          "fdr_bh": 1.0,
+          "p_normal": 0.9618736874724841,
+          "p_t": 0.9626002709383186
+        },
+        "Fusicatenibacter_saccharivorans": {
+          "coef": -0.0323707352359796,
+          "fdr_bh": 0.9821385277552874,
+          "p_normal": 0.498840015413887,
+          "p_t": 0.5106940912065893
+        }
+      }
+    },
+    "nonIBD_minus_E5002": {
+      "families": {
+        "guild": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 0.8478913710836347,
+          "not_estimable": 0,
+          "robust_fallback": 0,
+          "tested": 7
+        },
+        "pathway": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 1.0,
+          "not_estimable": 0,
+          "robust_fallback": 5,
+          "tested": 359
+        },
+        "species": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 0.9657845793496848,
+          "not_estimable": 0,
+          "robust_fallback": 7,
+          "tested": 140
+        }
+      },
+      "pairs": 80,
+      "participants": 18,
+      "v1_hits": {
+        "Barnesiella_intestinihominis": {
+          "coef": 0.015850129823001158,
+          "fdr_bh": 0.9735721278416729,
+          "p_normal": 0.8897261444986806,
+          "p_t": 0.8918509197257491
+        },
+        "Dialister_invisus": {
+          "coef": -0.0028853382281067964,
+          "fdr_bh": 0.9980400069749508,
+          "p_normal": 0.9723291516527386,
+          "p_t": 0.9728561066243817
+        },
+        "Fusicatenibacter_saccharivorans": {
+          "coef": -0.03124264660177054,
+          "fdr_bh": 0.9657845793496848,
+          "p_normal": 0.5304796850255458,
+          "p_t": 0.5413407709009205
+        }
+      }
+    },
+    "nonIBD_minus_H4009": {
+      "families": {
+        "guild": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 0.9065994265757483,
+          "not_estimable": 0,
+          "robust_fallback": 1,
+          "tested": 7
+        },
+        "pathway": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 1.0,
+          "not_estimable": 0,
+          "robust_fallback": 9,
+          "tested": 360
+        },
+        "species": {
+          "hits_fdr_0.05": 0,
+          "lowest_fdr": 1.0,
+          "not_estimable": 0,
+          "robust_fallback": 3,
+          "tested": 142
+        }
+      },
+      "pairs": 78,
+      "participants": 18,
+      "v1_hits": {
+        "Barnesiella_intestinihominis": {
+          "coef": 0.0015483258169975158,
+          "fdr_bh": 1.0,
+          "p_normal": 0.9908139580512265,
+          "p_t": 0.9910031555964604
+        },
+        "Dialister_invisus": {
+          "coef": 0.048411216391300575,
+          "fdr_bh": 1.0,
+          "p_normal": 0.5997645101585176,
+          "p_t": 0.6093221128427643
+        },
+        "Fusicatenibacter_saccharivorans": {
+          "coef": -0.008464707377964613,
+          "fdr_bh": 1.0,
+          "p_normal": 0.8669256858629301,
+          "p_t": 0.8697164291919545
+        }
+      }
+    }
+  },
+  "inference": "GEE bias-reduced covariance, t reference df = G - k_between, BH per family; no FDR claim",
+  "status": "post_hoc_exploratory"
+}

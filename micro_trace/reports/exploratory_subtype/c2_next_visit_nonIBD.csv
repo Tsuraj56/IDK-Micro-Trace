@@ -1,0 +1,505 @@
+family,feature,n_obs,n_participants,status,coef,se,cov_type_used,df_t,p_t,p_normal,fdr_bh
+species,k__Archaea|p__Euryarchaeota|c__Methanobacteria|o__Methanobacteriales|f__Methanobacteriaceae|g__Methanobrevibacter|s__Methanobrevibacter_smithii,85,19,ok,-0.014692497560917273,0.057189598558443966,bias_reduced,13,0.8012705807105671,0.7972493603945646,0.9821385277552874
+species,k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_adolescentis,85,19,ok,-0.0685287585756139,0.05491784057593695,bias_reduced,13,0.2340985001688351,0.21208912075181052,0.9821385277552874
+species,k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_bifidum,85,19,ok,0.02348135023067214,0.08246251504487112,bias_reduced,13,0.78031990261323,0.7758342960924034,0.9821385277552874
+species,k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_breve,85,19,ok,0.11648242397489618,0.12113660581207668,bias_reduced,13,0.35380646995012105,0.33626109252274183,0.9821385277552874
+species,k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_longum,85,19,ok,-0.04411446882683139,0.06575307637470075,bias_reduced,13,0.5140213399171396,0.5022771644226115,0.9821385277552874
+species,k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Bifidobacteriales|f__Bifidobacteriaceae|g__Bifidobacterium|s__Bifidobacterium_pseudocatenulatum,85,19,ok,0.12558215521828706,0.07286774243433847,bias_reduced,13,0.10849591287794998,0.08481153298669176,0.9821385277552874
+species,k__Bacteria|p__Actinobacteria|c__Actinobacteria|o__Propionibacteriales|f__Propionibacteriaceae|g__Cutibacterium|s__Cutibacterium_acnes,85,19,ok,-0.03390675999507546,0.041382135312317596,bias_reduced,13,0.42734907415714546,0.41258251587880046,0.9821385277552874
+species,k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Coriobacteriaceae|g__Collinsella|s__Collinsella_aerofaciens,85,19,ok,0.05307128883715026,0.07568549188254493,bias_reduced,13,0.4955342979409408,0.48317308241908474,0.9821385277552874
+species,k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Coriobacteriales|f__Coriobacteriaceae|g__Collinsella|s__Collinsella_stercoris,85,19,ok,0.015453648248111691,0.04689200491828044,bias_reduced,13,0.7469834060625724,0.7417337545084997,0.9821385277552874
+species,k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Eggerthellales|f__Eggerthellaceae|g__Adlercreutzia|s__Adlercreutzia_equolifaciens,85,19,ok,0.02122262967353797,0.05042948892280938,bias_reduced,13,0.6807475506225962,0.6738736069446147,0.9821385277552874
+species,k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Eggerthellales|f__Eggerthellaceae|g__Asaccharobacter|s__Asaccharobacter_celatus,85,19,ok,0.02275885476966746,0.054984749935738465,bias_reduced,13,0.6856859266305902,0.6789384626539663,0.9821385277552874
+species,k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Eggerthellales|f__Eggerthellaceae|g__Eggerthella|s__Eggerthella_lenta,85,19,ok,-0.022718165309257715,0.050587998505880596,bias_reduced,13,0.660767623892519,0.653372422531612,0.9821385277552874
+species,k__Bacteria|p__Actinobacteria|c__Coriobacteriia|o__Eggerthellales|f__Eggerthellaceae|g__Gordonibacter|s__Gordonibacter_pamelaeae,85,19,ok,0.015118790279633611,0.038050472459027124,bias_reduced,13,0.6975672079565863,0.6911203283997984,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_caccae,85,19,ok,0.03207939969177374,0.07559987210438061,bias_reduced,13,0.6782620901977356,0.6713241413112863,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_cellulosilyticus,85,19,ok,0.002371223730806298,0.061621485833446926,bias_reduced,13,0.9698892632555253,0.9693046027119192,1.0
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_dorei,85,19,ok,0.05454725570467819,0.05932179845056318,bias_reduced,13,0.3745736140368258,0.35782650846512853,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_eggerthii,85,19,ok,-0.009207586416377098,0.10170225495914469,bias_reduced,13,0.9292423796336017,0.9278622949686727,0.9986521262742011
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_faecis,85,19,ok,0.027407380580398277,0.05879809506428916,bias_reduced,13,0.6488385110454705,0.6411245867682396,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_faecis_CAG_32,85,19,ok,0.027560209565794126,0.055515143982968425,bias_reduced,13,0.6278688640584642,0.6195805600346831,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_finegoldii,85,19,ok,0.11969126731069328,0.1001357219625689,bias_reduced,13,0.25332355167527854,0.23197358863417916,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_fragilis,85,19,ok,-0.02765931694442798,0.057898004575567576,bias_reduced,13,0.6407785757654377,0.6328460378578461,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_galacturonicus,85,19,ok,-0.05158790913236477,0.03855622808216328,bias_reduced,13,0.20383407408689827,0.18089917648397258,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_intestinalis,85,19,ok,-0.010398383989174038,0.03672096062349825,bias_reduced,13,0.7815033033443467,0.7770442369023762,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_massiliensis,85,19,ok,-0.060856420230893105,0.07388365369945846,bias_reduced,13,0.42497561062917744,0.4101219267643301,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_ovatus,85,19,ok,-0.021151895815737034,0.11479122582070996,bias_reduced,13,0.8566496146468303,0.8538063173863271,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_stercoris,85,19,ok,-0.09096143713845752,0.07923959939418221,bias_reduced,13,0.27168398462567706,0.2509978593872251,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_thetaiotaomicron,85,19,ok,0.026841996514198618,0.04864682108306401,robust,13,0.5904634083892317,0.5811039710786335,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_uniformis,85,19,ok,0.04227268138433113,0.10341598931988363,bias_reduced,13,0.6893670103406088,0.6827132309227197,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_vulgatus,85,19,ok,0.013708882506621941,0.08248181620865455,bias_reduced,13,0.8705528216583037,0.8679956987476345,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Bacteroidaceae|g__Bacteroides|s__Bacteroides_xylanisolvens,85,19,ok,-0.10539350204826022,0.09111830676531155,bias_reduced,13,0.2682219112969244,0.2474086007729691,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Barnesiellaceae|g__Barnesiella|s__Barnesiella_intestinihominis,85,19,ok,0.014427251662282675,0.1127198972988168,bias_reduced,13,0.9001140396544621,0.8981552579379226,0.9858391862882204
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Barnesiellaceae|g__Coprobacter|s__Coprobacter_fastidiosus,85,19,ok,0.034909473742801116,0.075093488992484,bias_reduced,13,0.6497077790310303,0.6420172737329812,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Odoribacteraceae|g__Butyricimonas|s__Butyricimonas_synergistica,85,19,ok,-0.032425283403295264,0.050364790463868485,bias_reduced,13,0.53089427858542,0.5196995799637647,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Odoribacteraceae|g__Butyricimonas|s__Butyricimonas_virosa,85,19,ok,0.007693668170398541,0.05765956269543817,bias_reduced,13,0.895894656133544,0.8938512263692847,0.9858391862882204
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Odoribacteraceae|g__Odoribacter|s__Odoribacter_splanchnicus,85,19,ok,-0.0807624360560464,0.1371925064312484,bias_reduced,13,0.566164680640144,0.556076194617901,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Paraprevotella|s__Paraprevotella_xylaniphila,85,19,ok,0.03251957885160926,0.06333663926484727,bias_reduced,13,0.6162577082637674,0.6076434079601416,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_copri,85,19,ok,-0.05630519286694072,0.08103149264579164,bias_reduced,13,0.499377412248701,0.48714575038409613,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Prevotellaceae|g__Prevotella|s__Prevotella_corporis,85,19,ok,-0.021116599718952134,0.04202380794638752,bias_reduced,13,0.6237259022660477,0.6153219399993848,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_finegoldii,85,19,ok,-0.013071124247343257,0.06587745512491296,bias_reduced,13,0.8457890663922377,0.8427198006716347,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_indistinctus,85,19,ok,0.014949862366244154,0.07726145444230845,bias_reduced,13,0.8495602760493476,0.846569727786172,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_inops,85,19,ok,-0.016638614146234496,0.046870962540662905,bias_reduced,13,0.7282917074629335,0.7225988225787099,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_putredinis,85,19,ok,0.022092882194470427,0.09051603843988386,bias_reduced,13,0.810980940240429,0.8071711931446953,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Rikenellaceae|g__Alistipes|s__Alistipes_shahii,85,19,ok,0.021472308935842052,0.04756350729550754,robust,13,0.6591080367218327,0.6516688357185492,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Tannerellaceae|g__Parabacteroides|s__Parabacteroides_distasonis,85,19,ok,0.04313939270354279,0.09089009859619634,bias_reduced,13,0.6429230645141728,0.6350489530185215,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Tannerellaceae|g__Parabacteroides|s__Parabacteroides_goldsteinii,85,19,ok,-0.014695554847881463,0.05937690088096396,bias_reduced,13,0.8083902097541815,0.8045242644287958,0.9821385277552874
+species,k__Bacteria|p__Bacteroidetes|c__Bacteroidia|o__Bacteroidales|f__Tannerellaceae|g__Parabacteroides|s__Parabacteroides_merdae,85,19,ok,0.04932886626493783,0.0750661006275714,bias_reduced,13,0.5225561061283402,0.5110915100605731,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Lactobacillaceae|g__Lactobacillus|s__Lactobacillus_rogosae,85,19,ok,-0.019357254345770708,,bias_reduced,13,,,
+species,k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_parasanguinis,85,19,ok,0.1209035133461202,0.05334553133029576,bias_reduced,13,0.04113982613579604,0.023425526288294318,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_salivarius,85,19,ok,0.05373628914702496,0.05575709609557988,bias_reduced,13,0.35275380033955794,0.3351677922058942,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Bacilli|o__Lactobacillales|f__Streptococcaceae|g__Streptococcus|s__Streptococcus_thermophilus,85,19,ok,-0.04546887544465725,0.08665333259696006,bias_reduced,13,0.6086089541276375,0.5997767384854394,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_bolteae_CAG_59,85,19,ok,0.03885601853851679,0.09735223318557185,bias_reduced,13,0.6962780121658885,0.6897987676372153,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Clostridium|s__Clostridium_sp_CAG_58,85,19,ok,-0.036436900728764814,0.06144955135041798,bias_reduced,13,0.5633839993116324,0.5532103751994973,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiaceae|g__Hungatella|s__Hungatella_hathewayi,85,19,ok,0.05556926466125854,0.05267348292824509,bias_reduced,13,0.31064917108867596,0.2914362636660516,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_unclassified|g__Intestinimonas|s__Intestinimonas_butyriciproducens,85,19,ok,0.05564475729422802,0.04846468931329415,bias_reduced,13,0.27159581401863125,0.2509064395448545,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_unclassified|g__Lawsonibacter|s__Lawsonibacter_asaccharolyticus,85,19,ok,0.008678389776044576,0.05060901260204174,bias_reduced,13,0.866487491994743,0.8638470341823022,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Clostridiales_unclassified|g__Monoglobus|s__Monoglobus_pectinilyticus,85,19,ok,0.11488230170181259,0.04958508657090162,bias_reduced,13,0.037466411425942585,0.020510702138671715,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_eligens,85,19,ok,-0.0021638881352336755,0.042758717992521636,bias_reduced,13,0.9604080432354717,0.9596387277607363,1.0
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_hallii,85,19,ok,-0.08405171573539129,0.05187822252557564,bias_reduced,13,0.12918744113790995,0.10519503553372292,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_ramulus,85,19,ok,-0.09684925305834234,0.055940386726126494,bias_reduced,13,0.10704609504542742,0.08339935009023397,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_sp_CAG_274,85,19,ok,-0.017022425318694825,0.0436308107001812,bias_reduced,13,0.7027454143299728,0.6964279277826948,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_sp_CAG_38,85,19,ok,0.017942979169259094,0.0442281171767466,bias_reduced,13,0.6915671805705359,0.684969156105538,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Eubacteriaceae|g__Eubacterium|s__Eubacterium_ventriosum,85,19,ok,0.07313136084930592,0.07226382262850764,bias_reduced,13,0.3300014909687415,0.3115355897777583,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Anaerostipes|s__Anaerostipes_hadrus,85,19,ok,-0.10088264506577252,0.05873776347367533,bias_reduced,13,0.10959759030780243,0.08588618763574993,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Anaerotignum|s__Anaerotignum_lactatifermentans,85,19,ok,0.055276163387813,0.05476825194508144,bias_reduced,13,0.33126051785028293,0.3128433274014687,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_obeum,85,19,ok,-0.07469748116800061,0.04985104381645829,bias_reduced,13,0.15791092385117464,0.1340258295926173,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_sp_CAG_257,85,19,ok,-0.004071891088877958,0.04788014220577426,bias_reduced,13,0.9335226397780574,0.9322268707956682,0.9986521262742011
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Blautia_wexlerae,85,19,ok,-0.052589092879287654,0.06893408789671213,bias_reduced,13,0.459149637373553,0.4455292898003773,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Ruminococcus_gnavus,85,19,ok,-0.06448512384856603,0.07422560770696135,bias_reduced,13,0.4007269755074211,0.3849718937941783,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Blautia|s__Ruminococcus_torques,85,19,ok,-0.026635446666059354,0.06710344436865565,bias_reduced,13,0.6978578320225968,0.6914182401905682,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Coprococcus|s__Coprococcus_catus,85,19,ok,-0.06573548195257979,0.034387006379293976,bias_reduced,13,0.078218010582203,0.05592273935350181,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Coprococcus|s__Coprococcus_comes,85,19,ok,0.028154185866475296,0.07919728950731796,bias_reduced,13,0.7279210938713945,0.72221930613555,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Coprococcus|s__Coprococcus_eutactus,85,19,ok,0.02426689578419557,0.07267016097154391,bias_reduced,13,0.7437562170959341,0.7384308346687969,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Dorea|s__Dorea_formicigenerans,85,19,ok,-0.01586706414349302,0.05501658849162554,bias_reduced,13,0.777583788012138,0.7730366720968813,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Dorea|s__Dorea_longicatena,85,19,ok,-0.04503614748991143,0.049647732451057046,bias_reduced,13,0.38085388392796427,0.36434657593346176,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Dorea|s__Dorea_sp_CAG_317,85,19,ok,0.00021549423433991802,0.07696311395166469,bias_reduced,13,0.9978084628539166,0.9977659519082396,1.0
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Eisenbergiella|s__Eisenbergiella_massiliensis,85,19,ok,-0.09926440177669456,0.052373371002561696,bias_reduced,13,0.08050253046897214,0.058049756542505285,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Eisenbergiella|s__Eisenbergiella_tayi,85,19,ok,-0.07400233086492712,0.04947185082291884,bias_reduced,13,0.15857061853893495,0.1346934711619748,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Fusicatenibacter|s__Fusicatenibacter_saccharivorans,85,19,ok,-0.0323707352359796,0.04786332669001986,bias_reduced,13,0.5106940912065893,0.498840015413887,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_aldenense,85,19,ok,-0.04517862379130734,0.09536617619396719,bias_reduced,13,0.6435436745027902,0.6356864361293165,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_asparagiforme,85,19,ok,0.1210176292125226,0.09856385724740717,bias_reduced,13,0.24128650945647656,0.21951853077912575,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_bolteae,85,19,ok,-0.023779510925480446,0.04273940206079877,bias_reduced,13,0.5873984429078776,0.5779485111083728,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_citroniae,85,19,ok,-0.023279580955816555,0.048954943216015005,bias_reduced,13,0.6422997926886808,0.6344087197489104,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_clostridioforme,85,19,ok,-0.05387108853307108,0.055443814653367084,bias_reduced,13,0.3489650608622462,0.33123272334369935,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_lavalense,85,19,ok,-0.08018771512751185,0.10415278394072701,bias_reduced,13,0.4551197721522956,0.44135644136343877,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_saccharolyticum,85,19,ok,-0.042123808809233686,0.060861598323166156,bias_reduced,13,0.5010350782017111,0.4888590902501262,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnoclostridium|s__Clostridium_symbiosum,85,19,ok,-0.024251231432519678,0.04533850556746125,bias_reduced,13,0.6017538079477778,0.5927241209279,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnospira|s__Lachnospira_pectinoschiza,85,19,ok,-0.030519573291690555,0.06656275902952576,bias_reduced,13,0.6541584258651216,0.6465873460935325,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Lachnospiraceae_unclassified|s__Eubacterium_rectale,85,19,ok,-0.004950700799432112,0.14048034193713976,bias_reduced,13,0.9724227631280865,0.9718873815430498,1.0
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_faecis,85,19,ok,-0.03357956776701383,0.06663969301887984,bias_reduced,13,0.6227643896648588,0.6143334807060912,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_hominis,85,19,ok,-0.05181718837371446,0.049870795815354814,bias_reduced,13,0.31773144784347984,0.298791386607579,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_intestinalis,85,19,ok,0.04212895320693975,0.048759911441364774,bias_reduced,13,0.40324411106044694,0.38758349988530716,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_inulinivorans,85,19,ok,-0.0349972454841591,0.07581706078855997,bias_reduced,13,0.6519963367951298,0.6443673410379548,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_sp_CAG_182,85,19,ok,-0.03234594589165388,1408262.7442721329,bias_reduced,13,0.9999999820223637,0.9999999816736395,1.0
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Roseburia|s__Roseburia_sp_CAG_471,85,19,ok,-0.02755718161122268,0.043213195893517665,bias_reduced,13,0.5347384267317783,0.523667078260351,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Lachnospiraceae|g__Sellimonas|s__Sellimonas_intestinalis,85,19,ok,0.027972392904479927,0.056353118293311875,bias_reduced,13,0.6279154432264894,0.6196284354076065,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Oscillospiraceae|g__Oscillibacter|s__Oscillibacter_sp_57_20,85,19,ok,0.07641552639802145,0.08134419597569516,bias_reduced,13,0.36464817972377395,0.34752043683849265,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Oscillospiraceae|g__Oscillibacter|s__Oscillibacter_sp_CAG_241,85,19,ok,-0.0681595504377395,0.049211743274203204,bias_reduced,13,0.1893526752469673,0.16604447697161395,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Peptostreptococcaceae|g__Intestinibacter|s__Intestinibacter_bartlettii,85,19,ok,0.010781381050044177,0.03733697832185016,robust,13,0.7773190410676455,0.7727659625630207,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Agathobaculum|s__Agathobaculum_butyriciproducens,85,19,ok,-0.08004680614136127,0.057198397362092444,bias_reduced,13,0.18508258512631312,0.16167541550322773,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Anaeromassilibacillus|s__Anaeromassilibacillus_sp_An250,85,19,ok,0.05723194642073392,0.050027019688845306,bias_reduced,13,0.27324361558026256,0.2526150496659555,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Anaerotruncus|s__Anaerotruncus_colihominis,85,19,ok,0.022284382054526885,0.053101037773256664,bias_reduced,13,0.6815862412688788,0.6747338425783855,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Faecalibacterium|s__Faecalibacterium_prausnitzii,85,19,ok,-0.00335516829046248,0.12487483171182749,bias_reduced,13,0.9789728918924645,0.9785648166041289,1.0
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Flavonifractor|s__Flavonifractor_plautii,85,19,ok,0.019634698242036657,0.03822027004741021,bias_reduced,13,0.6160642345759082,0.6074444533558427,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Gemmiger|s__Gemmiger_formicilis,85,19,ok,-0.032334633212217946,0.08213138348801809,bias_reduced,13,0.7001882335720903,0.6938069687864413,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcaceae_unclassified|s__Clostridium_leptum,85,19,ok,0.00796410710775212,0.05863488213892077,bias_reduced,13,0.8940400113930804,0.8919593002265443,0.9858391862882204
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcaceae_unclassified|s__Eubacterium_siraeum,85,19,ok,-0.029899812295165033,0.0726997072618875,bias_reduced,13,0.6875679788837217,0.6808684766442128,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcaceae_unclassified|s__Ruminococcaceae_bacterium_D16,85,19,ok,0.1747025222117729,0.06123240468831968,bias_reduced,13,0.013575891426593585,0.004329421986411426,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bicirculans,85,19,ok,0.026373904185120232,0.09873937307775973,bias_reduced,13,0.793577764368305,0.789387351551101,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_bromii,85,19,ok,-0.015569484988150587,0.06756840506300134,bias_reduced,13,0.821347574965779,0.8177611312054572,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruminococcus|s__Ruminococcus_lactaris,85,19,ok,-0.05220080166200835,0.10151540357513164,bias_reduced,13,0.6157305182433497,0.6071012793798364,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Clostridia|o__Clostridiales|f__Ruminococcaceae|g__Ruthenibacterium|s__Ruthenibacterium_lactatiformans,85,19,ok,0.02322685016547483,0.05380867165171641,bias_reduced,13,0.6730638353389123,0.665991259325829,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Dielma|s__Dielma_fastidiosa,85,19,ok,-0.00800669486205847,0.037155138531151405,bias_reduced,13,0.8327265997677261,0.829382494995004,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Erysipelatoclostridium|s__Clostridium_innocuum,85,19,ok,-0.018179296877265178,0.04878183269867165,bias_reduced,13,0.7154027658060478,0.7093975570210527,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Erysipelatoclostridium|s__Clostridium_spiroforme,85,19,ok,0.05944544080118665,0.04775434976206116,bias_reduced,13,0.23517265535576862,0.21319891492394016,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Holdemania|s__Holdemania_filiformis,85,19,ok,-0.05464343741332151,0.04901510079449051,bias_reduced,13,0.2851097932382661,0.2649238674711615,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Erysipelotrichia|o__Erysipelotrichales|f__Erysipelotrichaceae|g__Turicibacter|s__Turicibacter_sanguinis,85,19,ok,0.016754040766220328,0.050947445307504696,bias_reduced,13,0.7475068618418873,0.7422694633831632,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_110,85,19,ok,-0.04195763260722174,0.03888630101013217,bias_reduced,13,0.30020879522796917,0.28059559404564416,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_145,85,19,ok,0.012091990750102467,0.07257817626768398,bias_reduced,13,0.8702431952959191,0.8676797350267751,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Firmicutes_unclassified|o__Firmicutes_unclassified|f__Firmicutes_unclassified|g__Firmicutes_unclassified|s__Firmicutes_bacterium_CAG_83,85,19,ok,0.021662708122327425,0.04977639740266491,bias_reduced,13,0.6705548973068238,0.6634169713630059,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Negativicutes|o__Acidaminococcales|f__Acidaminococcaceae|g__Acidaminococcus|s__Acidaminococcus_intestini,85,19,ok,-0.02573535873163758,0.07463476250056666,bias_reduced,13,0.7357464764564452,0.7302317118166856,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Negativicutes|o__Acidaminococcales|f__Acidaminococcaceae|g__Phascolarctobacterium|s__Phascolarctobacterium_faecium,85,19,ok,-0.05476686557468948,0.06490115581026597,bias_reduced,13,0.4140117909959302,0.39875301388890816,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Dialister|s__Dialister_invisus,85,19,ok,-0.004020240705991386,0.08410115120246439,bias_reduced,13,0.9626002709383186,0.9618736874724841,1.0
+species,k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Megasphaera|s__Megasphaera_sp_DISK_18,85,19,ok,0.1578820469324782,0.11500445698723404,bias_reduced,13,0.1930227690223647,0.16980390898372588,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Megasphaera|s__Megasphaera_sp_MJR8396C,85,19,ok,0.009767498159053164,0.13807031368858702,bias_reduced,13,0.9446790629009567,0.9436023553818043,1.0
+species,k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_atypica,85,19,ok,0.013173877233914921,0.08071904759300363,bias_reduced,13,0.8728656437732458,0.870355809621699,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_dispar,85,19,ok,0.04249701281481592,0.0646294281438295,bias_reduced,13,0.5223009121480263,0.5108280051580099,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_infantium,85,19,ok,0.04869195617756982,0.06733963920271474,bias_reduced,13,0.48243833347206344,0.4696306459435845,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_parvula,85,19,ok,-0.015466797197339337,0.0690435941585911,bias_reduced,13,0.8262278348521348,0.8227456714965464,0.9821385277552874
+species,k__Bacteria|p__Firmicutes|c__Negativicutes|o__Veillonellales|f__Veillonellaceae|g__Veillonella|s__Veillonella_sp_T11011_6,85,19,ok,0.06785392234601116,0.07544634429252875,bias_reduced,13,0.384813996495782,0.3684574221689597,0.9821385277552874
+species,k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Burkholderiales|f__Sutterellaceae|g__Parasutterella|s__Parasutterella_excrementihominis,85,19,ok,-0.028460770188713246,0.07704426784300918,bias_reduced,13,0.7177710223431181,0.7118236233848632,0.9821385277552874
+species,k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Burkholderiales|f__Sutterellaceae|g__Sutterella|s__Sutterella_parvirubra,85,19,ok,0.021096369084686737,0.054749114437373556,bias_reduced,13,0.7062254541907181,0.6999943877903244,0.9821385277552874
+species,k__Bacteria|p__Proteobacteria|c__Betaproteobacteria|o__Burkholderiales|f__Sutterellaceae|g__Turicimonas|s__Turicimonas_muris,85,19,ok,0.010957673223878512,0.05505325585899354,bias_reduced,13,0.8453124900411707,0.8422332570408669,0.9821385277552874
+species,k__Bacteria|p__Proteobacteria|c__Deltaproteobacteria|o__Desulfovibrionales|f__Desulfovibrionaceae|g__Bilophila|s__Bilophila_wadsworthia,85,19,ok,0.04792737478193229,0.07214241386083485,bias_reduced,13,0.5180809829662977,0.5064702101762254,0.9821385277552874
+species,k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Enterobacterales|f__Enterobacteriaceae|g__Escherichia|s__Escherichia_coli,85,19,ok,0.006782905172063406,0.05773233526714806,bias_reduced,13,0.9082685085575334,0.9064726862103472,0.9869374344955875
+species,k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Haemophilus|s__Haemophilus_parainfluenzae,85,19,ok,0.009108137313907744,0.056946113836382754,bias_reduced,13,0.8753843399557997,0.8729259058540639,0.9821385277552874
+species,k__Bacteria|p__Proteobacteria|c__Gammaproteobacteria|o__Pasteurellales|f__Pasteurellaceae|g__Haemophilus|s__Haemophilus_sp_HMSC71H05,85,19,ok,0.04340823748933842,0.057986243353237224,bias_reduced,13,0.46742979901838094,0.45410107999934,0.9821385277552874
+species,k__Bacteria|p__Proteobacteria|c__Proteobacteria_unclassified|o__Proteobacteria_unclassified|f__Proteobacteria_unclassified|g__Proteobacteria_unclassified|s__Proteobacteria_bacterium_CAG_139,85,19,ok,-0.010402344099925492,0.042508055005785514,bias_reduced,13,0.8104975980603847,0.8066773784132392,0.9821385277552874
+species,k__Bacteria|p__Verrucomicrobia|c__Verrucomicrobiae|o__Verrucomicrobiales|f__Akkermansiaceae|g__Akkermansia|s__Akkermansia_muciniphila,85,19,ok,0.04532359048844066,0.06725203826151194,bias_reduced,13,0.512157483267791,0.5003518064636472,0.9821385277552874
+pathway,1CMET2-PWY: N10-formyl-tetrahydrofolate biosynthesis,85,19,ok,-0.003955735753710066,0.07357481214743813,bias_reduced,13,0.9579399999644781,0.9571225469571784,1.0
+pathway,3-HYDROXYPHENYLACETATE-DEGRADATION-PWY: 4-hydroxyphenylacetate degradation,85,19,ok,0.1049246993105616,0.059422215493858455,bias_reduced,13,0.10089751959712702,0.07743801975249363,1.0
+pathway,ALLANTOINDEG-PWY: superpathway of allantoin degradation in yeast,85,19,ok,0.007534773226553956,0.04834531089237238,bias_reduced,13,0.8785428249199985,0.8761487057463636,1.0
+pathway,ANAEROFRUCAT-PWY: homolactic fermentation,85,19,ok,-0.09807147754740038,0.08226664391059982,bias_reduced,13,0.25452279685146345,0.23321531103888526,1.0
+pathway,ANAGLYCOLYSIS-PWY: glycolysis III (from glucose),85,19,ok,-0.03284777456353199,0.07705709143973412,bias_reduced,13,0.6768786631915543,0.6699049866442822,1.0
+pathway,ARG+POLYAMINE-SYN: superpathway of arginine and polyamine biosynthesis,85,19,ok,0.014546922008456288,0.035705575084657486,bias_reduced,13,0.6903338035899372,0.6837045458967946,1.0
+pathway,"ARGDEG-PWY: superpathway of L-arginine, putrescine, and 4-aminobutanoate degradation",85,19,ok,0.014416243991947861,0.055768575504032254,bias_reduced,13,0.8000676964506995,0.796020118747281,1.0
+pathway,ARGININE-SYN4-PWY: L-ornithine de novo  biosynthesis,85,19,ok,0.015944577833099157,0.07372419131283284,bias_reduced,13,0.8321313928063978,0.8287746810849309,1.0
+pathway,"ARGORNPROST-PWY: arginine, ornithine and proline interconversion",85,19,ok,-0.01734807601058446,0.05055374258489606,bias_reduced,13,0.73696316111271,0.7314772957914546,1.0
+pathway,ARGSYN-PWY: L-arginine biosynthesis I (via L-ornithine),85,19,ok,-0.11103612602941733,0.07613379461251094,bias_reduced,13,0.1684552810966205,0.1447209134334075,1.0
+pathway,ARGSYNBSUB-PWY: L-arginine biosynthesis II (acetyl cycle),85,19,ok,-0.11004908715469156,0.07569879913118195,bias_reduced,13,0.1697215189153012,0.14600845701333434,1.0
+pathway,ARO-PWY: chorismate biosynthesis I,85,19,ok,-0.03212069096211595,0.07084989031778938,bias_reduced,13,0.6577626098199001,0.6502876578584569,1.0
+pathway,ASPASN-PWY: superpathway of L-aspartate and L-asparagine biosynthesis,85,19,ok,0.013000918511046787,0.07320714475351149,bias_reduced,13,0.8617815903939002,0.8590443168782093,1.0
+pathway,AST-PWY: L-arginine degradation II (AST pathway),85,19,ok,0.0183448563160096,0.052558142972501255,bias_reduced,13,0.7326483897385839,0.7270598215147518,1.0
+pathway,BIOTIN-BIOSYNTHESIS-PWY: biotin biosynthesis I,85,19,ok,0.051347077073081566,0.0540080295969793,bias_reduced,13,0.35908314650402795,0.3417412378909952,1.0
+pathway,BRANCHED-CHAIN-AA-SYN-PWY: superpathway of branched amino acid biosynthesis,85,19,ok,-0.015027244296784332,0.0828696760463594,bias_reduced,13,0.8589006907728054,0.8561039573133008,1.0
+pathway,CALVIN-PWY: Calvin-Benson-Bassham cycle,85,19,ok,-0.11710804646758055,0.065394298868269,bias_reduced,13,0.09662661311876668,0.07332555225045402,1.0
+pathway,CENTFERM-PWY: pyruvate fermentation to butanoate,85,19,ok,0.01559222203598387,0.0712598060919428,bias_reduced,13,0.8301972746812071,0.8267995449825835,1.0
+pathway,CITRULBIO-PWY: L-citrulline biosynthesis,85,19,ok,0.006660390965549364,0.047903224540128735,bias_reduced,13,0.8915505768880863,0.8894197509700714,1.0
+pathway,COA-PWY-1: coenzyme A biosynthesis II (mammalian),85,19,ok,-0.02312005682717253,0.07299222397316604,bias_reduced,13,0.7564647141808578,0.7514356985496783,1.0
+pathway,COA-PWY: coenzyme A biosynthesis I,85,19,ok,-0.017697615289225713,0.07331642209139677,bias_reduced,13,0.813020962216305,0.8092553553664257,1.0
+pathway,COBALSYN-PWY: adenosylcobalamin salvage from cobinamide I,85,19,ok,-0.03658389391676864,0.07853423317890738,bias_reduced,13,0.6490429412322506,0.6413345272779005,1.0
+pathway,COLANSYN-PWY: colanic acid building blocks biosynthesis,85,19,ok,-0.06713360164657001,0.06592676191246774,bias_reduced,13,0.32711039930489416,0.3085326701033181,1.0
+pathway,COMPLETE-ARO-PWY: superpathway of aromatic amino acid biosynthesis,85,19,ok,-0.027890402940615875,0.04614437559740568,robust,13,0.5559694138996322,0.5455670429527751,1.0
+pathway,DAPLYSINESYN-PWY: L-lysine biosynthesis I,85,19,ok,-0.011430049287260678,0.05023153496331983,bias_reduced,13,0.8235377855467543,0.8199982070463432,1.0
+pathway,DENOVOPURINE2-PWY: superpathway of purine nucleotides de novo biosynthesis II,85,19,ok,-0.003802610811439482,0.07124278135696363,bias_reduced,13,0.958244333432853,0.9574328179782643,1.0
+pathway,DTDPRHAMSYN-PWY: dTDP-L-rhamnose biosynthesis I,85,19,ok,-0.01760111704279721,0.07147346148824521,bias_reduced,13,0.8093259252660072,0.8054802959918301,1.0
+pathway,ECASYN-PWY: enterobacterial common antigen biosynthesis,85,19,ok,0.031274781917155325,0.04444553572994781,bias_reduced,13,0.494052569374374,0.48164122524668707,1.0
+pathway,ENTBACSYN-PWY: enterobactin biosynthesis,85,19,ok,0.01655183710870909,0.04509858883009956,bias_reduced,13,0.7195131792465598,0.7136081843430545,1.0
+pathway,FAO-PWY: fatty acid &beta;-oxidation I,85,19,ok,0.07676531661975465,0.047181385557036236,bias_reduced,13,0.12771468755901122,0.10373168572398694,1.0
+pathway,FASYN-ELONG-PWY: fatty acid elongation -- saturated,85,19,ok,0.051320991083027685,0.053498783079883865,bias_reduced,13,0.3549139650902116,0.33741132113846173,1.0
+pathway,FASYN-INITIAL-PWY: superpathway of fatty acid biosynthesis initiation (E. coli),85,19,ok,0.05235039485985639,0.053852439805180945,bias_reduced,13,0.34873787140087287,0.33099675516570615,1.0
+pathway,FERMENTATION-PWY: mixed acid fermentation,85,19,ok,0.04517183320093607,0.04596347480846238,bias_reduced,13,0.3436549616711554,0.3257173398877645,1.0
+pathway,FOLSYN-PWY: superpathway of tetrahydrofolate biosynthesis and salvage,85,19,ok,0.020479036136744386,0.037456946176873694,bias_reduced,13,0.5938213462333257,0.5845605724947829,1.0
+pathway,FUC-RHAMCAT-PWY: superpathway of fucose and rhamnose degradation,85,19,ok,0.03507082010587215,0.06397234409841143,bias_reduced,13,0.5928317060195096,0.5835419066514957,1.0
+pathway,FUCCAT-PWY: fucose degradation,85,19,ok,-0.0390192206360461,0.047601873976268326,bias_reduced,13,0.4271610283307085,0.4123875748172193,1.0
+pathway,GALACT-GLUCUROCAT-PWY: superpathway of hexuronide and hexuronate degradation,85,19,ok,-0.052386201421089844,0.06783217380898192,bias_reduced,13,0.45375383406559117,0.4399418844944888,1.0
+pathway,GALACTARDEG-PWY: D-galactarate degradation I,85,19,ok,0.0027062176246487,0.05551683688046354,bias_reduced,13,0.9618627611227328,0.9611218043763176,1.0
+pathway,GALACTUROCAT-PWY: D-galacturonate degradation I,85,19,ok,-0.059724911755567545,0.06740702495539798,bias_reduced,13,0.39169486016502886,0.3755992395800746,1.0
+pathway,"GLCMANNANAUT-PWY: superpathway of N-acetylglucosamine, N-acetylmannosamine and N-acetylneuraminate degradation",85,19,ok,-0.09953815770467785,0.06978963537682688,bias_reduced,13,0.17736464064080698,0.1537933377598098,1.0
+pathway,GLUCARDEG-PWY: D-glucarate degradation I,85,19,ok,0.04410153192254484,0.04973733976675973,robust,13,0.39135505794666303,0.37524658027995217,1.0
+pathway,GLUCARGALACTSUPER-PWY: superpathway of D-glucarate and D-galactarate degradation,85,19,ok,0.0027062176246487,0.05551683688046354,bias_reduced,13,0.9618627611227328,0.9611218043763176,1.0
+pathway,GLUCONEO-PWY: gluconeogenesis I,85,19,ok,-0.08454666464416949,0.07762046659559008,bias_reduced,13,0.29583187144930156,0.27605176934688247,1.0
+pathway,GLUCOSE1PMETAB-PWY: glucose and glucose-1-phosphate degradation,85,19,ok,-0.003192501303624079,0.038706418620370615,bias_reduced,13,0.9355215529581539,0.9342651061419096,1.0
+pathway,GLUCUROCAT-PWY: superpathway of &beta;-D-glucuronide and D-glucuronate degradation,85,19,ok,-0.05516381106159689,0.06550662814845748,bias_reduced,13,0.4149501183280623,0.39972617557188117,1.0
+pathway,GLUDEG-I-PWY: GABA shunt,85,19,ok,0.04951879136793863,0.04195593887984204,bias_reduced,13,0.2590441420781671,0.2378980070568586,1.0
+pathway,GLUTORN-PWY: L-ornithine biosynthesis,85,19,ok,-0.10641496914842315,0.07306149352729543,bias_reduced,13,0.1689767049394186,0.14525103236255937,1.0
+pathway,GLYCOCAT-PWY: glycogen degradation I (bacterial),85,19,ok,0.017158441778184205,0.03800868484296606,bias_reduced,13,0.6591152403858512,0.651676230605656,1.0
+pathway,GLYCOGENSYNTH-PWY: glycogen biosynthesis I (from ADP-D-Glucose),85,19,ok,-0.12422795370460826,0.062113755014198496,bias_reduced,13,0.06683950271296427,0.04549949259098958,1.0
+pathway,GLYCOL-GLYOXDEG-PWY: superpathway of glycol metabolism and degradation,85,19,ok,0.01335686823989384,0.04406197176662707,bias_reduced,13,0.7665810920719104,0.76178451878249,1.0
+pathway,GLYCOLYSIS-E-D: superpathway of glycolysis and Entner-Doudoroff,85,19,ok,-0.015975260519103012,0.10832331110423758,bias_reduced,13,0.8850178176052497,0.8827550694003583,1.0
+pathway,"GLYCOLYSIS-TCA-GLYOX-BYPASS: superpathway of glycolysis, pyruvate dehydrogenase, TCA, and glyoxylate bypass",85,19,ok,0.021455290517101808,0.043872510169580284,bias_reduced,13,0.6329624465217814,0.6248153446410893,1.0
+pathway,GLYCOLYSIS: glycolysis I (from glucose 6-phosphate),85,19,ok,0.023414331102515062,0.0635388652665365,bias_reduced,13,0.7184287802924555,0.7124974033100945,1.0
+pathway,GLYOXYLATE-BYPASS: glyoxylate cycle,85,19,ok,0.005798651509727358,0.04243852354364649,bias_reduced,13,0.8934114769587511,0.8913181207391406,1.0
+pathway,"GOLPDLCAT-PWY: superpathway of glycerol degradation to 1,3-propanediol",85,19,ok,-0.013718170604729856,0.046125527890708,bias_reduced,13,0.7708531926906677,0.7661538847844522,1.0
+pathway,HCAMHPDEG-PWY: 3-phenylpropanoate and 3-(3-hydroxyphenyl)propanoate degradation to 2-oxopent-4-enoate,85,19,ok,0.050536794383483574,0.05275725628884664,bias_reduced,13,0.35558406801586484,0.33810727349074365,1.0
+pathway,HEME-BIOSYNTHESIS-II: heme biosynthesis I (aerobic),85,19,ok,0.06470348947498869,0.07805997818873033,bias_reduced,13,0.42212276634710294,0.4071640869628885,1.0
+pathway,HEMESYN2-PWY: heme biosynthesis II (anaerobic),85,19,ok,0.004112639228026301,0.05825076849552133,bias_reduced,13,0.9447888232322009,0.9437142662463845,1.0
+pathway,HEXITOLDEGSUPER-PWY: superpathway of hexitol degradation (bacteria),85,19,ok,-0.05584789685766988,0.07022320914308713,bias_reduced,13,0.44072374103089573,0.4264441595368258,1.0
+pathway,HISDEG-PWY: L-histidine degradation I,85,19,ok,0.016682870201265094,0.06838394458283711,bias_reduced,13,0.8110704782417649,0.8072626705535935,1.0
+pathway,HISTSYN-PWY: L-histidine biosynthesis,85,19,ok,-0.018751774495827007,0.07415625780898406,bias_reduced,13,0.8043243738719719,0.8003699067457218,1.0
+pathway,HOMOSER-METSYN-PWY: L-methionine biosynthesis I,85,19,ok,-0.08617767663895187,0.05159938057805254,bias_reduced,13,0.11878097032023131,0.09489363368388636,1.0
+pathway,HSERMETANA-PWY: L-methionine biosynthesis III,85,19,ok,-0.031062493387287917,0.08351558561670415,bias_reduced,13,0.7159324028232007,0.7099401393495393,1.0
+pathway,ILEUSYN-PWY: L-isoleucine biosynthesis I (from threonine),85,19,ok,-0.023041606043248324,0.07333301443008769,bias_reduced,13,0.7583507322396223,0.7533652807379261,1.0
+pathway,KDO-NAGLIPASYN-PWY: superpathway of (Kdo)2-lipid A biosynthesis,85,19,ok,0.057476960358391976,,bias_reduced,13,,,
+pathway,KETOGLUCONMET-PWY: ketogluconate metabolism,85,19,ok,-0.024610539019812746,0.04984519672589967,bias_reduced,13,0.6297268847224172,0.6214902145901469,1.0
+pathway,LACTOSECAT-PWY: lactose and galactose degradation I,85,19,ok,-0.06568267120202624,0.044934331628902174,bias_reduced,13,0.16755931650281605,0.14381026739819971,1.0
+pathway,LPSSYN-PWY: superpathway of lipopolysaccharide biosynthesis,85,19,ok,0.03768945472307987,0.08126770680134411,bias_reduced,13,0.6504828045246323,0.6428131533424446,1.0
+pathway,MET-SAM-PWY: superpathway of S-adenosyl-L-methionine biosynthesis,85,19,ok,-0.08881279874029038,0.053571414249855474,bias_reduced,13,0.12127087072267531,0.09734989589138186,1.0
+pathway,METH-ACETATE-PWY: methanogenesis from acetate,85,19,ok,-0.0975813300060993,0.04861082192541938,bias_reduced,13,0.06596011425646688,0.04470716308602125,1.0
+pathway,METHGLYUT-PWY: superpathway of methylglyoxal degradation,85,19,ok,-0.008181755869066169,0.06461635382432519,bias_reduced,13,0.9011782289802064,0.8992407605984625,1.0
+pathway,METSYN-PWY: L-homoserine and L-methionine biosynthesis,85,19,ok,-0.08875699613666634,0.05309634793597354,bias_reduced,13,0.11848189852656622,0.0945989848168691,1.0
+pathway,NAD-BIOSYNTHESIS-II: NAD salvage pathway II,85,19,ok,0.026049260052380542,0.05188394292359907,bias_reduced,13,0.6240156392529439,0.6156197892329139,1.0
+pathway,NAGLIPASYN-PWY: lipid IVA biosynthesis,85,19,ok,0.006607159646496424,715918.8067129004,bias_reduced,13,0.9999999927765038,0.9999999926363847,1.0
+pathway,NONMEVIPP-PWY: methylerythritol phosphate pathway I,85,19,ok,-0.029314818815114132,0.03987087320010635,bias_reduced,13,0.4752470353799697,0.4621909291227826,1.0
+pathway,NONOXIPENT-PWY: pentose phosphate pathway (non-oxidative branch),85,19,ok,-0.11424158484094289,0.0351032895578526,robust,13,0.006274372860191044,0.00113615756525869,1.0
+pathway,OANTIGEN-PWY: O-antigen building blocks biosynthesis (E. coli),85,19,ok,-0.07866026630429447,0.07012830536987098,bias_reduced,13,0.28229762953894144,0.2620061123334273,1.0
+pathway,ORNARGDEG-PWY: superpathway of L-arginine and L-ornithine degradation,85,19,ok,0.014416243991947861,0.055768575504032254,bias_reduced,13,0.8000676964506995,0.796020118747281,1.0
+pathway,ORNDEG-PWY: superpathway of ornithine degradation,85,19,ok,0.03320833107756152,0.04804734280437175,bias_reduced,13,0.5016222167463655,0.4894659182895664,1.0
+pathway,P105-PWY: TCA cycle IV (2-oxoglutarate decarboxylase),85,19,ok,0.028565036477201308,0.048650479767809146,bias_reduced,13,0.5671622772536209,0.5571042493384354,1.0
+pathway,P108-PWY: pyruvate fermentation to propanoate I,85,19,ok,-0.025049504661419746,0.08142542418811194,bias_reduced,13,0.7632314729464288,0.7583582689110575,1.0
+pathway,P122-PWY: heterolactic fermentation,85,19,ok,0.07524951016673413,0.05813870048643087,bias_reduced,13,0.21807839000884136,0.19555831179855865,1.0
+pathway,P124-PWY: Bifidobacterium shunt,85,19,ok,-0.0001228820084562956,0.036953806967242826,bias_reduced,13,0.9973972966153483,0.9973468098498098,1.0
+pathway,P161-PWY: acetylene degradation,85,19,ok,0.04801184436218029,0.05327917253146941,bias_reduced,13,0.38390645985281924,0.367515376034513,1.0
+pathway,P162-PWY: L-glutamate degradation V (via hydroxyglutarate),85,19,ok,-0.013472197098820705,0.039776294448858364,bias_reduced,13,0.7402445424672761,0.7348363814594638,1.0
+pathway,P163-PWY: L-lysine fermentation to acetate and butanoate,85,19,ok,0.05011638310814609,0.0611234690917805,bias_reduced,13,0.4270393655652115,0.4122614502417855,1.0
+pathway,P164-PWY: purine nucleobases degradation I (anaerobic),85,19,ok,-0.04276868729246429,0.03641911307979274,bias_reduced,13,0.2613201711056128,0.24025594276699647,1.0
+pathway,P185-PWY: formaldehyde assimilation III (dihydroxyacetone cycle),85,19,ok,-0.09380523699636398,0.057601164608153246,bias_reduced,13,0.12739322920600732,0.10341250778701576,1.0
+pathway,P221-PWY: octane oxidation,85,19,ok,0.07361746279615147,0.05831597919889967,bias_reduced,13,0.2289855367616749,0.20680877061369607,1.0
+pathway,P23-PWY: reductive TCA cycle I,85,19,ok,-0.001493292810748943,0.06668539306960689,bias_reduced,13,0.9824744524294295,0.9821343827582774,1.0
+pathway,"P4-PWY: superpathway of L-lysine, L-threonine and L-methionine biosynthesis I",85,19,ok,0.022602886659621884,0.03331143085554167,bias_reduced,13,0.5093333273792602,0.49743415873471686,1.0
+pathway,P42-PWY: incomplete reductive TCA cycle,85,19,ok,-0.03896437503920639,0.05998382797752446,bias_reduced,13,0.5272741763425388,0.5159626930314931,1.0
+pathway,P441-PWY: superpathway of N-acetylneuraminate degradation,85,19,ok,0.031377374316815844,0.04115332274529426,bias_reduced,13,0.45940253243342605,0.44579113503239676,1.0
+pathway,"P461-PWY: hexitol fermentation to lactate, formate, ethanol and acetate",85,19,ok,0.001879374448269821,0.040979817309966075,bias_reduced,13,0.9641180688180939,0.9634210574853647,1.0
+pathway,PANTO-PWY: phosphopantothenate biosynthesis I,85,19,ok,-0.01384063542791306,0.07890148955169415,bias_reduced,13,0.8634550552829323,0.8607522541289387,1.0
+pathway,PANTOSYN-PWY: pantothenate and coenzyme A biosynthesis I,85,19,ok,-0.014483849664258992,0.07644705575529079,bias_reduced,13,0.8526564729020683,0.8497303499648513,1.0
+pathway,PENTOSE-P-PWY: pentose phosphate pathway,85,19,ok,-0.08428192170684591,0.08298075791386515,bias_reduced,13,0.32831287107015245,0.3097816485803344,1.0
+pathway,PEPTIDOGLYCANSYN-PWY: peptidoglycan biosynthesis I (meso-diaminopimelate containing),85,19,ok,-0.015615146096920838,0.07271140696204184,bias_reduced,13,0.8332904238129584,0.8299582543898218,1.0
+pathway,PHOSLIPSYN-PWY: superpathway of phospholipid biosynthesis I (bacteria),85,19,ok,-0.11703804511889049,0.07571129469129753,bias_reduced,13,0.1461310393048634,0.12214162719874969,1.0
+pathway,POLYAMINSYN3-PWY: superpathway of polyamine biosynthesis II,85,19,ok,0.05622447119968067,0.04324551955928647,bias_reduced,13,0.21613798229108952,0.19355900150062288,1.0
+pathway,POLYAMSYN-PWY: superpathway of polyamine biosynthesis I,85,19,ok,-0.0030133470939258168,0.03132804464926602,bias_reduced,13,0.9248391407559042,0.923372145097835,1.0
+pathway,POLYISOPRENSYN-PWY: polyisoprenoid biosynthesis (E. coli),85,19,ok,0.026360773385649218,0.18106302594116233,bias_reduced,13,0.8864790887639218,0.8842459023169739,1.0
+pathway,PPGPPMET-PWY: ppGpp biosynthesis,85,19,ok,-0.05114396540300024,0.05012234432370755,bias_reduced,13,0.3261614905081862,0.30754706752626815,1.0
+pathway,"PRPP-PWY: superpathway of histidine, purine, and pyrimidine biosynthesis",85,19,ok,0.007019309276040616,0.033053370231654805,bias_reduced,13,0.8351174729580063,0.8318239338003826,1.0
+pathway,PWY-1042: glycolysis IV (plant cytosol),85,19,ok,-0.014700772168293541,0.06770072702999445,bias_reduced,13,0.8314673084090775,0.8280965220199582,1.0
+pathway,PWY-1269: CMP-3-deoxy-D-manno-octulosonate biosynthesis I,85,19,ok,0.012768835358722239,0.0710512130020849,bias_reduced,13,0.8601487471125585,0.857377790770789,1.0
+pathway,PWY-1861: formaldehyde assimilation II (RuMP Cycle),85,19,ok,-0.08821218369472904,0.045932808774453326,bias_reduced,13,0.07700714113785524,0.0547996513490854,1.0
+pathway,"PWY-241: C4 photosynthetic carbon assimilation cycle, NADP-ME type",85,19,ok,0.04819235135852692,0.04403354732901326,bias_reduced,13,0.2936233708609442,0.27375930286285466,1.0
+pathway,PWY-2723: trehalose degradation V,85,19,ok,0.0252119876494303,0.038846651532513835,bias_reduced,13,0.5276298591918448,0.5163298770218486,1.0
+pathway,PWY-2941: L-lysine biosynthesis II,85,19,ok,-0.018882066875086964,0.05858427135617008,robust,13,0.7523453656717625,0.7472208272130181,1.0
+pathway,PWY-2942: L-lysine biosynthesis III,85,19,ok,-0.010563384884805332,0.07808172136108417,bias_reduced,13,0.8944578477103504,0.8923855397572297,1.0
+pathway,PWY-3001: superpathway of L-isoleucine biosynthesis I,85,19,ok,-0.01507735483014352,0.08217873487827149,bias_reduced,13,0.8572597107715076,0.8544290424489891,1.0
+pathway,PWY-3781: aerobic respiration I (cytochrome c),85,19,ok,-0.07238373241145502,937045.779226997,bias_reduced,13,0.9999999395388243,0.9999999383660182,1.0
+pathway,PWY-3841: folate transformations II,85,19,ok,-0.013191219539247913,0.0750635010432702,bias_reduced,13,0.8632106483269769,0.8605028155724094,1.0
+pathway,PWY-4041: &gamma;-glutamyl cycle,85,19,ok,-0.04732578983382161,0.04830795312451171,bias_reduced,13,0.3451302487166784,0.3272496791613907,1.0
+pathway,PWY-4242: pantothenate and coenzyme A biosynthesis III,85,19,ok,-0.02301164212213518,,bias_reduced,13,,,
+pathway,PWY-4702: phytate degradation I,85,19,ok,-0.009860260351821694,0.04640204770154815,bias_reduced,13,0.83501560724105,0.831719916115337,1.0
+pathway,PWY-4981: L-proline biosynthesis II (from arginine),85,19,ok,0.08317049993038864,0.05297114209002873,bias_reduced,13,0.1404013458440055,0.11638961025113126,1.0
+pathway,PWY-4984: urea cycle,85,19,ok,-0.06425128908770321,0.06056340272725104,bias_reduced,13,0.30805129547836047,0.2887385377546562,1.0
+pathway,PWY-5005: biotin biosynthesis II,85,19,ok,0.009107941156289082,0.055071694342811714,bias_reduced,13,0.8711864195355428,0.8686422600536827,1.0
+pathway,PWY-5022: 4-aminobutanoate degradation V,85,19,ok,0.037449438699540025,0.0459823213948795,bias_reduced,13,0.43006506792029253,0.41539795224889253,1.0
+pathway,PWY-5030: L-histidine degradation III,85,19,ok,0.022334026472654263,0.06643994929273984,bias_reduced,13,0.7421189870281246,0.7367550596585117,1.0
+pathway,PWY-5083: NAD/NADH phosphorylation and dephosphorylation,85,19,ok,-0.05387874163428306,0.08024112728464199,bias_reduced,13,0.5136826017585474,0.5019272608493202,1.0
+pathway,PWY-5097: L-lysine biosynthesis VI,85,19,ok,-0.0152995689726049,0.07475545165159793,bias_reduced,13,0.8410060407068835,0.8378365383870399,1.0
+pathway,PWY-5100: pyruvate fermentation to acetate and lactate II,85,19,ok,-0.10505305345993454,0.07276388048936634,bias_reduced,13,0.172473106351244,0.14880853389716717,1.0
+pathway,PWY-5103: L-isoleucine biosynthesis III,85,19,ok,-0.015200835921338288,0.08437305514006965,bias_reduced,13,0.8598033145262436,0.8570252264562543,1.0
+pathway,PWY-5104: L-isoleucine biosynthesis IV,85,19,ok,-0.030532482183408587,0.045218666585042956,bias_reduced,13,0.5113686799029997,0.49953692708914743,1.0
+pathway,PWY-5121: superpathway of geranylgeranyl diphosphate biosynthesis II (via MEP),85,19,ok,-0.027963336307333907,0.04030253520705249,bias_reduced,13,0.4999961403510496,0.4877852735321756,1.0
+pathway,PWY-5136: fatty acid &beta;-oxidation II (peroxisome),85,19,ok,0.07680794810903367,0.04746697917736551,bias_reduced,13,0.12962854634888235,0.10563365350284705,1.0
+pathway,"PWY-5138: unsaturated, even numbered fatty acid &beta;-oxidation",85,19,ok,0.009938658829484092,0.05579557842213159,bias_reduced,13,0.8613695718848279,0.8586238035398689,1.0
+pathway,PWY-5154: L-arginine biosynthesis III (via N-acetyl-L-citrulline),85,19,ok,-0.10168350797877994,0.0741301808779285,bias_reduced,13,0.19337066166617034,0.17016046620118697,1.0
+pathway,PWY-5173: superpathway of acetyl-CoA biosynthesis,85,19,ok,-0.0034120564040837583,0.025925188022687274,bias_reduced,13,0.8973065603186166,0.8952914815538401,1.0
+pathway,PWY-5177: glutaryl-CoA degradation,85,19,ok,-0.09314789670961683,0.06372566672587031,bias_reduced,13,0.16757189680048404,0.1438230515522771,1.0
+pathway,PWY-5188: tetrapyrrole biosynthesis I (from glutamate),85,19,ok,-0.08552868460929168,0.07429575757061782,bias_reduced,13,0.2703871047429934,0.2496532398371215,1.0
+pathway,PWY-5189: tetrapyrrole biosynthesis II (from glycine),85,19,ok,0.049158138344110355,0.05807313062381128,bias_reduced,13,0.4125927504603495,0.39728123609032673,1.0
+pathway,PWY-5304: superpathway of sulfur oxidation (Acidianus ambivalens),85,19,ok,-0.008763142960284272,0.0609866723477091,bias_reduced,13,0.8879491600585372,0.8857456823101769,1.0
+pathway,PWY-5345: superpathway of L-methionine biosynthesis (by sulfhydrylation),85,19,ok,0.06986470119126802,0.04051444299798968,bias_reduced,13,0.10830819338358554,0.08462855258781386,1.0
+pathway,PWY-5347: superpathway of L-methionine biosynthesis (transsulfuration),85,19,ok,-0.0891315028758221,0.053522343320229926,bias_reduced,13,0.11975126089221032,0.09585014463200861,1.0
+pathway,PWY-5367: petroselinate biosynthesis,85,19,ok,0.0006482367595721405,0.0542268872096156,bias_reduced,13,0.9906436972953996,0.9904621893213492,1.0
+pathway,PWY-5384: sucrose degradation IV (sucrose phosphorylase),85,19,ok,-0.03022998328063943,0.0474301786929466,bias_reduced,13,0.5349563381361955,0.5238919615238136,1.0
+pathway,"PWY-5464: superpathway of cytosolic glycolysis (plants), pyruvate dehydrogenase and TCA cycle",85,19,ok,0.016959367097975887,0.04975458448849304,bias_reduced,13,0.7386544566054951,0.7332086847753471,1.0
+pathway,PWY-5484: glycolysis II (from fructose 6-phosphate),85,19,ok,0.024909431313381677,0.06370256861014258,bias_reduced,13,0.7021104970884781,0.6957771970377984,1.0
+pathway,PWY-5505: L-glutamate and L-glutamine biosynthesis,85,19,ok,-0.07731866283965476,0.06538840573942428,bias_reduced,13,0.25820263476042105,0.23702632968948267,1.0
+pathway,PWY-561: superpathway of glyoxylate cycle and fatty acid degradation,85,19,ok,0.0291293847601277,0.05127797344331775,bias_reduced,13,0.5796687035039518,0.5699886770006151,1.0
+pathway,PWY-5656: mannosylglycerate biosynthesis I,85,19,ok,-0.016716280348671037,0.04416064635290781,bias_reduced,13,0.71114402701412,0.7050343743177214,1.0
+pathway,PWY-5659: GDP-mannose biosynthesis,85,19,ok,-0.005594525896652166,0.06193196193687102,bias_reduced,13,0.9293992553529082,0.9280222638009126,1.0
+pathway,PWY-5667: CDP-diacylglycerol biosynthesis I,85,19,ok,-0.02829226709183789,0.07368027610642919,bias_reduced,13,0.7071951559605665,0.7009880937484573,1.0
+pathway,PWY-5675: nitrate reduction V (assimilatory),85,19,ok,0.029381385650893873,0.047927890114650804,bias_reduced,13,0.5504293514562739,0.5398544178851366,1.0
+pathway,PWY-5676: acetyl-CoA fermentation to butanoate II,85,19,ok,0.007058075761935402,0.04641598224566637,bias_reduced,13,0.8814731553059884,0.8791385675882675,1.0
+pathway,PWY-5677: succinate fermentation to butanoate,85,19,ok,0.07123009004037352,0.05747309365773467,bias_reduced,13,0.23711943299999597,0.21521068339160376,1.0
+pathway,PWY-5686: UMP biosynthesis,85,19,ok,-0.024290376116533535,0.07093234822442414,bias_reduced,13,0.7374899460294247,0.7320165783970245,1.0
+pathway,PWY-5690: TCA cycle II (plants and fungi),85,19,ok,-0.06176720161529933,0.05355475935739875,bias_reduced,13,0.26953336448991483,0.24876813490582494,1.0
+pathway,PWY-5692: allantoin degradation to glyoxylate II,85,19,ok,0.026958680210023806,0.04010271191473947,bias_reduced,13,0.5132015984850883,0.501430393794154,1.0
+pathway,PWY-5695: urate biosynthesis/inosine 5'-phosphate degradation,85,19,ok,-0.004020005490380001,0.07213809964765912,bias_reduced,13,0.9564070385623586,0.9555596697960549,1.0
+pathway,PWY-5705: allantoin degradation to glyoxylate III,85,19,ok,-0.025150783306524076,0.04700433751378808,bias_reduced,13,0.6016321279453366,0.5925989171532803,1.0
+pathway,PWY-5723: Rubisco shunt,85,19,ok,0.017797905833518316,0.05438924944538479,bias_reduced,13,0.7487018365676118,0.7434923783688905,1.0
+pathway,PWY-5747: 2-methylcitrate cycle II,85,19,ok,0.0268938678580719,0.05288164707195966,bias_reduced,13,0.6195762099986765,0.6110556687774042,1.0
+pathway,"PWY-5791: 1,4-dihydroxy-2-naphthoate biosynthesis II (plants)",85,19,ok,0.03211976948764062,0.0635070897249186,bias_reduced,13,0.6214872199141578,0.613020456877697,1.0
+pathway,"PWY-5837: 1,4-dihydroxy-2-naphthoate biosynthesis I",85,19,ok,0.03211976948764062,0.0635070897249186,bias_reduced,13,0.6214872199141578,0.613020456877697,1.0
+pathway,PWY-5838: superpathway of menaquinol-8 biosynthesis I,85,19,ok,0.028938499479681218,0.062359456312475296,bias_reduced,13,0.6502802018587216,0.6426051014669014,1.0
+pathway,PWY-5840: superpathway of menaquinol-7 biosynthesis,85,19,ok,0.040009483821091235,0.05583579135435456,bias_reduced,13,0.48632243155475646,0.47364796376567175,1.0
+pathway,PWY-5845: superpathway of menaquinol-9 biosynthesis,85,19,ok,-0.025664228519902,0.04176251076211994,bias_reduced,13,0.549471448256641,0.5388665346683292,1.0
+pathway,PWY-5850: superpathway of menaquinol-6 biosynthesis I,85,19,ok,0.015419293094301161,0.043391732979584215,bias_reduced,13,0.7280259658957463,0.7223266978490506,1.0
+pathway,PWY-5855: ubiquinol-7 biosynthesis (prokaryotic),85,19,ok,-0.0004065118498201207,0.05295945336980958,bias_reduced,13,0.9939921158886713,0.993875572290559,1.0
+pathway,PWY-5856: ubiquinol-9 biosynthesis (prokaryotic),85,19,ok,-0.0004065118498201207,0.05295945336980958,bias_reduced,13,0.9939921158886713,0.993875572290559,1.0
+pathway,PWY-5857: ubiquinol-10 biosynthesis (prokaryotic),85,19,ok,-0.0004065118498201207,0.05295945336980958,bias_reduced,13,0.9939921158886713,0.993875572290559,1.0
+pathway,PWY-5860: superpathway of demethylmenaquinol-6 biosynthesis I,85,19,ok,0.017737899817123818,0.0433671819291819,bias_reduced,13,0.6891858156153541,0.6825274365281346,1.0
+pathway,PWY-5861: superpathway of demethylmenaquinol-8 biosynthesis,85,19,ok,0.030207206966293698,0.06279315380099262,bias_reduced,13,0.6384702611715195,0.6304746210507657,1.0
+pathway,PWY-5862: superpathway of demethylmenaquinol-9 biosynthesis,85,19,ok,-0.025560434962406894,0.041794563081906634,bias_reduced,13,0.5513658344130364,0.5408201696416404,1.0
+pathway,PWY-5863: superpathway of phylloquinol biosynthesis,85,19,ok,0.031910304912884525,0.06334624718179196,bias_reduced,13,0.6228691126651589,0.6144411405139873,1.0
+pathway,PWY-5896: superpathway of menaquinol-10 biosynthesis,85,19,ok,0.015419293094301161,0.043391732979584215,bias_reduced,13,0.7280259658957463,0.7223266978490506,1.0
+pathway,PWY-5897: superpathway of menaquinol-11 biosynthesis,85,19,ok,0.02898252020324795,0.06254204642035076,bias_reduced,13,0.6507344239413194,0.6430715380087771,1.0
+pathway,PWY-5898: superpathway of menaquinol-12 biosynthesis,85,19,ok,0.02898252020324795,0.06254204642035076,bias_reduced,13,0.6507344239413194,0.6430715380087771,1.0
+pathway,PWY-5899: superpathway of menaquinol-13 biosynthesis,85,19,ok,0.02898252020324795,0.06254204642035076,bias_reduced,13,0.6507344239413194,0.6430715380087771,1.0
+pathway,PWY-5913: TCA cycle VI (obligate autotrophs),85,19,ok,0.03639207139680023,0.04277834495839276,bias_reduced,13,0.4103250285990174,0.39492909578084334,1.0
+pathway,PWY-5918: superpathay of heme biosynthesis from glutamate,85,19,ok,0.07324897454367127,0.06296605098571958,bias_reduced,13,0.2656127491382175,0.2447041506920179,1.0
+pathway,PWY-5920: superpathway of heme biosynthesis from glycine,85,19,ok,0.04277825257328137,0.054501702937697794,bias_reduced,13,0.4465821245442033,0.4325136443742167,1.0
+pathway,PWY-5941: glycogen degradation II (eukaryotic),85,19,ok,0.004973278740478715,0.06239924431147606,bias_reduced,13,0.9376889551467363,0.9364751078250552,1.0
+pathway,PWY-5971: palmitate biosynthesis II (bacteria and plants),85,19,ok,0.005059956568548516,0.05416978685417605,bias_reduced,13,0.9270027481320385,0.9255784802556645,1.0
+pathway,PWY-5973: cis-vaccenate biosynthesis,85,19,ok,0.0001346232370537179,0.07406012603455683,bias_reduced,13,0.998577239667428,0.998549641366166,1.0
+pathway,PWY-5989: stearate biosynthesis II (bacteria and plants),85,19,ok,0.05246154810285077,0.05361053489050125,bias_reduced,13,0.34565385436358903,0.3277935305320173,1.0
+pathway,PWY-5994: palmitate biosynthesis I (animals and fungi),85,19,ok,-0.00480263911875944,0.04768694826566629,bias_reduced,13,0.9213159025685749,0.9197792319324227,1.0
+pathway,PWY-6113: superpathway of mycolate biosynthesis,85,19,ok,0.004812776655118683,0.05470053106648883,bias_reduced,13,0.9312302250950869,0.9298893184347468,1.0
+pathway,PWY-6121: 5-aminoimidazole ribonucleotide biosynthesis I,85,19,ok,-0.02383316956026843,0.07024647118822905,bias_reduced,13,0.7398176290848985,0.7343993780678995,1.0
+pathway,PWY-6122: 5-aminoimidazole ribonucleotide biosynthesis II,85,19,ok,-0.015281579576555295,0.07334461527406176,bias_reduced,13,0.8381821526335212,0.8349532562481403,1.0
+pathway,PWY-6123: inosine-5'-phosphate biosynthesis I,85,19,ok,-0.007816133858685095,0.07216127451179326,bias_reduced,13,0.9153999317175211,0.9137459847183829,1.0
+pathway,PWY-6124: inosine-5'-phosphate biosynthesis II,85,19,ok,-0.006020636536911158,0.07154413562033828,bias_reduced,13,0.9342170805674701,0.9329349762599525,1.0
+pathway,PWY-6125: superpathway of guanosine nucleotides de novo biosynthesis II,85,19,ok,0.0064915669663325355,0.07346120864621368,bias_reduced,13,0.9309315595233416,0.9295847687688656,1.0
+pathway,PWY-6126: superpathway of adenosine nucleotides de novo biosynthesis II,85,19,ok,-0.019331154182787656,0.07236656911754732,bias_reduced,13,0.7935612042998497,0.7893704256431923,1.0
+pathway,PWY-6143: CMP-pseudaminate biosynthesis,85,19,ok,-0.08385938573652962,0.09014910162582487,bias_reduced,13,0.36920485161963507,0.35225208721877377,1.0
+pathway,PWY-6147: 6-hydroxymethyl-dihydropterin diphosphate biosynthesis I,85,19,ok,0.014095060000297822,0.08030924374482742,bias_reduced,13,0.863383341651614,0.8606790642378723,1.0
+pathway,PWY-6151: S-adenosyl-L-methionine cycle I,85,19,ok,-0.015207962467850101,0.06598326245416057,bias_reduced,13,0.8213045188528243,0.8177171527198528,1.0
+pathway,PWY-6163: chorismate biosynthesis from 3-dehydroquinate,85,19,ok,-0.023707601893299762,0.06958157937820833,bias_reduced,13,0.7387601795755608,0.733316910949245,1.0
+pathway,PWY-6168: flavin biosynthesis III (fungi),85,19,ok,-0.0304858137032866,0.07174174629634343,bias_reduced,13,0.6778307545219789,0.6708816740199752,1.0
+pathway,PWY-621: sucrose degradation III (sucrose invertase),85,19,ok,-0.05121913714448738,0.07938616736141667,bias_reduced,13,0.530026888663327,0.518804263100219,1.0
+pathway,PWY-622: starch biosynthesis,85,19,ok,0.051568129695774456,0.054836180411512225,bias_reduced,13,0.3641573007783545,0.34701068640801624,1.0
+pathway,PWY-6263: superpathway of menaquinol-8 biosynthesis II,85,19,ok,-0.026779148018292426,0.052518246943888534,bias_reduced,13,0.6186664667730707,0.6101202692637242,1.0
+pathway,PWY-6270: isoprene biosynthesis I,85,19,ok,-0.028989247422198265,0.040394384822141555,bias_reduced,13,0.48566671523030724,0.47296980439750613,1.0
+pathway,PWY-6277: superpathway of 5-aminoimidazole ribonucleotide biosynthesis,85,19,ok,-0.015281579576555295,0.07334461527406176,bias_reduced,13,0.8381821526335212,0.8349532562481403,1.0
+pathway,PWY-6282: palmitoleate biosynthesis I (from (5Z)-dodec-5-enoate),85,19,ok,0.0519525705140267,0.05362276580554385,bias_reduced,13,0.3502993909383378,0.33261860359173556,1.0
+pathway,PWY-6284: superpathway of unsaturated fatty acids biosynthesis (E. coli),85,19,ok,0.003407057443057546,0.05455118053316205,bias_reduced,13,0.9511496396110148,0.950199570317725,1.0
+pathway,PWY-6285: superpathway of fatty acids biosynthesis (E. coli),85,19,ok,-0.015456889577569126,0.049143078527563895,bias_reduced,13,0.7581108037875652,0.7531198162054349,1.0
+pathway,PWY-6305: putrescine biosynthesis IV,85,19,ok,-0.0671969198549274,0.05364444591715923,bias_reduced,13,0.23240378776870046,0.21033850782683272,1.0
+pathway,PWY-6317: galactose degradation I (Leloir pathway),85,19,ok,-0.11210798621558961,0.07226180109835606,bias_reduced,13,0.1447988303090682,0.1208024481976467,1.0
+pathway,"PWY-6318: L-phenylalanine degradation IV (mammalian, via side chain)",85,19,ok,0.0688463090872051,0.045891420074104614,bias_reduced,13,0.15745308554344126,0.13356259936504708,1.0
+pathway,PWY-6353: purine nucleotides degradation II (aerobic),85,19,ok,-0.11221564039623336,0.08847587625691618,bias_reduced,13,0.22692708382961943,0.20468403241120592,1.0
+pathway,PWY-6385: peptidoglycan biosynthesis III (mycobacteria),85,19,ok,-0.015465547996821998,0.07284725533060359,bias_reduced,13,0.8351647258694992,0.8318721848818484,1.0
+pathway,PWY-6386: UDP-N-acetylmuramoyl-pentapeptide biosynthesis II (lysine-containing),85,19,ok,-0.018081210846888227,0.07257791887643118,bias_reduced,13,0.8071543776403958,0.8032615679814491,1.0
+pathway,PWY-6387: UDP-N-acetylmuramoyl-pentapeptide biosynthesis I (meso-diaminopimelate containing),85,19,ok,-0.017516777884928458,0.07280459466772266,bias_reduced,13,0.8136179394795829,0.8098652310129644,1.0
+pathway,PWY-6470: peptidoglycan biosynthesis V (&beta;-lactam resistance),85,19,ok,0.021086528531384877,0.0364264097307135,bias_reduced,13,0.5725638851185333,0.5626699892414084,1.0
+pathway,PWY-6471: peptidoglycan biosynthesis IV (Enterococcus faecium),85,19,ok,0.01276568373509011,0.03586859480259935,bias_reduced,13,0.7276233378865191,0.7219143941832332,1.0
+pathway,PWY-6478: GDP-D-glycero-&alpha;-D-manno-heptose biosynthesis,85,19,ok,-0.020765772650979123,0.051832922031921295,bias_reduced,13,0.6951996412414356,0.6886932780341516,1.0
+pathway,PWY-6507: 4-deoxy-L-threo-hex-4-enopyranuronate degradation,85,19,ok,-0.054076933997634864,0.0707072292692011,bias_reduced,13,0.45804957925931267,0.44439026831069295,1.0
+pathway,PWY-6519: 8-amino-7-oxononanoate biosynthesis I,85,19,ok,0.05112417384494592,0.05413821559389491,bias_reduced,13,0.3622236104065907,0.3450026186414423,1.0
+pathway,PWY-6527: stachyose degradation,85,19,ok,-0.10884078696464627,0.07358686586551866,bias_reduced,13,0.16293859383176776,0.13911920573038364,1.0
+pathway,PWY-6531: mannitol cycle,85,19,ok,-0.02801990223635071,0.03981118829725912,bias_reduced,13,0.49395950292842034,0.4815450069423477,1.0
+pathway,PWY-6545: pyrimidine deoxyribonucleotides de novo biosynthesis III,85,19,ok,-0.08520223416256016,0.08072061894545678,bias_reduced,13,0.31040965021869965,0.2911875308498867,1.0
+pathway,PWY-6549: L-glutamine biosynthesis III,85,19,ok,0.004982212338141784,0.0571955512986391,bias_reduced,13,0.931912818811835,0.9305853571865105,1.0
+pathway,PWY-6572: chondroitin sulfate degradation I (bacterial),85,19,ok,0.03336653092983487,0.059005435818172074,bias_reduced,13,0.581374754827749,0.5717457442552765,1.0
+pathway,PWY-6588: pyruvate fermentation to acetone,85,19,ok,-0.0034108590192340285,0.03869303016787183,bias_reduced,13,0.9310995329256999,0.9297560515588781,1.0
+pathway,PWY-6590: superpathway of Clostridium acetobutylicum acidogenic fermentation,85,19,ok,0.015963068257995556,0.07140763346326091,bias_reduced,13,0.8265832419576646,0.8231086523646161,1.0
+pathway,PWY-6595: superpathway of guanosine nucleotides degradation (plants),85,19,ok,0.0376708639375821,0.03637938492610316,bias_reduced,13,0.3193143042808032,0.30043532727129263,1.0
+pathway,PWY-6606: guanosine nucleotides degradation II,85,19,ok,-0.11044565677485742,0.05151522353263815,bias_reduced,13,0.05152295420947284,0.032037525954918725,1.0
+pathway,PWY-6608: guanosine nucleotides degradation III,85,19,ok,-0.01971957275717924,0.08730366989116538,bias_reduced,13,0.824812278961309,0.8212999225125905,1.0
+pathway,PWY-6609: adenine and adenosine salvage III,85,19,ok,-0.02146294083713741,0.07008365276757114,bias_reduced,13,0.7642657449525414,0.7594162372435522,1.0
+pathway,PWY-6612: superpathway of tetrahydrofolate biosynthesis,85,19,ok,0.020949441493429883,0.03732447072831897,bias_reduced,13,0.5841535541250102,0.5746073572102728,1.0
+pathway,PWY-6628: superpathway of L-phenylalanine biosynthesis,85,19,ok,0.029556983663507858,0.05160291320878023,bias_reduced,13,0.576568475981345,0.5667954073120367,1.0
+pathway,PWY-6629: superpathway of L-tryptophan biosynthesis,85,19,ok,0.03349032206045918,0.05002772401012407,bias_reduced,13,0.5149320531213748,0.5032178702219232,1.0
+pathway,PWY-6630: superpathway of L-tyrosine biosynthesis,85,19,ok,0.019442044696985187,0.04721380718451467,bias_reduced,13,0.6872041183210066,0.6804953538509901,1.0
+pathway,PWY-6690: cinnamate and 3-hydroxycinnamate degradation to 2-oxopent-4-enoate,85,19,ok,0.050536794383483574,0.05275725628884664,bias_reduced,13,0.35558406801586484,0.33810727349074365,1.0
+pathway,PWY-6700: queuosine biosynthesis,85,19,ok,-0.01706924033743849,0.07381410333130792,bias_reduced,13,0.8207232629898379,0.8171234407843277,1.0
+pathway,PWY-6703: preQ0 biosynthesis,85,19,ok,0.011096083723893304,0.07885395306835435,bias_reduced,13,0.8902506238170077,0.8880935947229374,1.0
+pathway,PWY-6708: ubiquinol-8 biosynthesis (prokaryotic),85,19,ok,-0.0004065118498201207,0.05295945336980958,bias_reduced,13,0.9939921158886713,0.993875572290559,1.0
+pathway,PWY-6731: starch degradation III,85,19,ok,0.02638193394197588,0.03988270387371414,bias_reduced,13,0.5198521531834877,0.508299344707036,1.0
+pathway,PWY-6737: starch degradation V,85,19,ok,-0.035663220028513666,0.06527770910018113,bias_reduced,13,0.5940914588915662,0.5848385998525989,1.0
+pathway,PWY-6749: CMP-legionaminate biosynthesis I,85,19,ok,0.08728841593155487,0.04638155483407189,bias_reduced,13,0.08241787114401022,0.0598409052687175,1.0
+pathway,PWY-6803: phosphatidylcholine acyl editing,85,19,ok,0.021110440154477748,0.03913055520795367,bias_reduced,13,0.5986698111037899,0.5895506122999916,1.0
+pathway,PWY-6823: molybdenum cofactor biosynthesis,85,19,ok,0.051023449922569276,0.043790735269445547,bias_reduced,13,0.26488705556482117,0.2439520449618504,1.0
+pathway,"PWY-6837: fatty acid beta-oxidation V (unsaturated, odd number, di-isomerase-dependent)",85,19,ok,0.0308632859367193,0.05901065191852301,bias_reduced,13,0.6097649400371566,0.6009658216836937,1.0
+pathway,PWY-6859: all-trans-farnesol biosynthesis,85,19,ok,0.020526340910494517,0.18334968292790696,bias_reduced,13,0.9125717088288183,0.9108615642438315,1.0
+pathway,PWY-6876: isopropanol biosynthesis,85,19,ok,0.06530216615345183,0.05288760154172925,bias_reduced,13,0.23878204047360216,0.21692919140690514,1.0
+pathway,PWY-6891: thiazole biosynthesis II (Bacillus),85,19,ok,-0.05303382813703332,0.04755713001367101,bias_reduced,13,0.2849727718708393,0.2647816922279854,1.0
+pathway,PWY-6892: thiazole biosynthesis I (E. coli),85,19,ok,-0.04057011047240816,0.09356304331237986,bias_reduced,13,0.6716784454645036,0.6645698145221175,1.0
+pathway,PWY-6895: superpathway of thiamin diphosphate biosynthesis II,85,19,ok,-0.04851918874228697,0.048908716392998416,bias_reduced,13,0.33928675850681683,0.32118015030689284,1.0
+pathway,PWY-6897: thiamin salvage II,85,19,ok,-0.016846639158578383,0.0749167724414416,bias_reduced,13,0.8255753966384618,0.8220793225665913,1.0
+pathway,PWY-6901: superpathway of glucose and xylose degradation,85,19,ok,-0.08992383559242051,0.07757944857082444,bias_reduced,13,0.2672561998659975,0.24640756270312036,1.0
+pathway,PWY-6936: seleno-amino acid biosynthesis,85,19,ok,0.030650368020176896,0.04802649739152688,bias_reduced,13,0.5344267539296349,0.5233454299863125,1.0
+pathway,"PWY-6953: dTDP-3-acetamido-3,6-dideoxy-&alpha;-D-galactose biosynthesis",85,19,ok,0.035766310304812976,0.07480214107100548,bias_reduced,13,0.6404871128744783,0.6325466194339141,1.0
+pathway,PWY-6969: TCA cycle V (2-oxoglutarate:ferredoxin oxidoreductase),85,19,ok,0.011023281808509196,0.04875910420411152,bias_reduced,13,0.8246576712747263,0.8211420144545328,1.0
+pathway,PWY-7003: glycerol degradation to butanol,85,19,ok,-0.05624791624467362,0.033766907863075055,bias_reduced,13,0.11965899330079606,0.0957591501587333,1.0
+pathway,"PWY-7013: L-1,2-propanediol degradation",85,19,ok,0.025732786161497576,0.05162254282677165,bias_reduced,13,0.6264732065928286,0.6181460216180459,1.0
+pathway,PWY-7046: 4-coumarate degradation (anaerobic),85,19,ok,0.006273691609898648,0.05781582530559595,bias_reduced,13,0.9152468131375239,0.9135898258640691,1.0
+pathway,PWY-7094: fatty acid salvage,85,19,ok,0.0038915364021001155,0.061661384785057054,bias_reduced,13,0.9506378707957842,0.9496777954463012,1.0
+pathway,PWY-7111: pyruvate fermentation to isobutanol (engineered),85,19,ok,-0.023626643229246787,0.07331768485752854,bias_reduced,13,0.7523866869786004,0.7472631092660674,1.0
+pathway,"PWY-7115: C4 photosynthetic carbon assimilation cycle, NAD-ME type",85,19,ok,0.060419573248210116,0.041639043431831536,bias_reduced,13,0.17047117037005619,0.1467710248286111,1.0
+pathway,"PWY-7117: C4 photosynthetic carbon assimilation cycle, PEPCK type",85,19,ok,0.0492305535244921,0.04399996322887628,bias_reduced,13,0.2834411782149108,0.2631925517177366,1.0
+pathway,PWY-7184: pyrimidine deoxyribonucleotides de novo biosynthesis I,85,19,ok,0.009457502775786669,0.0681101355547723,bias_reduced,13,0.8916918988538206,0.8895639201554405,1.0
+pathway,PWY-7187: pyrimidine deoxyribonucleotides de novo biosynthesis II,85,19,ok,0.0014865769084911602,0.07549159984692651,bias_reduced,13,0.9845881437024983,0.9842891114605774,1.0
+pathway,PWY-7196: superpathway of pyrimidine ribonucleosides salvage,85,19,ok,-0.028017915017803385,0.04749275003818208,bias_reduced,13,0.5653438628965528,0.555230282042499,1.0
+pathway,PWY-7197: pyrimidine deoxyribonucleotide phosphorylation,85,19,ok,0.011704395735724502,0.07051045973776152,bias_reduced,13,0.8707145644172937,0.8681607513927894,1.0
+pathway,PWY-7198: pyrimidine deoxyribonucleotides de novo biosynthesis IV,85,19,ok,-0.01937840021190746,0.06959245204253497,bias_reduced,13,0.7850426454958433,0.7806627295342679,1.0
+pathway,PWY-7199: pyrimidine deoxyribonucleosides salvage,85,19,ok,-0.014959543316280396,0.07443540255481426,bias_reduced,13,0.8438295715507156,0.8407192958509784,1.0
+pathway,PWY-7204: pyridoxal 5'-phosphate salvage II (plants),85,19,ok,-0.02253893316526893,0.051219238997136464,bias_reduced,13,0.6671297436398063,0.6599022086465122,1.0
+pathway,PWY-7208: superpathway of pyrimidine nucleobases salvage,85,19,ok,-0.029886922790294784,0.06730076573838918,bias_reduced,13,0.6642870141127579,0.656984759230581,1.0
+pathway,PWY-7209: superpathway of pyrimidine ribonucleosides degradation,85,19,ok,-0.032769348952338836,0.04632013435237494,bias_reduced,13,0.4917732453846188,0.479284595512125,1.0
+pathway,PWY-7210: pyrimidine deoxyribonucleotides biosynthesis from CTP,85,19,ok,-0.00906269671417856,0.05150838375877612,bias_reduced,13,0.8630475178931837,0.8603363262001417,1.0
+pathway,PWY-7211: superpathway of pyrimidine deoxyribonucleotides de novo biosynthesis,85,19,ok,-0.03545288559113453,0.057940322469603484,bias_reduced,13,0.5511649706345072,0.5406130314736621,1.0
+pathway,PWY-7219: adenosine ribonucleotides de novo biosynthesis,85,19,ok,-0.021348744733286986,0.07088359499287808,bias_reduced,13,0.7680402784377672,0.7632769860840652,1.0
+pathway,PWY-7220: adenosine deoxyribonucleotides de novo biosynthesis II,85,19,ok,-0.01783784820057622,0.07192884730441779,bias_reduced,13,0.8080139690833346,0.8041398489853829,1.0
+pathway,PWY-7221: guanosine ribonucleotides de novo biosynthesis,85,19,ok,-0.01644218632347383,0.0739294107142732,bias_reduced,13,0.8274555200076256,0.8239995070823477,1.0
+pathway,PWY-7222: guanosine deoxyribonucleotides de novo biosynthesis II,85,19,ok,-0.01783784820057622,0.07192884730441779,bias_reduced,13,0.8080139690833346,0.8041398489853829,1.0
+pathway,PWY-7228: superpathway of guanosine nucleotides de novo biosynthesis I,85,19,ok,0.014709483610443502,0.07294672840628562,bias_reduced,13,0.8433138382991002,0.8401927563484702,1.0
+pathway,PWY-7229: superpathway of adenosine nucleotides de novo biosynthesis I,85,19,ok,-0.01661619008319176,0.07194644060523728,bias_reduced,13,0.8209469502823598,0.8173519225022718,1.0
+pathway,PWY-7234: inosine-5'-phosphate biosynthesis III,85,19,ok,0.04618813117454919,0.030188094261244938,bias_reduced,13,0.14997743068900315,0.12601388411625883,1.0
+pathway,"PWY-7237: myo-, chiro- and scillo-inositol degradation",85,19,ok,-0.059958282077972345,0.03653615305698202,bias_reduced,13,0.1247421898755772,0.10078346830263021,1.0
+pathway,PWY-7242: D-fructuronate degradation,85,19,ok,-0.05887603650371299,0.0629331506400714,bias_reduced,13,0.36656769481632945,0.3495137071236297,1.0
+pathway,"PWY-724: superpathway of L-lysine, L-threonine and L-methionine biosynthesis II",85,19,ok,-0.028004479487010812,0.07382098236788778,bias_reduced,13,0.7105473835749958,0.7044230480963951,1.0
+pathway,PWY-7254: TCA cycle VII (acetate-producers),85,19,ok,0.030096431439129493,0.04434405295554934,bias_reduced,13,0.5092288470360327,0.4973262126251604,1.0
+pathway,PWY-7269: NAD/NADP-NADH/NADPH mitochondrial interconversion (yeast),85,19,ok,0.08038331974913533,0.04296685895079214,bias_reduced,13,0.08404703006990165,0.061369838665017315,1.0
+pathway,PWY-7282: 4-amino-2-methyl-5-phosphomethylpyrimidine biosynthesis (yeast),85,19,ok,-0.0003523092055870768,0.06721879326923492,bias_reduced,13,0.9958976986329817,0.9958181220593527,1.0
+pathway,"PWY-7288: fatty acid &beta;-oxidation (peroxisome, yeast)",85,19,ok,0.0441221511589566,0.04428895899490766,bias_reduced,13,0.3373193708632666,0.3191366344450023,1.0
+pathway,PWY-7312: dTDP-D-&beta;-fucofuranose biosynthesis,85,19,ok,-0.09103984034262948,0.10178409698617057,bias_reduced,13,0.3873465216627236,0.37108613715960215,1.0
+pathway,PWY-7315: dTDP-N-acetylthomosamine biosynthesis,85,19,ok,-0.01235523043153371,0.06267986987246406,bias_reduced,13,0.8467849009989282,0.8437364482398431,1.0
+pathway,PWY-7316: dTDP-N-acetylviosamine biosynthesis,85,19,ok,0.015671655794287736,0.05829143992167265,bias_reduced,13,0.7922645324916268,0.7880450862313763,1.0
+pathway,PWY-7323: superpathway of GDP-mannose-derived O-antigen building blocks biosynthesis,85,19,ok,-0.06769727276953082,0.08733017103774998,bias_reduced,13,0.4520996965363328,0.43822876642654207,1.0
+pathway,PWY-7328: superpathway of UDP-glucose-derived O-antigen building blocks biosynthesis,85,19,ok,0.04712165596749561,0.026513919828110077,bias_reduced,13,0.09891749683763015,0.07552840666225928,1.0
+pathway,PWY-7332: superpathway of UDP-N-acetylglucosamine-derived O-antigen building blocks biosynthesis,85,19,ok,-0.02603051672556538,0.04849889101915078,bias_reduced,13,0.6005236464712981,0.5914583047716648,1.0
+pathway,PWY-7357: thiamin formation from pyrithiamine and oxythiamine (yeast),85,19,ok,-0.03109503680882109,0.07757145056598333,bias_reduced,13,0.6950360998797928,0.6885256202626422,1.0
+pathway,"PWY-7371: 1,4-dihydroxy-6-naphthoate biosynthesis II",85,19,ok,0.0015303000904147107,0.05211264588728915,bias_reduced,13,0.97701932974506,0.9765732993301776,1.0
+pathway,"PWY-7383: anaerobic energy metabolism (invertebrates, cytosol)",85,19,ok,0.0011212374846033472,0.055662977611285316,bias_reduced,13,0.9842349275831398,0.9839290382773286,1.0
+pathway,"PWY-7385: 1,3-propanediol biosynthesis (engineered)",85,19,ok,-0.03556710434899472,0.04526321197071928,bias_reduced,13,0.44608058456300276,0.4319940858454264,1.0
+pathway,"PWY-7388: octanoyl-[acyl-carrier protein] biosynthesis (mitochondria, yeast)",85,19,ok,0.05419357995928162,0.05265478817888169,bias_reduced,13,0.322144052531641,0.3033743533046279,1.0
+pathway,PWY-7392: taxadiene biosynthesis (engineered),85,19,ok,-0.013763005311293765,0.04390675461278552,bias_reduced,13,0.75890400141397,0.7539313094437663,1.0
+pathway,PWY-7400: L-arginine biosynthesis IV (archaebacteria),85,19,ok,-0.11103895938593536,0.0761035963234151,bias_reduced,13,0.16828844691124067,0.1445513205378667,1.0
+pathway,PWY-7446: sulfoglycolysis,85,19,ok,0.021782934607169794,0.06305698635998509,bias_reduced,13,0.7352830852137529,0.7297573013103795,1.0
+pathway,PWY-7456: mannan degradation,85,19,ok,-0.02891660441594035,0.05529598550455971,bias_reduced,13,0.6098122406097672,0.6010144752903177,1.0
+pathway,PWY-7539: 6-hydroxymethyl-dihydropterin diphosphate biosynthesis III (Chlamydia),85,19,ok,0.010760670712235349,0.08054432972046742,bias_reduced,13,0.8957654183340852,0.8937193921642613,1.0
+pathway,PWY-7560: methylerythritol phosphate pathway II,85,19,ok,-0.02781957033345325,0.0385545315593148,bias_reduced,13,0.4833391762924904,0.4705624464169831,1.0
+pathway,PWY-7616: methanol oxidation to carbon dioxide,85,19,ok,0.09398032068167554,0.04816286487675896,bias_reduced,13,0.07290799752772306,0.051021066824587895,1.0
+pathway,PWY-7663: gondoate biosynthesis (anaerobic),85,19,ok,-0.00010595275753529075,0.07420465618996186,bias_reduced,13,0.9988824232154241,0.9988607447965222,1.0
+pathway,PWY-7664: oleate biosynthesis IV (anaerobic),85,19,ok,0.05161348469603684,0.053553498076739536,bias_reduced,13,0.35274542943785075,0.33515909815809963,1.0
+pathway,PWY-821: superpathway of sulfur amino acid biosynthesis (Saccharomyces cerevisiae),85,19,ok,0.015824671582187543,0.026186246006048658,bias_reduced,13,0.5560363002804704,0.545636004105039,1.0
+pathway,PWY-841: superpathway of purine nucleotides de novo biosynthesis I,85,19,ok,-0.0032311783767084933,0.06927520266706545,bias_reduced,13,0.9635069633112519,0.9627980467534923,1.0
+pathway,PWY0-1061: superpathway of L-alanine biosynthesis,85,19,ok,-0.008484004024670538,0.050500142064340905,bias_reduced,13,0.8691690461347968,0.8665835881846593,1.0
+pathway,PWY0-1241: ADP-L-glycero-&beta;-D-manno-heptose biosynthesis,85,19,ok,0.02838768118955154,,bias_reduced,13,,,
+pathway,PWY0-1261: anhydromuropeptides recycling,85,19,ok,-0.033372736772497295,0.05788557049464418,bias_reduced,13,0.5741046829012006,0.5642573622843725,1.0
+pathway,PWY0-1277: 3-phenylpropanoate and 3-(3-hydroxyphenyl)propanoate degradation,85,19,ok,0.045852690002150566,0.053224675734690814,bias_reduced,13,0.4045771883498867,0.38896652903638385,1.0
+pathway,PWY0-1296: purine ribonucleosides degradation,85,19,ok,-0.11293410432907426,0.06794776979179114,bias_reduced,13,0.1204082411023899,0.09649828378432532,1.0
+pathway,PWY0-1297: superpathway of purine deoxyribonucleosides degradation,85,19,ok,-0.01193660797402497,0.047357920397506775,bias_reduced,13,0.8049426757561212,0.8010016962564427,1.0
+pathway,PWY0-1298: superpathway of pyrimidine deoxyribonucleosides degradation,85,19,ok,0.03686074550882593,0.053116508552922506,bias_reduced,13,0.49992054463189844,0.48770713802356336,1.0
+pathway,PWY0-1319: CDP-diacylglycerol biosynthesis II,85,19,ok,-0.02829226709183789,0.07368027610642919,bias_reduced,13,0.7071951559605665,0.7009880937484573,1.0
+pathway,PWY0-1338: polymyxin resistance,85,19,ok,0.04171430857732499,0.04990943435144003,bias_reduced,13,0.41836482117309015,0.4032673887759185,1.0
+pathway,PWY0-1415: superpathway of heme biosynthesis from uroporphyrinogen-III,85,19,ok,0.040255391579834876,0.047563148895229675,bias_reduced,13,0.41266267845511917,0.3973537644888543,1.0
+pathway,PWY0-1479: tRNA processing,85,19,ok,-0.0069062487762445645,0.037812931892350125,bias_reduced,13,0.8578960311915758,0.8550785274850994,1.0
+pathway,PWY0-1586: peptidoglycan maturation (meso-diaminopimelate containing),85,19,ok,-0.0064979208883731805,0.07723789726194932,bias_reduced,13,0.9342358717016986,0.9329541370952645,1.0
+pathway,PWY0-162: superpathway of pyrimidine ribonucleotides de novo biosynthesis,85,19,ok,0.03272047840192921,0.04989595881238241,bias_reduced,13,0.5234063976900912,0.5119694714680111,1.0
+pathway,PWY0-166: superpathway of pyrimidine deoxyribonucleotides de novo biosynthesis (E. coli),85,19,ok,0.006947911101052571,0.07127637531361627,bias_reduced,13,0.9238333157063555,0.9223464414034528,1.0
+pathway,PWY0-41: allantoin degradation IV (anaerobic),85,19,ok,0.03131553822023801,0.056731807838664855,bias_reduced,13,0.5903171675514394,0.5809534219470907,1.0
+pathway,PWY0-42: 2-methylcitrate cycle I,85,19,ok,0.014335202832932749,0.05235229404228085,bias_reduced,13,0.7885239102643508,0.7842215191361166,1.0
+pathway,PWY0-781: aspartate superpathway,85,19,ok,0.016106037522031734,0.03406591033915581,bias_reduced,13,0.644202035015403,0.6363626788198531,1.0
+pathway,PWY0-845: superpathway of pyridoxal 5'-phosphate biosynthesis and salvage,85,19,ok,0.018555104056620583,0.060968273765226184,bias_reduced,13,0.7656856555014728,0.7608686288005777,1.0
+pathway,PWY0-862: (5Z)-dodec-5-enoate biosynthesis,85,19,ok,0.05194827200006254,0.05363152879819976,bias_reduced,13,0.3504139689444683,0.3327376074301317,1.0
+pathway,PWY3O-355: stearate biosynthesis III (fungi),85,19,ok,0.022274747188916783,0.05513912787656066,bias_reduced,13,0.6927990812659445,0.6862321967198504,1.0
+pathway,PWY490-3: nitrate reduction VI (assimilatory),85,19,ok,0.0732849335665304,,bias_reduced,13,,,
+pathway,PWY4FS-7: phosphatidylglycerol biosynthesis I (plastidic),85,19,ok,-0.11390706836139683,0.07504414730385191,bias_reduced,13,0.1529854515797336,0.1290478175671925,1.0
+pathway,PWY4FS-8: phosphatidylglycerol biosynthesis II (non-plastidic),85,19,ok,-0.11390706836139683,0.07504414730385191,bias_reduced,13,0.1529854515797336,0.1290478175671925,1.0
+pathway,PWY4LZ-257: superpathway of fermentation (Chlamydomonas reinhardtii),85,19,ok,0.043553480584777975,0.05363583967883813,bias_reduced,13,0.43139745432184895,0.4167790209495743,1.0
+pathway,PWY66-389: phytol degradation,85,19,ok,0.02846388144359051,0.048365369439204046,bias_reduced,13,0.5662700479607091,0.5561847811033145,1.0
+pathway,PWY66-391: fatty acid &beta;-oxidation VI (peroxisome),85,19,ok,0.0445151174963625,0.04643541633544273,bias_reduced,13,0.3552277435447481,0.3377372043614034,1.0
+pathway,PWY66-398: TCA cycle III (animals),85,19,ok,0.03671530231944612,0.07293041055928545,bias_reduced,13,0.6230844419324708,0.6146625069147281,1.0
+pathway,PWY66-399: gluconeogenesis III,85,19,ok,-0.003051371229360568,0.0590492151004395,bias_reduced,13,0.959573211480129,0.9587876167184144,1.0
+pathway,PWY66-400: glycolysis VI (metazoan),85,19,ok,-0.07707217943059617,0.08252319586837069,bias_reduced,13,0.3673556612263459,0.3503319316522938,1.0
+pathway,PWY66-409: superpathway of purine nucleotide salvage,85,19,ok,0.002367130757000421,0.04594813649766433,bias_reduced,13,0.9596963909254078,0.9589131983976957,1.0
+pathway,PWY66-422: D-galactose degradation V (Leloir pathway),85,19,ok,-0.09994536228382793,0.072415136650624,bias_reduced,13,0.19080687322033463,0.16753361510381926,1.0
+pathway,PWYG-321: mycolate biosynthesis,85,19,ok,0.051122162637045734,0.05349996554995215,bias_reduced,13,0.3567296912379558,0.33929707677660037,1.0
+pathway,PYRIDNUCSAL-PWY: NAD salvage pathway I,85,19,ok,-0.014283319945469237,0.035098705073392425,bias_reduced,13,0.6906675644408373,0.6840467642276109,1.0
+pathway,PYRIDNUCSYN-PWY: NAD biosynthesis I (from aspartate),85,19,ok,0.008453764653158067,0.07515340556645936,bias_reduced,13,0.912155865622401,0.9104374506669126,1.0
+pathway,PYRIDOXSYN-PWY: pyridoxal 5'-phosphate biosynthesis I,85,19,ok,0.02041628874494535,0.062421711938411555,bias_reduced,13,0.7488213719717554,0.7436147062575276,1.0
+pathway,REDCITCYC: TCA cycle VIII (helicobacter),85,19,ok,-0.010502919313982449,0.04006632038711749,bias_reduced,13,0.7973226400382439,0.793214777433638,1.0
+pathway,RHAMCAT-PWY: L-rhamnose degradation I,85,19,ok,0.008709093512607551,0.07618127025001564,bias_reduced,13,0.9107303812212246,0.9089836012036595,1.0
+pathway,RIBOSYN2-PWY: flavin biosynthesis I (bacteria and plants),85,19,ok,-0.023233152286334723,0.07545937869961789,bias_reduced,13,0.763043901355303,0.7581663964976773,1.0
+pathway,RUMP-PWY: formaldehyde oxidation I,85,19,ok,-0.028314517782794677,0.053767112500922296,bias_reduced,13,0.6073305083143914,0.5984616213669642,1.0
+pathway,SALVADEHYPOX-PWY: adenosine nucleotides degradation II,85,19,ok,-0.09919139062417198,0.08400951911370508,bias_reduced,13,0.2588679847142478,0.23771552889787673,1.0
+pathway,SER-GLYSYN-PWY: superpathway of L-serine and glycine biosynthesis I,85,19,ok,-0.0018902568291332335,0.0717862666897538,bias_reduced,13,0.9793926651890947,0.978992744167287,1.0
+pathway,SO4ASSIM-PWY: sulfate reduction I (assimilatory),85,19,ok,0.07234824247966672,0.039994298046615424,bias_reduced,13,0.09363143941517474,0.07045660761025659,1.0
+pathway,SULFATE-CYS-PWY: superpathway of sulfate assimilation and cysteine biosynthesis,85,19,ok,0.07284722088963044,0.038829254169890345,bias_reduced,13,0.0832729394787445,0.06064276196438625,1.0
+pathway,TCA-GLYOX-BYPASS: superpathway of glyoxylate bypass and TCA,85,19,ok,0.022268336902634175,0.045085624334113374,bias_reduced,13,0.6296081991514846,0.6213682351359653,1.0
+pathway,TCA: TCA cycle I (prokaryotic),85,19,ok,-0.06959053972372677,0.05792036958722957,bias_reduced,13,0.25099460697518505,0.2295625562488044,1.0
+pathway,TEICHOICACID-PWY: teichoic acid (poly-glycerol) biosynthesis,85,19,ok,0.06416001971240128,1330786.0985231586,bias_reduced,13,0.9999999622642786,0.9999999615322934,1.0
+pathway,THISYN-PWY: superpathway of thiamin diphosphate biosynthesis I,85,19,ok,-0.013719821280724898,0.08431545548302091,bias_reduced,13,0.8732409706186065,0.8707388023525248,1.0
+pathway,THISYNARA-PWY: superpathway of thiamin diphosphate biosynthesis III (eukaryotes),85,19,ok,-0.0009091263151988858,0.0744821563784087,bias_reduced,13,0.990446625617267,0.9902612937837311,1.0
+pathway,THREOCAT-PWY: superpathway of L-threonine metabolism,85,19,ok,0.02077333645895974,0.04871505656255214,bias_reduced,13,0.6767742867099632,0.6697979116256568,1.0
+pathway,THRESYN-PWY: superpathway of L-threonine biosynthesis,85,19,ok,-0.011734304907863499,0.0765415776651923,bias_reduced,13,0.8805108674524844,0.8781567446768906,1.0
+pathway,TRNA-CHARGING-PWY: tRNA charging,85,19,ok,-0.02050704674020791,0.07248482461099372,bias_reduced,13,0.7816967012013483,0.7772419684646004,1.0
+pathway,TRPSYN-PWY: L-tryptophan biosynthesis,85,19,ok,-0.016181634983763224,0.06586943970288815,bias_reduced,13,0.8097794835644979,0.8059436943178206,1.0
+pathway,UBISYN-PWY: superpathway of ubiquinol-8 biosynthesis (prokaryotic),85,19,ok,0.005733281190840562,0.05214589641206071,bias_reduced,13,0.9141306215549675,0.9124514638487177,1.0
+pathway,UDPNAGSYN-PWY: UDP-N-acetyl-D-glucosamine biosynthesis I,85,19,ok,-0.06924142647573564,0.06809506459612912,bias_reduced,13,0.32778374638291136,0.3092320585044471,1.0
+pathway,URDEGR-PWY: superpathway of allantoin degradation in plants,85,19,ok,0.026958680210023806,0.04010271191473947,bias_reduced,13,0.5132015984850883,0.501430393794154,1.0
+pathway,VALSYN-PWY: L-valine biosynthesis,85,19,ok,-0.023041606043248324,0.07333301443008769,bias_reduced,13,0.7583507322396223,0.7533652807379261,1.0
+guild,guild_scfa_butyrate_log,85,19,ok,-0.051711840702555814,211888.59495409412,bias_reduced,13,0.9999998089800006,0.9999998052746571,0.9999998089800007
+guild,guild_pathobiont_log,85,19,ok,-0.051588647172925585,0.05336918865186556,bias_reduced,13,0.35136502266360303,0.3337253929478826,0.9879899076802157
+guild,fguild_scfa_butanoate_log,85,19,ok,-0.05906802827236669,0.18203048528340127,bias_reduced,13,0.750725361633167,0.7455631159918542,0.9879899076802157
+guild,fguild_oxidative_stress_log,85,19,ok,-0.03537285018460451,0.055946012866366655,bias_reduced,13,0.5381737383055054,0.5272120441012793,0.9879899076802157
+guild,fguild_mucin_hexuronide_log,85,19,ok,-0.07668560733052286,0.046342168168530505,bias_reduced,13,0.12189984963138462,0.09797125917399759,0.8532989474196924
+guild,fguild_lps_enterobacterial_log,85,19,ok,0.021603324273206853,0.10964293206088456,bias_reduced,13,0.8468484922973277,0.8438013679443823,0.9879899076802157
+guild,guild_protective_vs_pathobiont_logratio,85,19,ok,0.014024815635879848,0.05618164212433123,bias_reduced,13,0.8067719785124331,0.8028708488586,0.9879899076802157

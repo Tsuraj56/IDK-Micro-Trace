@@ -184,6 +184,7 @@
 | D-027 | 2026-11-23 | C3 wraps the final C1 model only; U2/U3 dropped by gate (ADR-019) | Multi-model C3; CV+; CQR | U0 reported (Spearman gate -0.09); 6.3 values computed for Phase 6 | docs/project_notes/decisions.md ADR-019; commit ee340b7 | Confirmed |
 | D-028 | 2026-11-23 | Post-hoc test reruns with separate manifests; C2 replication via within estimator | Relax freeze guard; report C2 not estimable | Guard kept strict; per-fix manifest + owner approval; FE equals REML beta_within on 486 dev features | decisions.md (orchestrator) 2026-11-23; ledger I-043..I-046 | Confirmed |
 | D-029 | 2026-11-24 | Manuscript framed as a rigorous negative result (owner approved) | Positive framing of the marker or the clinical model | No detectable added value of metagenomics; method-sensitive marker; valid but wide intervals; all test numbers post hoc | goals/phase-7.md Gate 7 | Confirmed |
+| D-030 | 2026-11-24 | Post hoc exploratory subtype models, development only (owner request; departs from Amendment 10.2) | Error strata only; normal reference for C2 | No subtype benefit found; no claim rests on it; test set not read | docs/project_notes/decisions.md ADR-020; commit 82d2e11 | Confirmed |
 
 ## Sources: MICRO-TRACE | Source Register
 *Starting references. Verify current versions, exact variables, access conditions, and claims before manuscript use.*

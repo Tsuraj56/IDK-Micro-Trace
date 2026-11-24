@@ -378,3 +378,17 @@ This file logs all architectural and experimental protocol decisions (`ADR-001` 
 - ✅ Valid participant-weighted coverage (0.927, CI contains 0.90) with no leakage.
 - ❌ Intervals are wide and rarely decisive at 50/250 µg/g; no usable abstention signal.
 
+
+### ADR-020: Post hoc exploratory subtype models (CD, UC, nonIBD) on development data (2026-11-24)
+**Context:**
+- Amendment 1 §10.2 replaced subtype-specific models with error strata. The owner asked for separate C1 and next-visit C2 models per group after seeing the pooled results.
+
+**Decision:**
+- Run them as post hoc, exploratory and development-only (`micro_trace.exploratory.subtype_models`). The Amendment is not edited. Rules and code fixed before results (`82d2e11`): group-inapplicable disease scores blanked, frozen folds, unchanged nested selection, t reference (df = G - participant-level columns) for C2.
+
+**Alternatives Considered:**
+- Keep error strata only -> Declined by the owner. Use the RQ2c normal reference -> Rejected before results (too optimistic at 19 to 34 clusters); its p-values are saved and reported.
+
+**Consequences:**
+- ✅ Shows no hidden subtype benefit: no contrast passes Holm in any group, no C2 feature passes FDR 0.05.
+- ❌ Small groups, wide intervals, unstable nonIBD fits; no claim can rest on these results.

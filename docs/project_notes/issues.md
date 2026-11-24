@@ -211,6 +211,15 @@ This file tracks completed and upcoming phase workstreams for **MICRO-TRACE** (a
   - Regeneration: C1 analysis, C3 and manuscript assets byte-identical from committed inputs; full C1 runs and C2 robustness determinism shown in their phases (not repeated).
 - **Open owner items**: `[[OWNER]]` declarations, reference author lists, mentor confirmation of RD-3 (venue), browser check of the site (I-047), third-party PDFs at the repo root.
 
+### 2026-11-24 - Post Hoc Exploratory Subtype Models (owner request)
+- **Status**: Completed; departs from Amendment 1 §10.2 (ADR-020); not independently reviewed
+- **Description**:
+  - Code committed before results (`82d2e11`); outputs in `micro_trace/reports/exploratory_subtype/`; development data only, test set not read.
+  - C1: no microbiome arm passes in CD, UC or nonIBD (0 of 18 contrasts after Holm, smallest p 0.144); in nonIBD persistence (0.277) is lowest and the fitted lines are unstable (E5002 fold).
+  - C2 next-visit: 0 features at FDR < 0.05 in any group with the t reference; *B. intestinihominis* in CD passes only with the normal reference (0.040).
+  - Corrected `docs/FINDINGS.md`: the pooled line is lowest in CD and UC, not in nonIBD (M1_traj 0.2595 vs 0.2702).
+  - Tests: full suite 466 passed (5 new).
+
 ---
 
 ## Upcoming Workstreams

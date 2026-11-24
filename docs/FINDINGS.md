@@ -32,17 +32,38 @@ v1 reported a modest forecasting gain from the microbiome, many bacterial signal
 
 ### C1 by group
 
-Separate models for CD, UC and nonIBD were **not** fitted in v2. The frozen Amendment (section 10.2) replaced them with error by group, from models trained on everyone. v1 fitted them after its pooled results had been seen. Error in v2's all-participant models, development only:
+**Pooled models, error by group (pre-specified form).** The frozen Amendment (section 10.2) replaced subtype-specific models with error by group. Error in v2's all-participant models, development only:
 
-| Model | CD (178 pairs) | UC (108) | nonIBD (85) |
+| Model (trained on all 75) | CD (178 pairs) | UC (108) | nonIBD (85) |
 |---|---|---|---|
 | Persistence | 0.231 | 0.324 | 0.277 |
-| AR(1)+horizon | 0.224 | 0.313 | 0.270 |
+| AR(1)+horizon | **0.224** | **0.313** | 0.270 |
 | M1 clinical | 0.228 | 0.318 | 0.273 |
+| M1_traj clinical with history | 0.231 | 0.317 | **0.260** |
 | M2 taxonomy | 0.228 | 0.322 | 0.274 |
 | M4 both | 0.228 | 0.323 | 0.275 |
 
-The simple line has the lowest error in all three groups. These are descriptive point estimates from pooled models; no group difference was tested. v1's subtype models used different features and populations, so they are not comparable line by line.
+Among the baselines and nested arms, the simple line has the lowest error in CD and UC. In nonIBD, M1_traj is lower. No group difference was tested. *Correction (2026-11-24): an earlier version of this section said the line was lowest in all three groups; it had compared only five models and left out M1_traj.*
+
+**Separate models per group (POST HOC, EXPLORATORY).** Fitted on 2026-11-24 at the owner's request. This departs from Amendment section 10.2. Development data only; the test set was not read; the final model, C3 and the primary results are unchanged. Code was committed before any result (`82d2e11`). Each group uses its own participants only, the frozen outer folds and the unchanged nested selection. Disease scores that do not apply to a group are blanked.
+
+| Model (trained on one group) | CD (34 people) | UC (22) | nonIBD (19) |
+|---|---|---|---|
+| Persistence | 0.231 | 0.324 | **0.277** |
+| AR(1) | 0.227 | 0.323 | 0.349 |
+| AR(1)+horizon | **0.225** | **0.318** | 0.394 |
+| M1 clinical | 0.230 | 0.320 | 0.330 |
+| M1_traj | 0.242 | 0.332 | 0.317 |
+| M2 taxonomy | 0.230 | 0.333 | 0.314 |
+| M3 function | 0.234 | 0.339 | 0.325 |
+| M4 both | 0.230 | 0.334 | 0.305 |
+| M5 both with history | 0.231 | 0.324 | 0.314 |
+
+- **No microbiome arm improved on its clinical counterpart in any group.** None of the 18 contrasts passes Holm within its group (smallest p 0.144). The two with an unadjusted interval that excludes zero both show function (M3) making the forecast **worse** than M1: CD -0.005, UC -0.019. A positive delta means the richer model is better.
+- **Splitting by group did not help the simple line.** CD 0.225 against 0.224 and UC 0.318 against 0.311 for the pooled IBD model on the same pairs. Other arms move either way (for example CD M1 0.230 against 0.246, UC M1+seq 0.345 against 0.320); these differences were not tested.
+- **In nonIBD nothing beats copying today's value, and the fits are unstable.** With E5002 held out (fold 3) the AR(1)+horizon slope changes sign and that fold's error is 0.81. E5002 and H4008 carry the largest errors. The microbiome arms look better than M1 there (M4 by 0.025, 95% CI -0.024 to 0.094), but all are worse than persistence. Leaving E5002's pairs out of the scoring (models not refitted), persistence is still first, but M1_traj is only 0.0003 behind (0.2912 against 0.2915).
+- **Up/down accuracy is not informative here.** Predicting a constant (B0) already scores 56% in CD, 62% in UC and 66% in nonIBD. The best values are CD 62% (AR(1)+horizon), UC 63% (M1) and nonIBD 67% (OLS AR(1)); all microbiome arms are at 47% to 59%.
+- Intervals are wide (nonIBD AR(1)+horizon 0.234 to 0.585) and no group model is claimed as a result. v1's subtype models used different features and populations, so they are not comparable line by line.
 
 ## C2: bacteria and pathways linked to inflammation
 
@@ -55,9 +76,11 @@ The simple line has the lowest error in all three groups. These are descriptive 
 | Next visit | "Clear predictors" after splitting CD and UC | 0 main effects. Two species differ between CD and UC: *Barnesiella intestinihominis* (FDR 0.0009) and *Fusicatenibacter saccharivorans* (FDR 0.0004); exploratory |
 | nonIBD participants | 103 pathways and 3 guilds | 0 hits at FDR < 0.05 |
 
-- **C2 by group.** Same-visit models were fitted separately for CD (197 visits, 34 people), UC (121 visits, 22 people) and nonIBD (98 visits, 19 people). None has a hit at FDR < 0.05. Next-visit models (RQ2c) were not fitted separately: they test a feature-by-diagnosis interaction in one model. All of this is supplementary or exploratory.
+- **C2 by group.** Same-visit models were fitted separately for CD (197 visits, 34 people), UC (121 visits, 22 people) and nonIBD (98 visits, 19 people). None has a hit at FDR < 0.05. In the pre-specified analysis, next-visit models (RQ2c) were not fitted separately: they test a feature-by-diagnosis interaction in one model. All of this is supplementary or exploratory.
+- **Next-visit models per group (POST HOC, EXPLORATORY; same terms as the C1 subtype models).** No feature passes FDR 0.05 in CD (489 features), UC (484) or nonIBD (504), nor in nonIBD without H4009 or without E5002. P-values use a t reference chosen before results, because the normal one is too optimistic with 19 to 34 people. v1's three hits keep their sign: *B. intestinihominis* in CD -0.167 (v1 -0.162; FDR 0.15), *F. saccharivorans* in UC -0.167 (v1 -0.184; FDR 0.54), *D. invisus* in CD +0.092 (v1 +0.100; FDR 0.81). With the normal reference, used by the pre-specified RQ2c, *B. intestinihominis* in CD would pass (FDR 0.040) and the other two would not (0.10, 0.55). Same people as v1, so not independent evidence.
+- **Limits of those fits.** In each nonIBD run, 5 features have no usable standard error (kept in the correction with p = 1, but labelled `ok` and counted as tested in the output files), 3 to 5 more have a degenerate standard error above 1, and 7 to 13 used the fallback covariance. None is a hit. The CD and UC fits had none of these problems.
 - **Not all of the v1 signal disappears.** Adding the nonIBD participants back (75 people), 28 pathways and 1 guild pass FDR 0.05 in v2. The drop from v1 therefore reflects the IBD-only population as well as the stricter method, and the two cannot be separated here.
-- The two CD/UC species also appeared in v1. It is the same data, so this is not independent confirmation.
+- The two species that differ between CD and UC also appeared in v1. It is the same data, so this is not independent confirmation.
 - Across all 361 pathways, development and test effects correlate (r 0.66, 74% same sign). This is descriptive: pathways are strongly inter-correlated. For species r is 0.16.
 - v1 and an early v2 run used a stale list of "empty" samples, which dropped one valid visit and kept failed profiles. Corrected in v2 (ADR-018).
 - No species-level evidence linking *R. bicirculans* to IBD was found. Describe it as an inflammation-associated marker, never a driver.
@@ -83,9 +106,9 @@ The simple line has the lowest error in all three groups. These are descriptive 
 2. **Post hoc test stage.** The frozen run crashed before writing results. Code changed after the freeze, which the protocol did not allow, and the test set was read by four scorer runs. The fitted models did not change. The C2 replication used a within-participant estimator chosen after unblinding, without any C2 test result having been seen. Full record: manuscript section 2.6. Gate 6 is recorded as **not met**.
 3. **One cohort**, with no external validation; about half of the development participants were under 18 at consent.
 4. **Observational.** No result supports a causal or clinical claim, and there is no flare-prediction claim.
-5. **Not fully re-reviewed.** Two independent reviews checked the manuscript numbers. The wording added after the second review has not been reviewed again, and this document has not been independently reviewed.
+5. **Not fully re-reviewed.** Two independent reviews checked the manuscript numbers. The wording added after the second review has not been reviewed again, and this document, including the subtype models, has not been independently reviewed.
 
 ## Where the numbers come from
 
-- v2 C1: `micro_trace/reports/c1_v2/{primary,analysis}/`, `final_model.json`. C2: `c2_v2/` (`c2_lme_all.csv`, `robustness/`, `rq2c/`, `supplement/`). C3: `c3_v2/`. Test: `test_v2/post_hoc/` (C1, C3) and its nested run 3 folder (C2 replication). Tables: `docs/manuscript/tables/`.
+- v2 C1: `micro_trace/reports/c1_v2/{primary,analysis}/`, `final_model.json`. C2: `c2_v2/` (`c2_lme_all.csv`, `robustness/`, `rq2c/`, `supplement/`). C3: `c3_v2/`. Test: `test_v2/post_hoc/` (C1, C3) and its nested run 3 folder (C2 replication). Tables: `docs/manuscript/tables/`. Post hoc subtype models: `exploratory_subtype/`.
 - v1: `micro_trace/reports/MICRO_TRACE_C1_C2_C3_{Research,Simple_English}_Report.md`; v1's flare definition is in `c3/conformal.py` at commit `04a8da6`.

@@ -1,0 +1,755 @@
+{
+  "B": 2000,
+  "excluded_scores": {
+    "CD": [
+      "sccai"
+    ],
+    "UC": [
+      "hbi"
+    ],
+    "nonIBD": [
+      "hbi",
+      "sccai"
+    ]
+  },
+  "not_estimable": [],
+  "records": [
+    {
+      "arm": "M1",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "ElasticNet",
+      "group": "CD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "HGB-L1",
+      "group": "CD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "CD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "HGB-L1",
+      "group": "CD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "ElasticNet",
+      "group": "CD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "HGB-L1",
+      "group": "UC",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "HGB-L1",
+      "group": "UC",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "HGB-L1",
+      "group": "UC",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "HGB-L1",
+      "group": "UC",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "HGB-L1",
+      "group": "UC",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "ElasticNet",
+      "group": "UC",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "ElasticNet",
+      "group": "UC",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "HGB-L1",
+      "group": "UC",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "HGB-L1",
+      "group": "UC",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "ElasticNet",
+      "group": "UC",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "HGB-L1",
+      "group": "UC",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "ElasticNet",
+      "group": "UC",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "ElasticNet",
+      "group": "UC",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "HGB-L1",
+      "group": "UC",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "ElasticNet",
+      "group": "UC",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "HGB-L1",
+      "group": "UC",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "ElasticNet",
+      "group": "UC",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "UC",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "ElasticNet",
+      "group": "UC",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "ElasticNet",
+      "group": "nonIBD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "ElasticNet",
+      "group": "nonIBD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "ElasticNet",
+      "group": "nonIBD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M1",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "ElasticNet",
+      "group": "nonIBD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M1+seq",
+      "chosen_family": "HGB-L1",
+      "group": "nonIBD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "HGB-L1",
+      "group": "nonIBD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M1_traj",
+      "chosen_family": "HGB-L1",
+      "group": "nonIBD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "ElasticNet",
+      "group": "nonIBD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "HGB-L1",
+      "group": "nonIBD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "ElasticNet",
+      "group": "nonIBD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M2",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "ElasticNet",
+      "group": "nonIBD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M3",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M4",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 4,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "ElasticNet",
+      "group": "nonIBD",
+      "outer_fold": 0,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 1,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 2,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "ElasticNet",
+      "group": "nonIBD",
+      "outer_fold": 3,
+      "status": "ok"
+    },
+    {
+      "arm": "M5",
+      "chosen_family": "QuantileRegressor(0.5)",
+      "group": "nonIBD",
+      "outer_fold": 4,
+      "status": "ok"
+    }
+  ],
+  "seed": 42,
+  "status": "post_hoc_exploratory"
+}
