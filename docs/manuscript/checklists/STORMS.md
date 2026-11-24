@@ -1,5 +1,7 @@
 # STORMS checklist for MICRO-TRACE (C2 within-participant markers; also applies to the metagenomic data in C1)
 
+> Scored on manuscript draft v0.3 and not re-scored on v0.4. In v0.4, old Section 2.7 is 2.8, 4.3 is 4.4 and 4.4 is 4.5; the full test-stage record of 2.6 moved to Supplementary Note 1; 2.7 and 3.5 (post hoc models per group) and 4.3 are new.
+
 - Guideline: STORMS, Mirzayi C, Renson A, et al. Reporting guidelines for human microbiome research: the STORMS checklist. Nat Med 2021;27:1885-1892, doi:10.1038/s41591-021-01552-x.
 - Sources: https://www.stormsmicrobiome.org/ (the nature.com page redirected to a login). Item list read from the editable checklist v1.03 on Zenodo (DOI 10.5281/zenodo.5703116; https://zenodo.org/records/5714305, file STORMS_Word_1.03.docx). Access date: 2026-11-23. Item text below is paraphrased.
 - Manuscript checked: `docs/manuscript/manuscript.md` (draft v0.1) and `docs/manuscript/tables/tableS1.md`, re-scored 2026-11-24 after the manuscript revision. The microbiome data are public HMP2 shotgun metagenomes processed by others, so most laboratory items (section 4) are not described in the manuscript.

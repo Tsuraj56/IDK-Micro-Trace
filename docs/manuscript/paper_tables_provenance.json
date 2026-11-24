@@ -1,0 +1,27 @@
+{
+  "builder": "micro_trace.reporting.build_paper_tables",
+  "outputs": [
+    "manuscript.md tables 1-5",
+    "tableS3",
+    "tableS4"
+  ],
+  "sources_sha256": {
+    "docs/manuscript/tables/table1.csv": "bdd3e895946624425424e1025726cb2d12380114db67cc3ccc128941913590e9",
+    "docs/manuscript/tables/table2.csv": "d4f47df7da1e70b0505f095af44ad071222b8da5e8d0ea98de866d1f3e023b43",
+    "docs/manuscript/tables/table3.csv": "2d331800861567b29c35018ac926efb7b8d2cd22317db23f5fe7fd6e903c6306",
+    "docs/manuscript/tables/table4.csv": "17bdd2b7e3c45c258cf1ff88a350bfeea4f862e7870732d2ff9e2ae2a9071eae",
+    "micro_trace/reports/c1/split_audit_80_20.csv": "7642426ee67bdc89a92e5df7e39ccd02df933a8b9de6fcd164670f97fc29358e",
+    "micro_trace/reports/c1_v2/analysis/c1_rq1d.csv": "51b5db578216faa3a57051b1e919a12da336df6ba63970d8d3deff94fcd62a50",
+    "micro_trace/reports/c1_v2/primary/c1_oof_predictions.csv.gz": "9bce15b27d956f1856517cbd5634c48d9588ab4b8e1ac2fa08cd29d9a13cfb97",
+    "micro_trace/reports/c2_v2/rq2c/c2_rq2c_interaction.csv": "31a022776db54dd14c02592b673cd907bd93517f9ee377bf6f3db799915801a3",
+    "micro_trace/reports/c2_v2/rq2c/c2_rq2c_slopes.csv": "c4bdb7d80991285e6ccee21a200503fbd58c335687a4dbc2b5036447eb1b050f",
+    "micro_trace/reports/c2_v2/supplement/c2_supplement_summary.json": "ed0c8757c6165add39e85b275fefc0cc405ea31f48204336e1c82ae539690483",
+    "micro_trace/reports/exploratory_subtype/c1_contrasts.csv": "6d2e65320dcc04696a5c09533909a67e8f0e7e05e44f48d8be8bcffbe26e9c93",
+    "micro_trace/reports/exploratory_subtype/c1_metrics.csv": "efcdaeb3fc5e99225d6f811dd79618ad9f57843361f2a4c2d73e24750d30fd71",
+    "micro_trace/reports/exploratory_subtype/c2_next_visit_CD.csv": "27754332e57619d091ee989ea8dce29e8745a167a5f93bb9db09025349cd2819",
+    "micro_trace/reports/exploratory_subtype/c2_next_visit_UC.csv": "03723edff9321963d137b1d3ec1683c19e66d7848179cae2d57e11ee769897f7",
+    "micro_trace/reports/exploratory_subtype/c2_next_visit_nonIBD.csv": "8d51f03e8af56f8501081e2ab8ea0ca834688107a4cfa20165386a72009e3bc7",
+    "micro_trace/reports/exploratory_subtype/c2_next_visit_nonIBD_minus_E5002.csv": "69014a15808a6ea3eec32141e61754c3613acd18dd8f736906ef27481bfb9529",
+    "micro_trace/reports/exploratory_subtype/c2_next_visit_nonIBD_minus_H4009.csv": "d7fd47387a24d4dd447b5d3c8e65e39c35f4ee63dfb937ec0cefa5c9d2fc764a"
+  }
+}

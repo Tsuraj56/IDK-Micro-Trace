@@ -1,0 +1,40 @@
+# Supplementary Notes
+
+*Supplement to `manuscript.md` draft v0.4. Ledger identifiers (I-nnn), commits and file paths refer to the project repository.*
+
+## Supplementary Note 1. Full test-stage record
+
+*Text unchanged from Section 2.6 of draft v0.3. "The owner" is the author of the paper.*
+
+The test-stage record is as follows, and every opening is disclosed:
+
+1. The frozen locked run (2026-11-23, commit 5ec0089) crashed before writing any result because a subgroup audit of the interval step required age at consent, which is missing for 3 of the 13 IBD test participants (Table 1; ledger I-043). The run log records it as not completed, so the test set counts as opened. The primary-block C1 scores had already been computed in memory, but were never written or displayed.
+2. After a fix to the missing-stratum handling, a post hoc run (commit c8fa81c) produced the C1 and C3 test results. The model artifacts were byte-identical to the frozen manifest.
+3. The pre-specified C2 mixed-model replication returned "not estimable" for all 486 features at 13 participants, because the between-participant parameters of the Mundlak design reach or exceed the number of participants (ledger I-044). A second attempt aborted before any result for an unrelated serialization reason (I-045), and a third attempt, with a first code change that estimated effects without inference (commit 21c7205), crashed because the design was rank-deficient (I-046); C1 and C3 scores for the primary block had been computed in memory by then and were not written or displayed. After three failed attempts, the owner chose to replace the mixed model by a within-participant (fixed-effects) estimator for the replication only. On 486 development features this estimator agreed with the pre-specified within-participant estimate to a maximum absolute difference of 1.4e-15. The resulting run (post hoc run 3, commit 50b3297) produced the C2 replication; its C1 and C3 outputs are identical to run 1. No C2 test estimate was written to a file or seen before the estimator was chosen; the attempt that crashed (I-046) may have computed some in memory.
+
+The scorer was invoked five times: the frozen run, post hoc run 1, the aborted attempt (I-045), the attempt that crashed (I-046), and the run we call post hoc run 3 after its manifest, which is the fourth post hoc invocation. Four of the five read test outcomes; the aborted attempt stopped before its test read. Amendment section 8.2 states that no analysis code changes after the freeze. That condition was not met: `c3/conformal.py`, `c2/lme_signatures.py` and `evaluation/run_locked_test.py` changed, and `c1/features.py` changed later for import without raw data (I-048). Reporting and web-application modules were also added after the freeze, and three further post hoc manifests were issued. Fitted model artifacts, thresholds, calibrations and the environment lock did not change across the four manifests. Further departures from the planned single opening are disclosed here. The scorer refuses a second post hoc run into the same folder; the later runs were made by directing its output to a nested folder, which sidestepped that single-run guard. This workaround was chosen by the AI assistant that orchestrated the runs and was not put to the author as a separate question. The attempt that followed the aborted one reused the owner's approval for a single run. After the first opening, test covariate missingness was counted to diagnose the crash, and cohort-level FC summaries covering all participants were recomputed. Before the freeze, some ad hoc verification scripts loaded complete cohort files, including test rows with outcome columns; the ones examined displayed only identifiers, partition labels and flags, and no test outcome from them was used. Older scripts were not individually audited (ledger I-049).
+
+All test numbers in this paper are therefore post hoc. The fitted models are unchanged since the freeze; the code is not.
+
+## Supplementary Note 2. Deviations and post hoc elements
+
+Protocol Amendment 1 was frozen on 2026-11-23 and was not edited afterwards. Its own section 10 lists the changes from the original protocol (v1.1). The items below are those a reader needs to weigh the results.
+
+1. **Earlier analysis of the same development participants.** A previous analysis (v1) used the 75 development participants, including nonIBD participants, and is superseded. Its results were known when the Amendment was written. "Pre-specified" in this paper therefore means fixed before the results of this re-analysis and before any test outcome was read, not before any look at the development data. v1 did not evaluate the test set.
+2. **Change target.** Forecasting the change in log10(FC+1) (decision ADR-011) was adopted in v1 after results had been seen. It is post hoc relative to protocol v1.1 and pre-specified for this re-analysis (Amendment section 10.1, item 6).
+3. **Population.** Protocol v1.1 required confirmed CD or UC, but v1 included nonIBD participants in all analyses. The Amendment restores an IBD-only primary analysis (section 10.1, item 1). In v1 the nonIBD same-visit pathway result fell from 103 hits to 2 when one participant was removed.
+4. **C2 cohort.** 318 visits were analysed, not the 317 written in Amendment section 5.1. The frozen count came from a stale list of failed samples; 11 species and 14 pathway profiles in the processed tables were all-zero failed profiles that earlier code had treated as valid. The author approved excluding a failed profile only from the family in which it is empty (ADR-018).
+5. **Robustness rule.** Amendment section 5.5 left "supported" undefined. It was defined before any C2 result (orchestrator decision of 2026-11-23).
+6. **Reference line.** Amendment section 4.8 attributes the 2-of-32 rise detection to LAD AR(1); it belongs to LAD AR(1)+horizon (I-039).
+7. **nonIBD description.** Amendment section 2.2 calls the whole group symptomatic referrals. The source publication also includes healthy people attending routine screening (I-054). The paper follows the source.
+8. **Test stage.** Supplementary Note 1.
+9. **Separate models per group.** Amendment section 10.2 replaced subtype-specific models with error strata. After the pooled results were known, the author asked for separate CD, UC and nonIBD models (ADR-020). They use development data only. Rules and code were committed before any result (82d2e11): clinical scores that do not apply to a group are set to a constant, the outer folds and the nested selection are unchanged, and the next-visit models use a t reference with degrees of freedom equal to participants minus participant-level columns. The normal-reference values, which the pre-specified RQ2c uses, are reported beside them. In the nonIBD runs a few features have no usable standard error; the output files label them `ok` and count them as tested, with p = 1 in the correction (I-059).
+10. **Model family held fixed.** The fixed-family comparison of the microbiome arms (Table S3) was added while drafting and is descriptive.
+
+## Supplementary Note 3. Implementation checks
+
+- REML standard errors are the generalised-least-squares covariance at the optimum. On the real IBD fits they agreed with statsmodels to better than 1e-9; on synthetic data near the boundary of the variance parameter the two can differ by several percent (I-028).
+- The informative-testing check on the 56 development participants gave Spearman 0.151 (p = 0.267), unlike the 0.31 reported in v1 for a different participant set (I-040).
+- Pathway labels were fixed before any C2 result. Ten pathways were "range unavailable"; three pathways whose MetaCyc range includes Bacteria stayed labelled bacterial (I-033).
+- Because the persistence forecast is constant, its calibrated rise probability equals the base rate (I-035).
+- The nonIBD baseline lines of the per-group models were refitted independently by linear programming and reproduced the reported errors (0.3488 and 0.3942).

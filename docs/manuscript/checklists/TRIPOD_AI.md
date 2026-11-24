@@ -1,5 +1,7 @@
 # TRIPOD+AI checklist for MICRO-TRACE (C1 forecasting and C3 conformal intervals)
 
+> Scored on manuscript draft v0.3 and not re-scored on v0.4. In v0.4, old Section 2.7 is 2.8, 4.3 is 4.4 and 4.4 is 4.5; the full test-stage record of 2.6 moved to Supplementary Note 1; 2.7 and 3.5 (post hoc models per group) and 4.3 are new.
+
 - Guideline: TRIPOD+AI statement, Collins GS, Moons KGM, Dhiman P, et al. BMJ 2024;385:e078378 (27 items, 52 sub-items). D = development, E = evaluation.
 - Sources: https://www.tripod-statement.org/ and https://www.bmj.com/content/385/bmj-2023-078378 (BMJ page returned HTTP 403). Item list read from the open-access full text at https://pmc.ncbi.nlm.nih.gov/articles/PMC11019967/. Access date: 2026-11-23. The text was read through a summarising fetch tool and re-paraphrased here, so verify numbering against the official checklist PDF before submission.
 - Manuscript checked: `docs/manuscript/manuscript.md` (draft v0.1) and `docs/manuscript/tables/tableS1.md`, re-scored 2026-11-24 after the manuscript revision. The study both develops (nested family selection on 56 development participants) and evaluates (13-participant test set), so D and E items both apply.

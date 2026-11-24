@@ -50,7 +50,7 @@ Among the baselines and nested arms, the simple line has the lowest error in CD 
 | Model (trained on one group) | CD (34 people) | UC (22) | nonIBD (19) |
 |---|---|---|---|
 | Persistence | 0.231 | 0.324 | **0.277** |
-| AR(1) | 0.227 | 0.323 | 0.349 |
+| AR(1) | 0.228 | 0.323 | 0.349 |
 | AR(1)+horizon | **0.225** | **0.318** | 0.394 |
 | M1 clinical | 0.230 | 0.320 | 0.330 |
 | M1_traj | 0.242 | 0.332 | 0.317 |
@@ -61,7 +61,7 @@ Among the baselines and nested arms, the simple line has the lowest error in CD 
 
 - **No microbiome arm improved on its clinical counterpart in any group.** None of the 18 contrasts passes Holm within its group (smallest p 0.144). The two with an unadjusted interval that excludes zero both show function (M3) making the forecast **worse** than M1: CD -0.005, UC -0.019. A positive delta means the richer model is better.
 - **Splitting by group did not help the simple line.** CD 0.225 against 0.224 and UC 0.318 against 0.311 for the pooled IBD model on the same pairs. Other arms move either way (for example CD M1 0.230 against 0.246, UC M1+seq 0.345 against 0.320); these differences were not tested.
-- **In nonIBD nothing beats copying today's value, and the fits are unstable.** With E5002 held out (fold 3) the AR(1)+horizon slope changes sign and that fold's error is 0.81. E5002 and H4008 carry the largest errors. The microbiome arms look better than M1 there (M4 by 0.025, 95% CI -0.024 to 0.094), but all are worse than persistence. Leaving E5002's pairs out of the scoring (models not refitted), persistence is still first, but M1_traj is only 0.0003 behind (0.2912 against 0.2915).
+- **In nonIBD nothing beats copying today's value, and the fits are unstable.** When fold 3, which contains E5002, is held out, the fitted dependence on today's FC largely disappears and that fold's error is 0.81. E5002 and H4008 carry the largest errors. The microbiome arms look better than M1 there (M4 by 0.025, 95% CI -0.024 to 0.094), but all are worse than persistence. Leaving E5002's pairs out of the scoring (models not refitted), persistence is still first, but M1_traj is only 0.0003 behind (0.2912 against 0.2915).
 - **Up/down accuracy is not informative here.** Predicting a constant (B0) already scores 56% in CD, 62% in UC and 66% in nonIBD. The best values are CD 62% (AR(1)+horizon), UC 63% (M1) and nonIBD 67% (OLS AR(1)); all microbiome arms are at 47% to 59%.
 - Intervals are wide (nonIBD AR(1)+horizon 0.234 to 0.585) and no group model is claimed as a result. v1's subtype models used different features and populations, so they are not comparable line by line.
 

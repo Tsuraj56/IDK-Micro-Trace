@@ -1,5 +1,7 @@
 # STROBE checklist (cohort studies) for MICRO-TRACE
 
+> Scored on manuscript draft v0.3 and not re-scored on v0.4. In v0.4, old Section 2.7 is 2.8, 4.3 is 4.4 and 4.4 is 4.5; the full test-stage record of 2.6 moved to Supplementary Note 1; 2.7 and 3.5 (post hoc models per group) and 4.3 are new.
+
 - Guideline: STROBE Statement, checklist of items for reports of cohort studies (22 items, with sub-items; von Elm et al. 2007).
 - Sources: https://www.strobe-statement.org/checklists/ and the cohort checklist PDF https://www.strobe-statement.org/download/strobe-checklist-cohort-studies-pdf (items read from the PDF text). Access date: 2026-11-23.
 - Manuscript checked: `docs/manuscript/manuscript.md` (draft v0.1) and `docs/manuscript/tables/tableS1.md`, re-scored 2026-11-24 after the manuscript revision. The study is a retrospective analysis of a prospective cohort; the exposure is the microbiome profile and the outcome is next-visit FC. STROBE items marked * (separate information for exposed and unexposed) do not apply because exposures are continuous.

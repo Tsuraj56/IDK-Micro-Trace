@@ -20,7 +20,7 @@ Status: draft prepared 2026-11-23 for `manuscript.md` section 7. Nothing here is
 >
 > Derived data. [[OWNER: decide and confirm whether participant-level derived values (visit-level FC, change values, out-of-fold predictions, per-participant trajectories) may be redistributed under the IBDMDB/HMP2 terms (Reframe Plan section 9.2 flags this as unconfirmed). If not confirmed, state that derived participant-level files are not redistributed and that only aggregate results (Tables 1 to 4 and feature-level C2 results) are shared.]]
 >
-> Code and results. The analysis code, frozen protocol (Protocol Amendment 1), and table and figure provenance (`docs/manuscript/assets_provenance.json`) are available at [[OWNER: repository URL and archive DOI (for example Zenodo) with the commit hash of the release, and licence]]. The test-stage record (commits 5ec0089, c8fa81c, 50b3297) is documented in Section 2.6.
+> Code and results. The analysis code, frozen protocol (Protocol Amendment 1), and table and figure provenance (`docs/manuscript/assets_provenance.json`) are available at [[OWNER: repository URL and archive DOI (for example Zenodo) with the commit hash of the release, and licence]]. The test-stage record (commits 5ec0089, c8fa81c, 50b3297) is documented in Section 2.6 and Supplementary Note 1.
 
 ## 3. AI-assistance disclosure
 

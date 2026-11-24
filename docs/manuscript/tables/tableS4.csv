@@ -1,0 +1,40 @@
+section,Group,Visits,Participants,Family,Tested,FDR < 0.05,FDR < 0.10,Species,"Interaction, UC vs CD (95% CI)",FDR,CD slope,UC slope,Features,No usable SE,SE above 1,Fallback covariance,FDR < 0.05 (t),Lowest FDR (t),Effect per SD on next-visit change,"FDR, t reference (primary here)","FDR, normal reference"
+Same-visit models per group (pre-specified supplement; no FDR-based claim),CD,197.0,34.0,species,117.0,0.0,1.0,,,,,,,,,,,,,,
+Same-visit models per group (pre-specified supplement; no FDR-based claim),CD,197.0,34.0,pathway,364.0,0.0,0.0,,,,,,,,,,,,,,
+Same-visit models per group (pre-specified supplement; no FDR-based claim),CD,197.0,34.0,guild,7.0,0.0,0.0,,,,,,,,,,,,,,
+Same-visit models per group (pre-specified supplement; no FDR-based claim),UC,121.0,22.0,species,122.0,0.0,0.0,,,,,,,,,,,,,,
+Same-visit models per group (pre-specified supplement; no FDR-based claim),UC,121.0,22.0,pathway,352.0,0.0,0.0,,,,,,,,,,,,,,
+Same-visit models per group (pre-specified supplement; no FDR-based claim),UC,121.0,22.0,guild,7.0,0.0,0.0,,,,,,,,,,,,,,
+Same-visit models per group (pre-specified supplement; no FDR-based claim),nonIBD,98.0,19.0,species,138.0,0.0,0.0,,,,,,,,,,,,,,
+Same-visit models per group (pre-specified supplement; no FDR-based claim),nonIBD,98.0,19.0,pathway,361.0,0.0,0.0,,,,,,,,,,,,,,
+Same-visit models per group (pre-specified supplement; no FDR-based claim),nonIBD,98.0,19.0,guild,7.0,0.0,2.0,,,,,,,,,,,,,,
+Same-visit models per group (pre-specified supplement; no FDR-based claim),nonIBD without one influential participant,91.0,18.0,species,135.0,0.0,0.0,,,,,,,,,,,,,,
+Same-visit models per group (pre-specified supplement; no FDR-based claim),nonIBD without one influential participant,91.0,18.0,pathway,359.0,0.0,0.0,,,,,,,,,,,,,,
+Same-visit models per group (pre-specified supplement; no FDR-based claim),nonIBD without one influential participant,91.0,18.0,guild,7.0,0.0,0.0,,,,,,,,,,,,,,
+CD/UC interaction in next-visit models (RQ2c; exploratory),,,,,,,,Fusicatenibacter saccharivorans,"-0.196 [-0.279, -0.113]",0.0004,0.065,-0.132,,,,,,,,,
+CD/UC interaction in next-visit models (RQ2c; exploratory),,,,,,,,Barnesiella intestinihominis,"0.215 [0.117, 0.312]",0.0009,-0.166,0.049,,,,,,,,,
+CD/UC interaction in next-visit models (RQ2c; exploratory),,,,,,,,Bacteroides massiliensis,"0.161 [0.060, 0.263]",0.0726,-0.068,0.093,,,,,,,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",CD,,34.0,species,,,,,,,,,118.0,0.0,0.0,0.0,0.0,0.154,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",CD,,34.0,pathway,,,,,,,,,364.0,0.0,0.0,0.0,0.0,0.998,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",CD,,34.0,guild,,,,,,,,,7.0,0.0,0.0,0.0,0.0,0.963,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",UC,,22.0,species,,,,,,,,,122.0,0.0,0.0,0.0,0.0,0.540,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",UC,,22.0,pathway,,,,,,,,,355.0,0.0,0.0,0.0,0.0,0.781,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",UC,,22.0,guild,,,,,,,,,7.0,0.0,0.0,0.0,0.0,0.839,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",nonIBD,,19.0,species,,,,,,,,,138.0,1.0,1.0,3.0,0.0,0.982,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",nonIBD,,19.0,pathway,,,,,,,,,359.0,4.0,3.0,4.0,0.0,1.000,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",nonIBD,,19.0,guild,,,,,,,,,7.0,0.0,1.0,0.0,0.0,0.853,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",nonIBD without participant A,,18.0,species,,,,,,,,,142.0,3.0,0.0,3.0,0.0,1.000,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",nonIBD without participant A,,18.0,pathway,,,,,,,,,360.0,2.0,3.0,9.0,0.0,1.000,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",nonIBD without participant A,,18.0,guild,,,,,,,,,7.0,0.0,0.0,1.0,0.0,0.907,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",nonIBD without participant B,,18.0,species,,,,,,,,,140.0,0.0,1.0,7.0,0.0,0.966,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",nonIBD without participant B,,18.0,pathway,,,,,,,,,359.0,5.0,4.0,5.0,0.0,1.000,,,
+"Next-visit models per group (POST HOC, EXPLORATORY, development only)",nonIBD without participant B,,18.0,guild,,,,,,,,,7.0,0.0,0.0,0.0,0.0,0.848,,,
+"Three species flagged in an earlier analysis of the same participants (POST HOC, EXPLORATORY)",CD,,,,,,,Barnesiella intestinihominis,,,,,,,,,,,-0.167,0.154,0.040
+"Three species flagged in an earlier analysis of the same participants (POST HOC, EXPLORATORY)",CD,,,,,,,Fusicatenibacter saccharivorans,,,,,,,,,,,0.056,0.918,0.677
+"Three species flagged in an earlier analysis of the same participants (POST HOC, EXPLORATORY)",CD,,,,,,,Dialister invisus,,,,,,,,,,,0.092,0.815,0.551
+"Three species flagged in an earlier analysis of the same participants (POST HOC, EXPLORATORY)",UC,,,,,,,Barnesiella intestinihominis,,,,,,,,,,,0.077,0.915,0.890
+"Three species flagged in an earlier analysis of the same participants (POST HOC, EXPLORATORY)",UC,,,,,,,Fusicatenibacter saccharivorans,,,,,,,,,,,-0.167,0.540,0.100
+"Three species flagged in an earlier analysis of the same participants (POST HOC, EXPLORATORY)",UC,,,,,,,Dialister invisus,,,,,,,,,,,-0.044,0.925,0.918
+"Three species flagged in an earlier analysis of the same participants (POST HOC, EXPLORATORY)",nonIBD,,,,,,,Barnesiella intestinihominis,,,,,,,,,,,0.014,0.986,0.984
+"Three species flagged in an earlier analysis of the same participants (POST HOC, EXPLORATORY)",nonIBD,,,,,,,Fusicatenibacter saccharivorans,,,,,,,,,,,-0.032,0.982,0.979
+"Three species flagged in an earlier analysis of the same participants (POST HOC, EXPLORATORY)",nonIBD,,,,,,,Dialister invisus,,,,,,,,,,,-0.004,1.000,1.000
