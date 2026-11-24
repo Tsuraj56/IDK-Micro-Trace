@@ -210,11 +210,11 @@
 ### Execution & Audit KPIs
 | Project KPI | Current Value |
 | --- | --- |
-| Total execution tasks | 86 |
+| Total execution tasks | 85 |
 | Tasks completed | 71 |
-| Tasks in progress | 3 |
+| Tasks in progress | 2 |
 | Tasks blocked | 0 |
-| Task completion | 82.6% (71/86) |
+| Task completion | 83.5% (71/85) |
 | Dataset checks total | 29 |
 | Dataset checks passed | 25 |
 | Dataset checks failed | 0 |
