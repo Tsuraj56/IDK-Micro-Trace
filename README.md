@@ -6,8 +6,8 @@ MICRO-TRACE v2 is a leak-free, participant-grouped evaluation of whether stool s
 intestinal inflammation (next-visit faecal calprotectin, FC) beyond today's FC, on the longitudinal IBDMDB/HMP2
 cohort. The primary population is IBD only (Crohn's disease and ulcerative colitis): 56 development and 13 sealed
 test participants. The main result is a rigorous negative result: no microbiome arm beat the clinical-only arm, a
-simple calprotectin-based autoregressive model with horizon was the best candidate, within-participant microbial
-markers were few and method-sensitive, and the participant-grouped conformal intervals were valid on average but too
+simple calprotectin-based autoregressive model with horizon had the lowest development error, within-participant microbial
+markers were few and method-sensitive, and the participant-grouped conformal intervals had adequate average coverage but were too
 wide to be informative at the clinical cutoffs. The project makes no flare-prediction claim and nothing here is for
 clinical use (research use only).
 
@@ -45,9 +45,9 @@ outputs by `micro_trace/src/micro_trace/reporting/build_manuscript_assets.py` (p
 
 ## Test-set record (read this before citing any test number)
 
-The frozen test run (commit `5ec0089`, manifest sha256 `43c5c743...`) crashed before producing results (a missing
+The frozen test run (commit `5ec0089`, manifest sha256 `43c5c743...`) crashed before writing results (a missing
 age value in the C3 subgroup audit). All test numbers in the paper therefore come from post hoc reruns with
-byte-identical frozen models: post hoc run 1 (commit `c8fa81c`) for C1 and C3, and post hoc run 3 (commit `50b3297`,
+byte-identical fitted models but some analysis code changed after the freeze (manuscript section 2.6): post hoc run 1 (commit `c8fa81c`) for C1 and C3, and post hoc run 3 (commit `50b3297`,
 manifest sha256 `72d203eb...`) which reproduces C1 and C3 exactly and completes the C2 replication using a
 within-participant estimator (the pre-specified mixed model was not estimable at 13 participants). Post hoc run 2 was
 aborted. Records: `micro_trace/reports/test_v2/`, the four `micro_trace/reports/freeze_manifest*.json` files, the
