@@ -1,6 +1,6 @@
 # MICRO-TRACE | Project Tracker
 
-> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-6 complete (R0-01..R6-03); test set evaluated once (post hoc reruns disclosed); Gate 6 passed; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
+> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-7 complete (R0-01..R7-05); manuscript framing approved; Phase 8 browser check pending; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
 
 ## Master Plan: MICRO-TRACE | Master Execution Plan
 *Update Status, Owner, Due date, and evidence as work progresses. Dropdowns are included.*
@@ -85,6 +85,12 @@
 | R6-01 | R6 Reframe v2 | Locked scorer | Guards (hash, approval, single run, post hoc) + test reader; 23 synthetic tests | commit 5ec0089 (freeze point) | Critical | R5-02 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R6-02 | R6 Reframe v2 | Freeze | Dev-only locked suite, sigma, Platt; manifest with code/lock hashes; owner approval | commit 07b5d80; 43 hashes verified | Critical | R6-01 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R6-03 | R6 Reframe v2 | Test evaluation | Single test evaluation; post hoc after crash (I-043) and C2 FE fix (I-046) | commits bc4576c, 4c35024; disclosed | Critical | R6-02 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R7-01 | R7 Reframe v2 | Assets | Tables 1-4, Figures 1-4 from outputs with provenance | commit 24031c4 | High | R6-03 | Done | Orchestrator (Claude) | 2026-11-24 |
+| R7-02 | R7 Reframe v2 | Manuscript | Draft under the conclusion rule + related-work search; review fixes | commits 5c7e417, 78116c2 | Critical | R7-01 | Done | Orchestrator (Claude) | 2026-11-24 |
+| R7-03 | R7 Reframe v2 | Checklists | TRIPOD+AI, STORMS, STROBE; declaration drafts (owner items open) | commit 6529528 | High | R7-02 | Done | Orchestrator (Claude) | 2026-11-24 |
+| R7-04 | R7 Reframe v2 | Corrections | Stale cohort numbers fixed; v1 reports superseded | commit 233fece | Medium | R7-02 | Done | Orchestrator (Claude) | 2026-11-24 |
+| R7-05 | R7 Reframe v2 | Review/Gate | Independent re-derivation (150 numbers); owner approved framing | goals/phase-7.md Gate 7 | Critical | R7-04 | Done | Orchestrator (Claude) | 2026-11-24 |
+| R8-01 | R8 Reframe v2 | Web app | Copy to evidence, simulator on final model, IBD-dev data, API hardening (browser check pending) | commit 29911a7 | High | R7-05 | In progress | Orchestrator (Claude) | 2026-11-24 |
 
 ## Dataset Audit: MICRO-TRACE | Dataset Feasibility Audit
 *Record evidence, not just a yes/no. Status dropdown: Pending / Pass / Fail / N/A.*
@@ -176,6 +182,7 @@
 | D-026 | 2026-11-23 | RQ2a supported-hit rule fixed before results; RQ2b empty scope | Undefined support rule; build unused RQ2b streaming | Supported = same sign and FDR < 0.05 per check (pc 1e-5, mult repl, log10, all LOO); RQ2b not run with 0 pathway hits | decisions.md (orchestrator) 2026-11-23; ADR-018 | Confirmed |
 | D-027 | 2026-11-23 | C3 wraps the final C1 model only; U2/U3 dropped by gate (ADR-019) | Multi-model C3; CV+; CQR | U0 reported (Spearman gate -0.09); 6.3 values computed for Phase 6 | docs/project_notes/decisions.md ADR-019; commit ee340b7 | Confirmed |
 | D-028 | 2026-11-23 | Post-hoc test reruns with separate manifests; C2 replication via within estimator | Relax freeze guard; report C2 not estimable | Guard kept strict; per-fix manifest + owner approval; FE equals REML beta_within on 486 dev features | decisions.md (orchestrator) 2026-11-23; ledger I-043..I-046 | Confirmed |
+| D-029 | 2026-11-24 | Manuscript framed as a rigorous negative result (owner approved) | Positive framing of the marker or the clinical model | No detectable added value of metagenomics; method-sensitive marker; valid but wide intervals; all test numbers post hoc | goals/phase-7.md Gate 7 | Confirmed |
 
 ## Sources: MICRO-TRACE | Source Register
 *Starting references. Verify current versions, exact variables, access conditions, and claims before manuscript use.*
@@ -202,11 +209,11 @@
 ### Execution & Audit KPIs
 | Project KPI | Current Value |
 | --- | --- |
-| Total execution tasks | 78 |
-| Tasks completed | 65 |
-| Tasks in progress | 1 |
+| Total execution tasks | 84 |
+| Tasks completed | 70 |
+| Tasks in progress | 2 |
 | Tasks blocked | 0 |
-| Task completion | 83.3% (65/78) |
+| Task completion | 83.3% (70/84) |
 | Dataset checks total | 29 |
 | Dataset checks passed | 25 |
 | Dataset checks failed | 0 |

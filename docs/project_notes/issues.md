@@ -195,6 +195,14 @@ This file tracks completed and upcoming phase workstreams for **MICRO-TRACE** (a
   - C2 replication: R. bicirculans same sign, near zero (−0.004 vs −0.086); dev–test beta correlation pathways r 0.66 (74% sign agreement), guilds 0.51, species 0.16.
 - **Artifacts**: `micro_trace/src/micro_trace/evaluation/`, `micro_trace/reports/{freeze*,test_v2}/`.
 
+### 2026-11-24 - Reframe v2 Phases 7-8 (`R7-01` to `R7-05`, `R8-01`): Reporting and Web App
+- **Status**: Phase 7 completed (Gate 7; owner approved framing 2026-11-24); Phase 8 completed except the real-browser check (I-047)
+- **Description**:
+  - Tables 1-4 and Figures 1-4 built only from report files with SHA-256 provenance (`24031c4`); manuscript draft with related-work search (`5c7e417`); TRIPOD+AI / STORMS / STROBE checklists and declaration drafts (`6529528`); stale cohort numbers corrected and v1 reports superseded (`233fece`).
+  - Independent reviewer re-derived 150 manuscript numbers: all analysis results matched; three cohort facts lacked an output source and now trace to `reports/c1/cohort_facts_v2.json`; post-hoc labels and two over-reads fixed (`78116c2`).
+  - Web app: copy limited to manuscript evidence, simulator bound to the final model (two live sliders), IBD-dev-only pseudonymised data, API input validation and CORS allowlist (`29911a7`).
+- **Open owner items**: declarations ([[OWNER]] placeholders), reference author lists, browser check.
+
 ---
 
 ## Upcoming Workstreams
