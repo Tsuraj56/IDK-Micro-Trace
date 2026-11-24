@@ -256,7 +256,7 @@ def write_table(tbl: Table, out_dir: Path) -> list[Path]:
             lines.append("| " + " | ".join(str(r.get(c, "")).replace("|", "\\|") for c in scols) + " |")
         lines.append("")
     lines += [f"_{f}_" for f in tbl.footnotes]
-    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    md_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     return [csv_path, md_path]
 
 
@@ -278,9 +278,10 @@ def post_hoc_footnote(inp: Inputs) -> str:
     if not tc["post_hoc"].map(lambda v: str(v).lower() == "true").all():
         raise InputContractError(f"{T_CONTRASTS} contains rows not flagged post_hoc")
     commit = str(man["git_commit"])[:7]
-    return (f"Test-partition values are post hoc: the original frozen locked run failed before producing results; "
-            f"the valid test results come from the post hoc run (commit {commit}) with the frozen models "
-            f"byte-identical. No test significance is claimed.")
+    return (f"Test-partition values are post hoc: the original frozen locked run failed before writing results; "
+            f"the valid test results come from the post hoc run (commit {commit}) with the fitted model "
+            f"artifacts byte-identical, except the C2 replication in Table 3, which comes from the later post hoc run 3 "
+            f"({T_C2}). No test significance is claimed.")
 
 
 def c2_replication_status(rep: dict) -> tuple[str, int]:
@@ -958,7 +959,7 @@ def build_all(reports_dir: Path = DEFAULT_REPORTS, out_dir: Path = DEFAULT_OUT) 
         assets[key] = {"files": [f"figures/{p.name}" for p in written], "sources": inp.sources_since(mark)}
     prov = {"generated_by": "micro_trace.reporting.build_manuscript_assets",
             "sources_relative_to": "micro_trace/ (reports/...)", "assets": assets}
-    (out_dir / "assets_provenance.json").write_text(json.dumps(prov, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    (out_dir / "assets_provenance.json").write_text(json.dumps(prov, indent=2, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return prov
 
 

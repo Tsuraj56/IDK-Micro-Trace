@@ -119,4 +119,4 @@
 | test (post hoc) | primary IBD | not computed in the post hoc test run |
 | test (post hoc) | all-participant sensitivity | not computed in the post hoc test run |
 
-_Test-partition values are post hoc: the original frozen locked run failed before producing results; the valid test results come from the post hoc run (commit c8fa81c) with the frozen models byte-identical. No test significance is claimed._
+_Test-partition values are post hoc: the original frozen locked run failed before writing results; the valid test results come from the post hoc run (commit c8fa81c) with the fitted model artifacts byte-identical, except the C2 replication in Table 3, which comes from the later post hoc run 3 (test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json). No test significance is claimed._

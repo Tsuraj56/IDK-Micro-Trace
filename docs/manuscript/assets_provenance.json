@@ -8,7 +8,7 @@
       "sources": [
         {
           "path": "reports/c1/cohort_demographics_and_flow.json",
-          "sha256": "a92953316089a095b57eb28fc896072756d7679ca5090645cbcb849ed22ff335"
+          "sha256": "271a62ff00301f684c668a92f95cb6901bfa0572ad0b2c9a594bff5bb434f898"
         }
       ]
     },
@@ -24,15 +24,15 @@
         },
         {
           "path": "reports/freeze_manifest_post_hoc.json",
-          "sha256": "f7bb3155d924851454caa3472c71667ef4618f2687e1c48909a9bfafb467cf65"
+          "sha256": "9834e35361947f7750935dd3b4e5a75a09f67ce2fa7da9ad15619d12876a4849"
         },
         {
           "path": "reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json",
-          "sha256": "0c228a11d5b5a4fcd88315cfbe577645e5e13309d342989c6195245ea7ff233a"
+          "sha256": "f3d8dbfaf21660118bd5310685efc6c9f96665a6a1a5a569c2f58057d09da523"
         },
         {
           "path": "reports/test_v2/post_hoc/test_c3.json",
-          "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+          "sha256": "1bf5edbb02abe75a6e4acf3412842955bd517e889e9b44288a3d9ca85f99bdaf"
         },
         {
           "path": "reports/test_v2/post_hoc/test_contrasts.csv",
@@ -40,15 +40,15 @@
         },
         {
           "path": "reports/test_v2/post_hoc/test_metrics.json",
-          "sha256": "68a6ba48d445828e34d34a1099920649db09ae757f0df3f2b9409d4361f95cef"
+          "sha256": "5c4859831f83ed461214f93de6c0ea56afc8f4b69e5f0d2fb0ad4edaa7c98856"
         },
         {
           "path": "reports/test_v2/post_hoc/test_rq1b.json",
-          "sha256": "e01240db0f2837ab2817f76e7066f6dc873d226d886be38b2c5a2c5450ab1cb7"
+          "sha256": "50b93c32a733990d509051213a2501dbb2c3df6fbc8a8eb0520aca866e31df82"
         },
         {
           "path": "reports/test_v2/post_hoc/test_run_log.json",
-          "sha256": "a7388677a2db1c7b88ab9cd137be1c39e1eecd8f4ed785656d8bbf2938d72664"
+          "sha256": "6d3485f04a114bb9ca39cf16ff0cbaef2ae9c52a54e80f8c1b219dd9dc94be04"
         }
       ]
     },
@@ -68,11 +68,11 @@
         },
         {
           "path": "reports/c2_v2/rq2b/c2_rq2b_summary.json",
-          "sha256": "4681887e197885b1ca3b344e71d88fd8ff303d9878b43066ab95ea48f6d2a424"
+          "sha256": "7dc8cd9e9e4f44d132c6a6b1d49e6e7f12b692c1b59c230e7c83c2c6dcaee3da"
         },
         {
           "path": "reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json",
-          "sha256": "0c228a11d5b5a4fcd88315cfbe577645e5e13309d342989c6195245ea7ff233a"
+          "sha256": "f3d8dbfaf21660118bd5310685efc6c9f96665a6a1a5a569c2f58057d09da523"
         }
       ]
     },
@@ -84,19 +84,19 @@
       "sources": [
         {
           "path": "reports/c1_v2/final_model.json",
-          "sha256": "5632bfa7d13e106890028240bd509ae374199d71453e432fe09345f575f5fbc5"
+          "sha256": "e341e20180f8814b304285c17b728d27123765e6336e328af731bec73d4b8547"
         },
         {
           "path": "reports/c3_v2/c3_metrics.json",
-          "sha256": "d40376ba1378c3f73ef6a5ec31fa09232dac0fc972aa8b6e3290f3c04a3ef80b"
+          "sha256": "100ccd9b6b459bfef18a8192edbeda80384dde113e986f21a2d64488fd8dc68e"
         },
         {
           "path": "reports/c3_v2/c3_risk_coverage.csv",
-          "sha256": "11d1c61b2806908628fbf55d7a83e2dfa49928a744010e8130f7ad32a41f7573"
+          "sha256": "111c298c5150f20550c72796c6bcd66c550c6f390915433c5b5eed9447a7db02"
         },
         {
           "path": "reports/c3_v2/c3_rq3b.json",
-          "sha256": "49572a8e0b9c6a623c381e650e7c7621dd43c10915857a8967a74a507db3a49d"
+          "sha256": "5c0065bee0626c38eccf438964794ef0d1e13919bfa672c530c4ff13ac45132b"
         }
       ]
     },
@@ -128,7 +128,7 @@
       "sources": [
         {
           "path": "reports/c1/cohort_demographics_and_flow.json",
-          "sha256": "a92953316089a095b57eb28fc896072756d7679ca5090645cbcb849ed22ff335"
+          "sha256": "271a62ff00301f684c668a92f95cb6901bfa0572ad0b2c9a594bff5bb434f898"
         }
       ],
       "title": "Table 1. Cohort characteristics by partition"
@@ -159,7 +159,7 @@
             },
             {
               "path": "reports/c1_v2/final_model.json",
-              "sha256": "5632bfa7d13e106890028240bd509ae374199d71453e432fe09345f575f5fbc5"
+              "sha256": "e341e20180f8814b304285c17b728d27123765e6336e328af731bec73d4b8547"
             }
           ]
         },
@@ -175,7 +175,7 @@
           "sources": [
             {
               "path": "reports/c1_v2/analysis/c1_rq1b.json",
-              "sha256": "0d902bb2a977820ba5b42927844f47cd0e77d630e730dd0be03802daeb506f3c"
+              "sha256": "d651be68b5493f2c17caf6e164d1bd66cf91e55dce157e7f2fad333100a6a42d"
             }
           ]
         },
@@ -199,7 +199,7 @@
           "sources": [
             {
               "path": "reports/test_v2/post_hoc/test_metrics.json",
-              "sha256": "68a6ba48d445828e34d34a1099920649db09ae757f0df3f2b9409d4361f95cef"
+              "sha256": "5c4859831f83ed461214f93de6c0ea56afc8f4b69e5f0d2fb0ad4edaa7c98856"
             }
           ]
         },
@@ -227,7 +227,7 @@
         },
         {
           "path": "reports/c1_v2/analysis/c1_rq1b.json",
-          "sha256": "0d902bb2a977820ba5b42927844f47cd0e77d630e730dd0be03802daeb506f3c"
+          "sha256": "d651be68b5493f2c17caf6e164d1bd66cf91e55dce157e7f2fad333100a6a42d"
         },
         {
           "path": "reports/c1_v2/analysis/c1_rq1d.csv",
@@ -235,19 +235,19 @@
         },
         {
           "path": "reports/c1_v2/final_model.json",
-          "sha256": "5632bfa7d13e106890028240bd509ae374199d71453e432fe09345f575f5fbc5"
+          "sha256": "e341e20180f8814b304285c17b728d27123765e6336e328af731bec73d4b8547"
         },
         {
           "path": "reports/freeze_manifest_post_hoc.json",
-          "sha256": "f7bb3155d924851454caa3472c71667ef4618f2687e1c48909a9bfafb467cf65"
+          "sha256": "9834e35361947f7750935dd3b4e5a75a09f67ce2fa7da9ad15619d12876a4849"
         },
         {
           "path": "reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json",
-          "sha256": "0c228a11d5b5a4fcd88315cfbe577645e5e13309d342989c6195245ea7ff233a"
+          "sha256": "f3d8dbfaf21660118bd5310685efc6c9f96665a6a1a5a569c2f58057d09da523"
         },
         {
           "path": "reports/test_v2/post_hoc/test_c3.json",
-          "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+          "sha256": "1bf5edbb02abe75a6e4acf3412842955bd517e889e9b44288a3d9ca85f99bdaf"
         },
         {
           "path": "reports/test_v2/post_hoc/test_contrasts.csv",
@@ -255,15 +255,15 @@
         },
         {
           "path": "reports/test_v2/post_hoc/test_metrics.json",
-          "sha256": "68a6ba48d445828e34d34a1099920649db09ae757f0df3f2b9409d4361f95cef"
+          "sha256": "5c4859831f83ed461214f93de6c0ea56afc8f4b69e5f0d2fb0ad4edaa7c98856"
         },
         {
           "path": "reports/test_v2/post_hoc/test_rq1b.json",
-          "sha256": "e01240db0f2837ab2817f76e7066f6dc873d226d886be38b2c5a2c5450ab1cb7"
+          "sha256": "50b93c32a733990d509051213a2501dbb2c3df6fbc8a8eb0520aca866e31df82"
         },
         {
           "path": "reports/test_v2/post_hoc/test_run_log.json",
-          "sha256": "a7388677a2db1c7b88ab9cd137be1c39e1eecd8f4ed785656d8bbf2938d72664"
+          "sha256": "6d3485f04a114bb9ca39cf16ff0cbaef2ae9c52a54e80f8c1b219dd9dc94be04"
         }
       ],
       "title": "Table 2. C1: forecasting beyond today's fecal calprotectin"
@@ -282,7 +282,7 @@
             },
             {
               "path": "reports/c2_v2/c2_summary.json",
-              "sha256": "38d2e18871808fc90c0c6fdfebb87d21cbd2e5fb141a4eed006c7d6a5b3d1fad"
+              "sha256": "153ee518398938eeac5bd465eacf9a1112907fbd8370660b923c4986f9726aeb"
             }
           ]
         },
@@ -306,7 +306,7 @@
             },
             {
               "path": "reports/c2_v2/robustness/c2_robustness_summary.json",
-              "sha256": "3767fe24b0cf0c939ad95058321cddc48868a349418dc565b744f31f8e6985dc"
+              "sha256": "ad612eb141147482072ea53fd971fa9e5dbe1cb4c983d2e73624689c03e25757"
             }
           ]
         },
@@ -314,7 +314,7 @@
           "sources": [
             {
               "path": "reports/c2_v2/rq2b/c2_rq2b_summary.json",
-              "sha256": "4681887e197885b1ca3b344e71d88fd8ff303d9878b43066ab95ea48f6d2a424"
+              "sha256": "7dc8cd9e9e4f44d132c6a6b1d49e6e7f12b692c1b59c230e7c83c2c6dcaee3da"
             }
           ]
         },
@@ -322,7 +322,7 @@
           "sources": [
             {
               "path": "reports/c2_v2/rq2c/c2_rq2c_summary.json",
-              "sha256": "f9636e3e504daad82b13ea27640201ef3d7586d5c65ec313dc9b8463b813e14a"
+              "sha256": "a1b0dfdb521bf28833e80bcd3c8fd2a73db740bbedcdd89bf02115de2b5cf02f"
             }
           ]
         },
@@ -330,7 +330,7 @@
           "sources": [
             {
               "path": "reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json",
-              "sha256": "0c228a11d5b5a4fcd88315cfbe577645e5e13309d342989c6195245ea7ff233a"
+              "sha256": "f3d8dbfaf21660118bd5310685efc6c9f96665a6a1a5a569c2f58057d09da523"
             }
           ]
         }
@@ -342,7 +342,7 @@
         },
         {
           "path": "reports/c2_v2/c2_summary.json",
-          "sha256": "38d2e18871808fc90c0c6fdfebb87d21cbd2e5fb141a4eed006c7d6a5b3d1fad"
+          "sha256": "153ee518398938eeac5bd465eacf9a1112907fbd8370660b923c4986f9726aeb"
         },
         {
           "path": "reports/c2_v2/robustness/c2_halfsample_frequency.csv",
@@ -358,27 +358,27 @@
         },
         {
           "path": "reports/c2_v2/robustness/c2_robustness_summary.json",
-          "sha256": "3767fe24b0cf0c939ad95058321cddc48868a349418dc565b744f31f8e6985dc"
+          "sha256": "ad612eb141147482072ea53fd971fa9e5dbe1cb4c983d2e73624689c03e25757"
         },
         {
           "path": "reports/c2_v2/rq2b/c2_rq2b_summary.json",
-          "sha256": "4681887e197885b1ca3b344e71d88fd8ff303d9878b43066ab95ea48f6d2a424"
+          "sha256": "7dc8cd9e9e4f44d132c6a6b1d49e6e7f12b692c1b59c230e7c83c2c6dcaee3da"
         },
         {
           "path": "reports/c2_v2/rq2c/c2_rq2c_summary.json",
-          "sha256": "f9636e3e504daad82b13ea27640201ef3d7586d5c65ec313dc9b8463b813e14a"
+          "sha256": "a1b0dfdb521bf28833e80bcd3c8fd2a73db740bbedcdd89bf02115de2b5cf02f"
         },
         {
           "path": "reports/freeze_manifest_post_hoc.json",
-          "sha256": "f7bb3155d924851454caa3472c71667ef4618f2687e1c48909a9bfafb467cf65"
+          "sha256": "9834e35361947f7750935dd3b4e5a75a09f67ce2fa7da9ad15619d12876a4849"
         },
         {
           "path": "reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json",
-          "sha256": "0c228a11d5b5a4fcd88315cfbe577645e5e13309d342989c6195245ea7ff233a"
+          "sha256": "f3d8dbfaf21660118bd5310685efc6c9f96665a6a1a5a569c2f58057d09da523"
         },
         {
           "path": "reports/test_v2/post_hoc/test_c3.json",
-          "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+          "sha256": "1bf5edbb02abe75a6e4acf3412842955bd517e889e9b44288a3d9ca85f99bdaf"
         },
         {
           "path": "reports/test_v2/post_hoc/test_contrasts.csv",
@@ -386,15 +386,15 @@
         },
         {
           "path": "reports/test_v2/post_hoc/test_metrics.json",
-          "sha256": "68a6ba48d445828e34d34a1099920649db09ae757f0df3f2b9409d4361f95cef"
+          "sha256": "5c4859831f83ed461214f93de6c0ea56afc8f4b69e5f0d2fb0ad4edaa7c98856"
         },
         {
           "path": "reports/test_v2/post_hoc/test_rq1b.json",
-          "sha256": "e01240db0f2837ab2817f76e7066f6dc873d226d886be38b2c5a2c5450ab1cb7"
+          "sha256": "50b93c32a733990d509051213a2501dbb2c3df6fbc8a8eb0520aca866e31df82"
         },
         {
           "path": "reports/test_v2/post_hoc/test_run_log.json",
-          "sha256": "a7388677a2db1c7b88ab9cd137be1c39e1eecd8f4ed785656d8bbf2938d72664"
+          "sha256": "6d3485f04a114bb9ca39cf16ff0cbaef2ae9c52a54e80f8c1b219dd9dc94be04"
         }
       ],
       "title": "Table 3. C2: within-participant markers of inflammation"
@@ -409,7 +409,7 @@
           "sources": [
             {
               "path": "reports/c3_v2/c3_subgroup_audit.csv",
-              "sha256": "78200d37a11792ed145ba03b6ebea9b08101d851b0c0296fd8277be8f009b1ac"
+              "sha256": "9cd637f01c16ddb8fe5459689ad5cf8d739a5929ccadade0fa83c7d744be0d07"
             }
           ]
         },
@@ -417,7 +417,7 @@
           "sources": [
             {
               "path": "reports/test_v2/post_hoc/test_c3.json",
-              "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+              "sha256": "1bf5edbb02abe75a6e4acf3412842955bd517e889e9b44288a3d9ca85f99bdaf"
             }
           ]
         },
@@ -425,7 +425,7 @@
           "sources": [
             {
               "path": "reports/c3_v2/c3_metrics.json",
-              "sha256": "d40376ba1378c3f73ef6a5ec31fa09232dac0fc972aa8b6e3290f3c04a3ef80b"
+              "sha256": "100ccd9b6b459bfef18a8192edbeda80384dde113e986f21a2d64488fd8dc68e"
             }
           ]
         },
@@ -433,7 +433,7 @@
           "sources": [
             {
               "path": "reports/test_v2/post_hoc/test_c3.json",
-              "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+              "sha256": "1bf5edbb02abe75a6e4acf3412842955bd517e889e9b44288a3d9ca85f99bdaf"
             }
           ]
         },
@@ -441,7 +441,7 @@
           "sources": [
             {
               "path": "reports/c3_v2/c3_rq3b.json",
-              "sha256": "49572a8e0b9c6a623c381e650e7c7621dd43c10915857a8967a74a507db3a49d"
+              "sha256": "5c0065bee0626c38eccf438964794ef0d1e13919bfa672c530c4ff13ac45132b"
             }
           ]
         },
@@ -449,7 +449,7 @@
           "sources": [
             {
               "path": "reports/test_v2/post_hoc/test_rq1b.json",
-              "sha256": "e01240db0f2837ab2817f76e7066f6dc873d226d886be38b2c5a2c5450ab1cb7"
+              "sha256": "50b93c32a733990d509051213a2501dbb2c3df6fbc8a8eb0520aca866e31df82"
             }
           ]
         },
@@ -457,7 +457,7 @@
           "sources": [
             {
               "path": "reports/c3_v2/c3_metrics.json",
-              "sha256": "d40376ba1378c3f73ef6a5ec31fa09232dac0fc972aa8b6e3290f3c04a3ef80b"
+              "sha256": "100ccd9b6b459bfef18a8192edbeda80384dde113e986f21a2d64488fd8dc68e"
             }
           ]
         },
@@ -465,7 +465,7 @@
           "sources": [
             {
               "path": "reports/test_v2/post_hoc/test_c3.json",
-              "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+              "sha256": "1bf5edbb02abe75a6e4acf3412842955bd517e889e9b44288a3d9ca85f99bdaf"
             }
           ]
         }
@@ -473,27 +473,27 @@
       "sources": [
         {
           "path": "reports/c3_v2/c3_metrics.json",
-          "sha256": "d40376ba1378c3f73ef6a5ec31fa09232dac0fc972aa8b6e3290f3c04a3ef80b"
+          "sha256": "100ccd9b6b459bfef18a8192edbeda80384dde113e986f21a2d64488fd8dc68e"
         },
         {
           "path": "reports/c3_v2/c3_rq3b.json",
-          "sha256": "49572a8e0b9c6a623c381e650e7c7621dd43c10915857a8967a74a507db3a49d"
+          "sha256": "5c0065bee0626c38eccf438964794ef0d1e13919bfa672c530c4ff13ac45132b"
         },
         {
           "path": "reports/c3_v2/c3_subgroup_audit.csv",
-          "sha256": "78200d37a11792ed145ba03b6ebea9b08101d851b0c0296fd8277be8f009b1ac"
+          "sha256": "9cd637f01c16ddb8fe5459689ad5cf8d739a5929ccadade0fa83c7d744be0d07"
         },
         {
           "path": "reports/freeze_manifest_post_hoc.json",
-          "sha256": "f7bb3155d924851454caa3472c71667ef4618f2687e1c48909a9bfafb467cf65"
+          "sha256": "9834e35361947f7750935dd3b4e5a75a09f67ce2fa7da9ad15619d12876a4849"
         },
         {
           "path": "reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_c2_replication.json",
-          "sha256": "0c228a11d5b5a4fcd88315cfbe577645e5e13309d342989c6195245ea7ff233a"
+          "sha256": "f3d8dbfaf21660118bd5310685efc6c9f96665a6a1a5a569c2f58057d09da523"
         },
         {
           "path": "reports/test_v2/post_hoc/test_c3.json",
-          "sha256": "44c5ab39974e4d4b06c1d56e90ead1584ead9372d06e094c1a2e5f31d2e1d322"
+          "sha256": "1bf5edbb02abe75a6e4acf3412842955bd517e889e9b44288a3d9ca85f99bdaf"
         },
         {
           "path": "reports/test_v2/post_hoc/test_contrasts.csv",
@@ -501,15 +501,15 @@
         },
         {
           "path": "reports/test_v2/post_hoc/test_metrics.json",
-          "sha256": "68a6ba48d445828e34d34a1099920649db09ae757f0df3f2b9409d4361f95cef"
+          "sha256": "5c4859831f83ed461214f93de6c0ea56afc8f4b69e5f0d2fb0ad4edaa7c98856"
         },
         {
           "path": "reports/test_v2/post_hoc/test_rq1b.json",
-          "sha256": "e01240db0f2837ab2817f76e7066f6dc873d226d886be38b2c5a2c5450ab1cb7"
+          "sha256": "50b93c32a733990d509051213a2501dbb2c3df6fbc8a8eb0520aca866e31df82"
         },
         {
           "path": "reports/test_v2/post_hoc/test_run_log.json",
-          "sha256": "a7388677a2db1c7b88ab9cd137be1c39e1eecd8f4ed785656d8bbf2938d72664"
+          "sha256": "6d3485f04a114bb9ca39cf16ff0cbaef2ae9c52a54e80f8c1b219dd9dc94be04"
         }
       ],
       "title": "Table 4. C3: participant-grouped cross-conformal intervals"
