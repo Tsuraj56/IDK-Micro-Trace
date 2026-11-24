@@ -348,6 +348,7 @@ def test_load_dev_pairs_never_returns_test_participants():
     assert ibd.groupby("cv_fold").size().tolist() == [50, 50, 67, 57, 62]
 
 
+@pytest.mark.requires_raw_data
 def test_validate_dev_frame_rejects_test_participant():
     ibd = r.load_dev_pairs(None, "ibd")
     leaked = {ibd["participant_id"].iloc[0]}
@@ -470,6 +471,7 @@ def test_floor_store_does_not_change_other_rows():
     assert out.loc[store["fc_value"] >= 15.6, "fc_value"].equals(store.loc[store["fc_value"] >= 15.6, "fc_value"])
 
 
+@pytest.mark.requires_raw_data
 def test_load_dev_pairs_floor_real_cohort_counts_and_target():
     base = r.load_dev_pairs(None, "ibd")
     fl = r.load_dev_pairs(None, "ibd", fc_floor=15.6)
@@ -483,6 +485,7 @@ def test_load_dev_pairs_floor_real_cohort_counts_and_target():
     assert base["pair_id"].tolist() == fl["pair_id"].tolist()
 
 
+@pytest.mark.requires_raw_data
 def test_feature_context_floor_only_dev_participants_and_runlog_field(tmp_path):
     dev = r.load_dev_pairs(None, "ibd")
     ctx = r.load_feature_context(None, dev, fc_floor=15.6)

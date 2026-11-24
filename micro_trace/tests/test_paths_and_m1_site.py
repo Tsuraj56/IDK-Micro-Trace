@@ -39,6 +39,7 @@ def test_repo_root_is_package_derived():
     assert (REPO_ROOT / "micro_trace").is_dir()
 
 
+@pytest.mark.requires_raw_data
 def test_project_paths_resolve_from_any_cwd(tmp_path, monkeypatch):
     here = resolve_project_paths()
     monkeypatch.chdir(tmp_path)
@@ -52,6 +53,7 @@ def test_project_paths_resolve_from_any_cwd(tmp_path, monkeypatch):
     assert here.repo_root == REPO_ROOT
 
 
+@pytest.mark.requires_raw_data
 def test_relative_config_path_is_relative_to_repo_root_not_cwd(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     p = resolve_project_paths("micro_trace/configs/c1_config.yaml")
