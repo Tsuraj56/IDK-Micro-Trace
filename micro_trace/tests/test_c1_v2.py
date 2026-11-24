@@ -335,6 +335,7 @@ def test_select_final_m2_m3_tie_prefers_fewer_features():
 
 
 # ---------------------------------------------------------------- (i) dev loader / seal
+@pytest.mark.requires_raw_data
 def test_load_dev_pairs_never_returns_test_participants():
     audit = pd.read_csv(r.resolve_project_paths(None).c1_reports_dir / "split_audit_80_20.csv")
     test_ids = set(audit.loc[audit["partition"] == "test", "participant_id"])
