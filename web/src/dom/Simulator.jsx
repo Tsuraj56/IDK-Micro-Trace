@@ -6,7 +6,7 @@ import { simulator as copy } from "../content/story";
 const fmtFc = (v) => `${Math.round(v)} µg/g`;
 const LOG10_50 = Math.log10(51), LOG10_250 = Math.log10(251);
 const fmtSlider = (k, v) => (k === "current_fc" ? fmtFc(log2fc(v)) : `${Math.round(v)} days`);
-const DRIVERS_OFF = { drivers: null, available: false, reason: "The final model is a one-input autoregressive baseline: it has no microbiome features to rank." };
+const DRIVERS_OFF = { drivers: null, available: false, reason: "The final model is an autoregressive baseline on two inputs (today's calprotectin and the days to the next visit): it has no microbiome features to rank." };
 
 /* Static baseline in the API's response shape, used before the API answers or when it is offline. */
 function baselineFrom(visit, pid) {

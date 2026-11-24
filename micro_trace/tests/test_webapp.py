@@ -283,7 +283,7 @@ def test_simulate_every_slider_is_live_and_response_has_no_flare_or_c4(client, s
     assert np.isclose(base["c1"]["yHat"], visit["baseline"]["yHat"], atol=1e-6)
     assert base["c3"]["lo"] < base["c1"]["yHat"] < base["c3"]["hi"] and base["c3"]["mode"] == "U0"
     assert base["c2"] == {"drivers": None, "available": False,
-                          "reason": "The final model is a one-input autoregressive baseline: it has no microbiome features to rank."}
+                          "reason": "The final model is an autoregressive baseline on two inputs (today's calprotectin and the days to the next visit): it has no microbiome features to rank."}
     assert "c4" not in base and "gate" not in base["c3"]
     same = client.post("/api/simulate", json={**base_req, "overrides": visit["features"]}).json()
     assert np.isclose(same["c1"]["yHat"], base["c1"]["yHat"], atol=1e-9)

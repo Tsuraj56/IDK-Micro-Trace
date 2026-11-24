@@ -79,7 +79,7 @@ export const locked = (d) => {
   const c = d.counts;
   return {
     heading: `${c.testParticipants} participants, sealed away`,
-    body: `Every development number comes from ${c.devParticipants} IBD participants tested in ${c.folds} participant-grouped rounds. The other ${c.testParticipants} were sealed until the analysis was frozen. They were opened once. The first run failed before producing results, so the test results come from a post hoc rerun and no test significance is claimed.`,
+    body: `Every development number comes from ${c.devParticipants} IBD participants tested in ${c.folds} participant-grouped rounds. The other ${c.testParticipants} were sealed until the analysis was frozen. The frozen run failed before producing results, and completing the analysis took further post hoc runs on the same test participants, all disclosed in the manuscript. Every test result is post hoc and no test significance is claimed.`,
     figures: [
       { value: String(c.devParticipants), label: `development: ${c.devCd} Crohn's, ${c.devUc} UC, ${c.devPairs} pairs` },
       { value: String(c.testParticipants), label: `sealed test: ${c.testCd} Crohn's, ${c.testUc} UC, ${c.testPairs} pairs` },
@@ -199,7 +199,7 @@ export const proof = (d) => ({
     { kind: "Data", names: ["HMP2 / IBDMDB longitudinal cohort", `${d.counts.devParticipants} IBD development participants`, "MetaPhlAn species, HUMAnN MetaCyc pathways", "Fecal calprotectin"] },
     { kind: "Models", names: ["Persistence and AR(1) baselines", "Elastic Net, quantile regression, HistGradientBoosting", "Arms M1 to M5, nested family selection", "Final: AR(1) + gap in days"] },
     { kind: "Uncertainty", names: ["U0 participant-grouped cross-conformal (reported)", "U2 locally weighted (dropped by the gate)", "U3 width-based abstention (dropped by the gate)"] },
-    { kind: "Checks", names: ["Participant-grouped splits, arm-isolated features", "Test set opened once, after a recorded freeze", "Test results are post hoc; no test significance claimed"] },
+    { kind: "Checks", names: ["Participant-grouped splits, arm-isolated features", "Models frozen before the test set was opened; every later run is disclosed as post hoc", "Test results are post hoc; no test significance claimed"] },
     { kind: "Limits", names: [`Only ${d.counts.devParticipants} development participants`, "One cohort, no external validation", "No flare-warning claim is made"] },
   ],
 });

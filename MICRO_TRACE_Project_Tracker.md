@@ -84,7 +84,7 @@
 | R5-02 | R5 Reframe v2 | Gate | Gate 5 verification, ADR-019, full suite 384 passed | goals/phase-5.md Gate 5 table | High | R5-01 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R6-01 | R6 Reframe v2 | Locked scorer | Guards (hash, approval, single run, post hoc) + test reader; 23 synthetic tests | commit 5ec0089 (freeze point) | Critical | R5-02 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R6-02 | R6 Reframe v2 | Freeze | Dev-only locked suite, sigma, Platt; manifest with code/lock hashes; owner approval | commit 07b5d80; 43 hashes verified | Critical | R6-01 | Done | Orchestrator (Claude) | 2026-11-23 |
-| R6-03 | R6 Reframe v2 | Test evaluation | Single test evaluation; post hoc after crash (I-043) and C2 FE fix (I-046) | commits bc4576c, 4c35024; disclosed | Critical | R6-02 | Done | Orchestrator (Claude) | 2026-11-23 |
+| R6-03 | R6 Reframe v2 | Test evaluation | Test evaluation: four scorer runs read test outcomes; all results post hoc (I-043..I-050) | commits bc4576c, 4c35024; disclosed | Critical | R6-02 | Done | Orchestrator (Claude) | 2026-11-23 |
 | R7-01 | R7 Reframe v2 | Assets | Tables 1-4, Figures 1-4 from outputs with provenance | commit 24031c4 | High | R6-03 | Done | Orchestrator (Claude) | 2026-11-24 |
 | R7-02 | R7 Reframe v2 | Manuscript | Draft under the conclusion rule + related-work search; review fixes | commits 5c7e417, 78116c2 | Critical | R7-01 | Done | Orchestrator (Claude) | 2026-11-24 |
 | R7-03 | R7 Reframe v2 | Checklists | TRIPOD+AI, STORMS, STROBE; declaration drafts (owner items open) | commit 6529528 | High | R7-02 | Done | Orchestrator (Claude) | 2026-11-24 |

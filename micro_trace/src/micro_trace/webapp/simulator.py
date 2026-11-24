@@ -29,7 +29,7 @@ SLIDER_SCHEMA: dict[str, dict[str, Any]] = {
 DRIVERS_UNAVAILABLE = {
     "drivers": None,
     "available": False,
-    "reason": "The final model is a one-input autoregressive baseline: it has no microbiome features to rank.",
+    "reason": "The final model is an autoregressive baseline on two inputs (today's calprotectin and the days to the next visit): it has no microbiome features to rank.",
 }
 
 
