@@ -6,3 +6,9 @@ micro_trace/reports/freeze/** -text
 micro_trace/reports/freeze_post_hoc/** -text
 micro_trace/reports/freeze_post_hoc_2/** -text
 micro_trace/reports/freeze_post_hoc_3/** -text
+# Byte-exact paths covered by SHA256SUMS.txt (checked in a clean clone)
+micro_trace/reports/** -text
+docs/manuscript/** -text
+micro_trace/configs/** -text
+micro_trace/uv.lock -text
+SHA256SUMS.txt -text

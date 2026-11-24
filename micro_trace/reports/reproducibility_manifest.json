@@ -1,0 +1,153 @@
+{
+  "project": "MICRO-TRACE v2",
+  "created_at": "2026-11-24",
+  "repository_branch": "reframe-v2",
+  "protocol": "docs/MICRO_TRACE_Protocol_Amendment_1.md",
+  "phase_commits": {
+    "phase_0_gate_0": "69adfaa",
+    "phase_1_amendment_frozen": "74877d6",
+    "phase_1_gate_1_close": "3768c92",
+    "phase_2_gate_2": "0582734",
+    "phase_3_gate_3": "69264cd",
+    "phase_4_gate_4": "ba2661d",
+    "phase_5_gate_5": "d25b4ed",
+    "phase_6_freeze_code_commit": "5ec0089",
+    "phase_6_freeze_manifest": "07b5d80",
+    "phase_6_post_hoc_run_1_fix": "c8fa81c",
+    "phase_6_post_hoc_run_3_fix": "50b3297",
+    "phase_6_c2_replication_results": "4c35024",
+    "phase_6_gate_6": "3e98b46",
+    "phase_7_manuscript_assets": "24031c4",
+    "phase_7_manuscript_draft": "5c7e417",
+    "phase_7_checklists": "6529528",
+    "phase_7_review_fixes": "78116c2",
+    "phase_7_gate_7": "6b61917",
+    "phase_8_web_app": "29911a7",
+    "phase_9": "[[OWNER: commit hash of the submission package, added after Gate 9]]"
+  },
+  "freeze_and_test_stage": [
+    {
+      "label": "frozen run (primary)",
+      "manifest_file": "micro_trace/reports/freeze_manifest.json",
+      "manifest_sha256": "43c5c743a322aed77af3e01dc8e76d56866c0903603dd7f382c9fbf4d8cb265f",
+      "code_git_commit": "5ec0089b92590cba28e0f6aa3f561b893351e4c1",
+      "lock_sha256": "eec41af50a18f30608f56a01f72896a21d04662a2d112623b9e24b2e7ca93fbb",
+      "artifact_root": "micro_trace/reports/freeze",
+      "approval_file": "micro_trace/reports/unblinding_approval_frozen_run.json",
+      "approval_manifest_sha256": "43c5c743a322aed77af3e01dc8e76d56866c0903603dd7f382c9fbf4d8cb265f",
+      "run_log": "micro_trace/reports/test_v2/test_run_log.json",
+      "run_completed": false,
+      "post_hoc": false,
+      "status": "crashed before results (I-043); no test results produced"
+    },
+    {
+      "label": "post hoc run 1",
+      "manifest_file": "micro_trace/reports/freeze_manifest_post_hoc.json",
+      "manifest_sha256": "18cd920fee9d2f34ea1c05099585464fadf0c733eaf323e41d38b03a67074d56",
+      "code_git_commit": "c8fa81c9b78f1365e7dd09b1af75feb10624ea05",
+      "lock_sha256": "eec41af50a18f30608f56a01f72896a21d04662a2d112623b9e24b2e7ca93fbb",
+      "artifact_root": "micro_trace/reports/freeze_post_hoc",
+      "approval_file": "micro_trace/reports/unblinding_approval_post_hoc_1.json",
+      "approval_manifest_sha256": "18cd920fee9d2f34ea1c05099585464fadf0c733eaf323e41d38b03a67074d56",
+      "run_log": "micro_trace/reports/test_v2/post_hoc/test_run_log.json",
+      "run_completed": true,
+      "post_hoc": true,
+      "status": "completed; C1 and C3 test results final"
+    },
+    {
+      "label": "post hoc run 2",
+      "manifest_file": "micro_trace/reports/freeze_manifest_post_hoc_2.json",
+      "manifest_sha256": "c29dd559403bf524e67110ddcbdbb16d2e9d8b81e556b2ff452786e8b7c40ec9",
+      "code_git_commit": "21c72050afbcbf94d53e53cdfcd73f99cb5c776a",
+      "lock_sha256": "eec41af50a18f30608f56a01f72896a21d04662a2d112623b9e24b2e7ca93fbb",
+      "artifact_root": "micro_trace/reports/freeze_post_hoc_2",
+      "approval_file": "micro_trace/reports/unblinding_approval_post_hoc_2.json",
+      "approval_manifest_sha256": "c29dd559403bf524e67110ddcbdbb16d2e9d8b81e556b2ff452786e8b7c40ec9",
+      "run_log": "micro_trace/reports/test_v2/post_hoc/post_hoc/test_run_log.json",
+      "run_completed": false,
+      "post_hoc": true,
+      "status": "did not complete (C2 replication attempts aborted, I-045/I-046)"
+    },
+    {
+      "label": "post hoc run 3",
+      "manifest_file": "micro_trace/reports/freeze_manifest_post_hoc_3.json",
+      "manifest_sha256": "72d203eb2dae593ce07962070c754e775b4bc64cc41e890ea0dcdedb192e6074",
+      "code_git_commit": "50b32976727546c35dd9ede7230d21446f0a804b",
+      "lock_sha256": "eec41af50a18f30608f56a01f72896a21d04662a2d112623b9e24b2e7ca93fbb",
+      "artifact_root": "micro_trace/reports/freeze_post_hoc_3",
+      "approval_file": "micro_trace/reports/unblinding_approval.json",
+      "approval_manifest_sha256": "72d203eb2dae593ce07962070c754e775b4bc64cc41e890ea0dcdedb192e6074",
+      "run_log": "micro_trace/reports/test_v2/post_hoc/post_hoc/post_hoc/post_hoc/test_run_log.json",
+      "run_completed": true,
+      "post_hoc": true,
+      "status": "completed; C1 and C3 identical to run 1; C2 replication complete (within estimator)"
+    }
+  ],
+  "environment": {
+    "python": "3.13 (micro_trace/.python-version); requires-python >=3.12",
+    "package_manager": "uv, lock file micro_trace/uv.lock (use uv sync --frozen)",
+    "key_package_versions_from_uv_lock": {
+      "joblib": "1.6.0",
+      "matplotlib": "3.11.2",
+      "numpy": "2.5.4",
+      "pandas": "3.1.1",
+      "scikit-learn": "1.9.1",
+      "scipy": "1.18.1",
+      "statsmodels": "0.15.0",
+      "torch": "2.6.0"
+    },
+    "extras": {
+      "dev": "pytest",
+      "neural": "torch (secondary MicroTrace-Attn only)",
+      "webapp": "fastapi, uvicorn, httpx"
+    },
+    "seed": 42
+  },
+  "raw_data_inputs": [
+    "DataSet/hmp2/metadata/hmp2_metadata_2018-08-20.csv",
+    "DataSet/hmp2/products/HMP2/MGX/2018-05-04/taxonomic_profiles_3.tsv.gz",
+    "DataSet/hmp2/products/HMP2/MGX/2018-05-04/pathabundances_3.tsv.gz"
+  ],
+  "working_directory_for_commands": "micro_trace/",
+  "ordered_commands": [
+    "uv sync --frozen --extra dev --extra neural --extra webapp",
+    "uv run --frozen python -m micro_trace.c1.cohort",
+    "uv run --frozen python -m micro_trace.c1.features --force-recompute",
+    "uv run --frozen python -m micro_trace.c2.pathway_labels",
+    "uv run --frozen python -m micro_trace.c1.run_c1_v2 --populations ibd all --secondary rf attn --probability Persistence LAD_AR1 LAD_AR1_horizon M1 --n-jobs 3 --out-dir reports/c1_v2/primary",
+    "uv run --frozen python -m micro_trace.c1.run_c1_v2 --populations ibd --arms M1 M1_traj M2 M3 M4 M5 --fc-floor 15.6 --n-jobs 3 --out-dir reports/c1_v2/sens_lloq",
+    "uv run --frozen python -m micro_trace.c1.analyze_c1_v2",
+    "uv run --frozen python -m micro_trace.c2.run_c2_v2 --stage rq2a",
+    "uv run --frozen python -m micro_trace.c2.run_c2_v2 --stage robustness --n-jobs 3",
+    "uv run --frozen python -m micro_trace.c2.run_c2_v2 --stage rq2b",
+    "uv run --frozen python -m micro_trace.c2.run_c2_v2 --stage rq2c --n-jobs 2",
+    "uv run --frozen python -m micro_trace.c2.run_c2_v2 --stage supplement --n-jobs 2",
+    "uv run --frozen python -m micro_trace.c3.run_c3_v2",
+    "uv run --frozen python -m micro_trace.evaluation.freeze --out-dir reports/freeze_rebuild --manifest reports/freeze_manifest_rebuild.json --git-commit <commit>",
+    "uv run --frozen python -m micro_trace.reporting.cohort_facts",
+    "uv run --frozen python -m micro_trace.reporting.build_manuscript_assets",
+    "uv run --frozen python -m micro_trace.webapp.export"
+  ],
+  "output_directories": [
+    "micro_trace/reports/c1_v2",
+    "micro_trace/reports/c2_v2",
+    "micro_trace/reports/c3_v2",
+    "micro_trace/reports/freeze",
+    "micro_trace/reports/freeze_post_hoc",
+    "micro_trace/reports/freeze_post_hoc_2",
+    "micro_trace/reports/freeze_post_hoc_3",
+    "micro_trace/reports/test_v2",
+    "micro_trace/reports/webapp",
+    "micro_trace/reports/c1 (cohort_facts_v2.json and cohort tables)",
+    "docs/manuscript/tables",
+    "docs/manuscript/figures",
+    "web/public/data"
+  ],
+  "sha256sums_file": "SHA256SUMS.txt",
+  "test_stage_commands_for_record_do_not_rerun": [
+    "uv run --frozen python -m micro_trace.evaluation.run_locked_test --freeze-manifest reports/freeze_manifest.json  (frozen run; crashed, I-043)",
+    "uv run --frozen python -m micro_trace.evaluation.run_locked_test --freeze-manifest reports/freeze_manifest_post_hoc.json --post-hoc  (post-hoc run 1; C1 and C3 results)",
+    "run_locked_test(\"reports/freeze_manifest_post_hoc_2.json\", post_hoc=True, out_dir=...)  (two failed attempts; I-045, I-046)",
+    "run_locked_test(\"reports/freeze_manifest_post_hoc_3.json\", post_hoc=True, out_dir=\"reports/test_v2/post_hoc/post_hoc/post_hoc\")  (post-hoc run 3; C2 replication)"
+  ]
+}

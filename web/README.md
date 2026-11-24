@@ -1,45 +1,76 @@
 # MICRO-TRACE 3D site
 
-A scroll-driven WebGL presentation of MICRO-TRACE (C1–C4) with a live simulator. Development partition only; the
-20% test set (18 participants / 74 pairs) is never loaded. See ADR-015 in `docs/project_notes/decisions.md`.
+A scroll-driven WebGL presentation of the MICRO-TRACE v2 study (C1-C3: does stool metagenomics forecast next-visit
+faecal calprotectin beyond today's calprotectin; within-participant markers; conformal intervals) with a live
+simulator. It shows the development partition only: the 13 test participants appear as count-only stubs and no test
+outcome, feature or pair is loaded (see `ADR-015` in `docs/project_notes/decisions.md`). Participants are
+pseudonymised and only relative days are shown. The simulator is bound to the final model (LAD AR(1)+horizon) and
+its U0 intervals. Research use only, not for clinical decisions.
 
-## Run
+## Build and preview
 
-```powershell
-# 1. data + simulator bundle (from the repo root)
-$env:PYTHONPATH = "micro_trace\src"
-micro_trace\.venv\Scripts\python.exe -m micro_trace.webapp.export
+Node.js (a version supported by Vite 6) and npm are needed. From the repository root:
 
-# 2. API (port 8000)
-micro_trace\.venv\Scripts\python.exe -m uvicorn micro_trace.webapp.api:app --app-dir micro_trace/src --port 8000
+```bash
+# 1. data and simulator bundle (needs the committed v2 reports; writes web/public/data/site_data.json)
+cd micro_trace
+uv sync --frozen --extra webapp
+uv run --frozen python -m micro_trace.webapp.export
+cd ../web
 
-# 3. site (port 5173, proxies /api)
-cd web; npm install; npm run dev
+# 2. site
+npm install
+npm run dev                      # development server, http://localhost:5173 (proxies /api to port 8000)
+npm run build                    # production build into web/dist
+npm run preview                  # serves the production build, http://localhost:4173
+```
+
+Benchmark and judge the production build (`npm run build` then `npm run preview`), not `npm run dev`: dev mode is
+unminified and React StrictMode double-renders.
+
+## API (live simulator)
+
+The simulator calls `/api/simulate`. Start the API from `micro_trace/` (needs the export step above):
+
+```bash
+cd micro_trace
+uv run --frozen python -m uvicorn micro_trace.webapp.api:app --port 8000
 ```
 
 Without the API the site still runs: the simulator shows the stored out-of-fold baseline and disables its sliders.
 
+Allowed browser origins are set with `MICRO_TRACE_CORS_ORIGINS`, a comma-separated list of explicit origins. When it
+is unset or empty the API allows only `http://localhost:5173`, `http://127.0.0.1:5173`, `http://localhost:4173` and
+`http://127.0.0.1:4173`; a wildcard (`*`) is rejected at start-up. Example for a deployed site:
+
+```bash
+MICRO_TRACE_CORS_ORIGINS=https://example.org uv run --frozen python -m uvicorn micro_trace.webapp.api:app --port 8000
+```
+
+(`https://example.org` is a placeholder: [[OWNER: set the real origin(s) before any public deployment]].) On Windows
+PowerShell use `$env:MICRO_TRACE_CORS_ORIGINS = "https://example.org"` first. Slider inputs are validated against
+finite bounds.
+
 ## 3D assets
 
 `npm run assets -- --bp3d <folder of BodyParts3D FJ*.obj>` rebuilds `public/models/*.glb` from
-`partof_BP3D_4.0_obj_99.zip` (elements FJ2565–FJ2628). The villi, crypts and bacteria are sculpted in the script.
+`partof_BP3D_4.0_obj_99.zip` (elements FJ2565-FJ2628). The villi, crypts and bacteria are sculpted in the script.
 
 ## Where things live
 
-- `src/content/story.js`: every sentence on the page, including the claims flagged for review ([C-1]..[C-6])
+- `src/content/story.js`: every sentence on the page
 - `src/world/chapters.js`: the chapter ledger (camera endpoints, set, world channels per scroll section)
 - `src/world/director.js`: resolves camera, fog veil and channels from the scroll conductor each frame
-- `src/world/sets/*`: GI anatomy + cohort threads, mucosa + C1 trajectory and error pillars, microbes + metabolite
-  streams + cross-omic attention links, C3 arena with U3 gates
+- `src/world/sets/*`: the 3D sets (GI anatomy and cohort threads, mucosa and C1 trajectory, microbes, C3 arena)
 - `src/world/loop.js`: the single frame loop (GSAP ticker drives Lenis, the conductor, then the R3F render)
 - `src/world/quality.js`: quality tiers and the frame-time governor
+- `public/data/site_data.json`: static data for every scene, produced by `python -m micro_trace.webapp.export`
 
 ## Performance checks
 
 `node .qa/bench.mjs http://127.0.0.1:4173/ 1920 1080 --dsf 1.25` wheel-scrolls the whole production build in headless
-Chrome and reports frame-time percentiles, long tasks and where they happened; `.qa/prof.mjs` CPU-profiles a scroll
-range. (`.qa/` is git-ignored and uses the design-taste skill's CDP client.) Benchmark the production build
-(`npm run build; npm run preview`), not `npm run dev`: dev mode is unminified and React StrictMode double-renders.
+Chrome and reports frame-time percentiles and long tasks; `.qa/prof.mjs` CPU-profiles a scroll range. (`.qa/` is
+git-ignored and not part of the repository.)
 
 ## Credits
 
