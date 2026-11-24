@@ -1,0 +1,25 @@
+{
+  "files": [
+    "tables/tableS1.csv",
+    "tables/tableS1.md"
+  ],
+  "generated_by": "micro_trace.reporting.build_supplement",
+  "sources": [
+    {
+      "path": "reports/c1_v2/analysis/c1_metrics.csv",
+      "sha256": "d8b6ede1d5a5af362a6cebe1e529277957ad3d502883fdceae8e76f252d889ca"
+    },
+    {
+      "path": "reports/c1_v2/analysis/c1_rq1c_strata.csv",
+      "sha256": "edf5557c9850f9e1d95fda90b0378ff94bea997d8c6da255da22b4fd89b66895"
+    },
+    {
+      "path": "reports/c1_v2/final_model_coefficients.json",
+      "sha256": "dbcdaa7c9ec2c37d96afef41d362e41edac95fbe3698526a0fba45950ce4fe16"
+    },
+    {
+      "path": "reports/c3_v2/c3_metrics.json",
+      "sha256": "100ccd9b6b459bfef18a8192edbeda80384dde113e986f21a2d64488fd8dc68e"
+    }
+  ]
+}

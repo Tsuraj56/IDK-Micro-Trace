@@ -1,0 +1,33 @@
+{
+  "blocks": {
+    "primary_ibd": {
+      "artifact": "reports/freeze/artifacts/primary_ibd/LAD_AR1_horizon.joblib",
+      "artifact_sha256": "7e11f043c7346f1c47e677f159831a4784017b916b6a8be11efdcc989296d775",
+      "coefficients": {
+        "log1p_elapsed_days": -0.22384096542299695,
+        "y_index": 0.5633722130065493,
+        "y_index_x_log1p_elapsed_days": 0.08872202627911255
+      },
+      "intercept": 1.0381266674094463,
+      "n_training_participants": 56
+    },
+    "sensitivity_all": {
+      "artifact": "reports/freeze/artifacts/sensitivity_all/LAD_AR1_horizon.joblib",
+      "artifact_sha256": "4f210fe68139b9ca31693bd646d712fde11fd280f2bf9aa5a87e3a63e7da7154",
+      "coefficients": {
+        "log1p_elapsed_days": -0.21497955565081503,
+        "y_index": 0.5898262638226603,
+        "y_index_x_log1p_elapsed_days": 0.08117163678250003
+      },
+      "intercept": 0.999170752412759,
+      "n_training_participants": 75
+    }
+  },
+  "model": "LAD_AR1_horizon",
+  "target": "next-visit log10(FC+1)",
+  "terms": [
+    "y_index",
+    "log1p_elapsed_days",
+    "y_index_x_log1p_elapsed_days"
+  ]
+}
