@@ -287,3 +287,17 @@ def test_real_hmp2_every_member_matches_exactly_one_feature(guilds):
             n_members += 1
         assert len(matched) == len(g["members"]), gid
     assert n_members == 48
+
+
+def test_guild_config_path_needs_no_raw_data(monkeypatch):
+    """A clean clone has no DataSet/ folder; the guild config lookup must not require it (Phase 9, I-048)."""
+    from micro_trace.c1 import features as F
+    real = F.resolve_project_paths
+
+    def guarded(cfg_path=None, strict=True):
+        if strict:
+            raise FileNotFoundError("raw data is absent in a clean clone")
+        return real(cfg_path, strict=False)
+
+    monkeypatch.setattr(F, "resolve_project_paths", guarded)
+    assert F.guilds_v2_path_from_config(None).name == "guilds_v2.yaml"

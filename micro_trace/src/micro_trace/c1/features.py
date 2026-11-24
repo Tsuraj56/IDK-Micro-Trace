@@ -127,7 +127,9 @@ def load_guilds_v2(path: str | Path) -> dict[str, Any]:
 
 def guilds_v2_path_from_config(cfg_path: str | Path | None = None) -> Path:
     """Resolve `paths.guilds_v2_path` of the C1 config (None -> the default C1 config)."""
-    cfg_file = resolve_project_paths(cfg_path, strict=True).config_path
+    # Only the config and the committed guild file are needed here; requiring the raw-data folder would make
+    # importing the package fail in a clean clone without HMP2 data (load_yaml raises if the config is missing).
+    cfg_file = resolve_project_paths(cfg_path, strict=False).config_path
     paths_cfg = load_yaml(str(cfg_file)).get("paths", {})
     if not paths_cfg.get("guilds_v2_path"):
         raise KeyError(f"{cfg_file}: missing required paths.guilds_v2_path")
