@@ -203,6 +203,14 @@ This file tracks completed and upcoming phase workstreams for **MICRO-TRACE** (a
   - Web app: copy limited to manuscript evidence, simulator bound to the final model (two live sliders), IBD-dev-only pseudonymised data, API input validation and CORS allowlist (`29911a7`).
 - **Open owner items**: declarations ([[OWNER]] placeholders), reference author lists, browser check.
 
+### 2026-11-24 - Reframe v2 Phase 9 (`R9-01`): Submission Package
+- **Status**: Completed (Gate 9 passed with disclosed open items)
+- **Description**:
+  - Repo-root README, rewritten `micro_trace/README.md` and `web/README.md`, `reproducibility_manifest.json`, cover letter (`9bc058e`…), `SHA256SUMS.txt` (104 files; byte-exact via `.gitattributes`).
+  - Clean clone: 104/104 checksums; fresh uv environment 399 passed, exit 0 (six real-data tests marked `requires_raw_data`; guild-config import fixed for clones without raw data, I-048).
+  - Regeneration: C1 analysis, C3 and manuscript assets byte-identical from committed inputs; full C1 runs and C2 robustness determinism shown in their phases (not repeated).
+- **Open owner items**: `[[OWNER]]` declarations, reference author lists, mentor confirmation of RD-3 (venue), browser check of the site (I-047), third-party PDFs at the repo root.
+
 ---
 
 ## Upcoming Workstreams

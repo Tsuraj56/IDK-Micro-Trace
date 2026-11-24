@@ -1,6 +1,6 @@
 # MICRO-TRACE | Project Tracker
 
-> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-7 complete (R0-01..R7-05); manuscript framing approved; Phase 8 browser check pending; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
+> Converted from `MICRO_TRACE_Project_Tracker.xlsx` (Updated: 2026-11-23 | Reframe v2 Phases 0-9 complete; Phase 8 browser check and owner declarations pending; v1 P0-P3 results superseded pending re-analysis; see docs/MICRO_TRACE_Reframe_Plan.md)
 
 ## Master Plan: MICRO-TRACE | Master Execution Plan
 *Update Status, Owner, Due date, and evidence as work progresses. Dropdowns are included.*
@@ -90,6 +90,7 @@
 | R7-03 | R7 Reframe v2 | Checklists | TRIPOD+AI, STORMS, STROBE; declaration drafts (owner items open) | commit 6529528 | High | R7-02 | Done | Orchestrator (Claude) | 2026-11-24 |
 | R7-04 | R7 Reframe v2 | Corrections | Stale cohort numbers fixed; v1 reports superseded | commit 233fece | Medium | R7-02 | Done | Orchestrator (Claude) | 2026-11-24 |
 | R7-05 | R7 Reframe v2 | Review/Gate | Independent re-derivation (150 numbers); owner approved framing | goals/phase-7.md Gate 7 | Critical | R7-04 | Done | Orchestrator (Claude) | 2026-11-24 |
+| R9-01 | R9 Reframe v2 | Submission package | READMEs, manifest, checksums, cover letter; clean-clone tests and checksums verified | commits 9bc058e..; 399 passed; 104/104 | High | R8-01 | Done | Orchestrator (Claude) | 2026-11-24 |
 | R8-01 | R8 Reframe v2 | Web app | Copy to evidence, simulator on final model, IBD-dev data, API hardening (browser check pending) | commit 29911a7 | High | R7-05 | In progress | Orchestrator (Claude) | 2026-11-24 |
 
 ## Dataset Audit: MICRO-TRACE | Dataset Feasibility Audit
@@ -209,11 +210,11 @@
 ### Execution & Audit KPIs
 | Project KPI | Current Value |
 | --- | --- |
-| Total execution tasks | 84 |
-| Tasks completed | 70 |
-| Tasks in progress | 2 |
+| Total execution tasks | 86 |
+| Tasks completed | 71 |
+| Tasks in progress | 3 |
 | Tasks blocked | 0 |
-| Task completion | 83.3% (70/84) |
+| Task completion | 82.6% (71/86) |
 | Dataset checks total | 29 |
 | Dataset checks passed | 25 |
 | Dataset checks failed | 0 |
