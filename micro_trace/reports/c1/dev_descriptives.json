@@ -1,0 +1,133 @@
+{
+  "microbiome": {
+    "index_visits": 286,
+    "shannon_q25_q50_q75": [
+      1.7805124295145935,
+      2.1766986186288753,
+      2.449563631349518
+    ],
+    "species_richness_q25_q50_q75": [
+      38.0,
+      48.0,
+      57.0
+    ],
+    "top_species": [
+      {
+        "mean_relative_abundance": 0.18044214922562898,
+        "prevalence": 0.8345070422535211,
+        "species": "Bacteroides_vulgatus"
+      },
+      {
+        "mean_relative_abundance": 0.10045365509555736,
+        "prevalence": 0.8098591549295775,
+        "species": "Bacteroides_uniformis"
+      },
+      {
+        "mean_relative_abundance": 0.0760982072639911,
+        "prevalence": 0.897887323943662,
+        "species": "Faecalibacterium_prausnitzii"
+      },
+      {
+        "mean_relative_abundance": 0.06501145680578427,
+        "prevalence": 0.20422535211267606,
+        "species": "Prevotella_copri"
+      },
+      {
+        "mean_relative_abundance": 0.05259359958983905,
+        "prevalence": 0.5105633802816901,
+        "species": "Bacteroides_stercoris"
+      },
+      {
+        "mean_relative_abundance": 0.050707018319150546,
+        "prevalence": 0.44014084507042256,
+        "species": "Bacteroides_dorei"
+      },
+      {
+        "mean_relative_abundance": 0.03055094001922298,
+        "prevalence": 0.7464788732394366,
+        "species": "Parabacteroides_distasonis"
+      },
+      {
+        "mean_relative_abundance": 0.029905611091869632,
+        "prevalence": 0.5528169014084507,
+        "species": "Alistipes_putredinis"
+      },
+      {
+        "mean_relative_abundance": 0.02817895524016208,
+        "prevalence": 0.7288732394366197,
+        "species": "Bacteroides_ovatus"
+      },
+      {
+        "mean_relative_abundance": 0.02758365540873635,
+        "prevalence": 0.528169014084507,
+        "species": "Bacteroides_fragilis"
+      }
+    ],
+    "with_valid_species_profile": 284
+  },
+  "missing": {
+    "CD": {
+      "Abdominal pain": 13,
+      "Bowel frequency during the day": 168,
+      "General wellbeing": 13,
+      "age_at_diagnosis": 0,
+      "antibiotics": 0,
+      "consent_age": 0,
+      "hbi": 17,
+      "immunosuppressants": 0,
+      "log_read_depth": 0,
+      "n_pairs": 178,
+      "sccai": 168,
+      "sex_male": 0,
+      "site_name": 0
+    },
+    "UC": {
+      "Abdominal pain": 108,
+      "Bowel frequency during the day": 0,
+      "General wellbeing": 108,
+      "age_at_diagnosis": 0,
+      "antibiotics": 0,
+      "consent_age": 0,
+      "hbi": 108,
+      "immunosuppressants": 0,
+      "log_read_depth": 0,
+      "n_pairs": 108,
+      "sccai": 0,
+      "sex_male": 0,
+      "site_name": 0
+    },
+    "all": {
+      "Abdominal pain": 121,
+      "Bowel frequency during the day": 168,
+      "General wellbeing": 121,
+      "age_at_diagnosis": 0,
+      "antibiotics": 0,
+      "consent_age": 0,
+      "hbi": 125,
+      "immunosuppressants": 0,
+      "log_read_depth": 0,
+      "n_pairs": 286,
+      "sccai": 168,
+      "sex_male": 0,
+      "site_name": 0
+    }
+  },
+  "n_pairs": 286,
+  "treatments": {
+    "CD": {
+      "antibiotics": 17,
+      "immunosuppressants": 52,
+      "n_pairs": 178
+    },
+    "UC": {
+      "antibiotics": 9,
+      "immunosuppressants": 20,
+      "n_pairs": 108
+    },
+    "all": {
+      "antibiotics": 26,
+      "immunosuppressants": 72,
+      "n_pairs": 286
+    }
+  }
+}

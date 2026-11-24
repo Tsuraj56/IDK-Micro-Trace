@@ -1,0 +1,28 @@
+section,group,pairs,antibiotics,immunosuppressants,variable,CD (n=178),UC (n=108),all (n=286),measure,q25,median,q75,species,mean relative abundance,prevalence
+Treatments,CD,178,17 (9.6%),52 (29.2%),,,,,,,,,,,
+Treatments,UC,108,9 (8.3%),20 (18.5%),,,,,,,,,,,
+Treatments,all,286,26 (9.1%),72 (25.2%),,,,,,,,,,,
+Missing data,,,,,hbi,17,108,125,,,,,,,
+Missing data,,,,,sccai,168,0,168,,,,,,,
+Missing data,,,,,Bowel frequency during the day,168,0,168,,,,,,,
+Missing data,,,,,Abdominal pain,13,108,121,,,,,,,
+Missing data,,,,,General wellbeing,13,108,121,,,,,,,
+Missing data,,,,,consent_age,0,0,0,,,,,,,
+Missing data,,,,,age_at_diagnosis,0,0,0,,,,,,,
+Missing data,,,,,sex_male,0,0,0,,,,,,,
+Missing data,,,,,site_name,0,0,0,,,,,,,
+Missing data,,,,,antibiotics,0,0,0,,,,,,,
+Missing data,,,,,immunosuppressants,0,0,0,,,,,,,
+Missing data,,,,,log_read_depth,0,0,0,,,,,,,
+Microbiome diversity,,,,,,,,,Shannon diversity (natural log),1.78,2.18,2.45,,,
+Microbiome diversity,,,,,,,,,species richness,38,48,57,,,
+Most abundant species,,,,,,,,,,,,,Bacteroides_vulgatus,0.1804,0.835
+Most abundant species,,,,,,,,,,,,,Bacteroides_uniformis,0.1005,0.810
+Most abundant species,,,,,,,,,,,,,Faecalibacterium_prausnitzii,0.0761,0.898
+Most abundant species,,,,,,,,,,,,,Prevotella_copri,0.0650,0.204
+Most abundant species,,,,,,,,,,,,,Bacteroides_stercoris,0.0526,0.511
+Most abundant species,,,,,,,,,,,,,Bacteroides_dorei,0.0507,0.440
+Most abundant species,,,,,,,,,,,,,Parabacteroides_distasonis,0.0306,0.746
+Most abundant species,,,,,,,,,,,,,Alistipes_putredinis,0.0299,0.553
+Most abundant species,,,,,,,,,,,,,Bacteroides_ovatus,0.0282,0.729
+Most abundant species,,,,,,,,,,,,,Bacteroides_fragilis,0.0276,0.528

@@ -90,7 +90,7 @@ All test numbers in this paper are therefore post hoc. The fitted models are unc
 
 ### 2.7 Software and reproducibility
 
-Analyses were run in Python with participant-grouped scikit-learn procedures and a pure-Python REML implementation; manuscript tables and figures are generated from committed output files by a script, with source file hashes in `docs/manuscript/assets_provenance.json`. Package versions are pinned in `micro_trace/uv.lock` and listed in Table S1. [[OWNER: repository URL or archive DOI.]]
+Analyses were run in Python with participant-grouped scikit-learn procedures and a pure-Python REML implementation; manuscript tables and figures are generated from committed output files by a script, with source file hashes in `docs/manuscript/assets_provenance.json`. Package versions are pinned in `micro_trace/uv.lock` and listed in Table S1. A full rerun of the C1 and C2 analyses on the same machine reproduced the prediction and result tables byte for byte, except the secondary attention model, whose predictions differed by at most 2.7e-7 in 1,070 of 32,850 rows; no other model and no model-family choice changed. The raw-data cohort build was not rerun. [[OWNER: repository URL or archive DOI.]]
 
 ---
 
@@ -98,7 +98,7 @@ Analyses were run in Python with participant-grouped scikit-learn procedures and
 
 ### 3.1 Cohort
 
-Of 131 participants in the metadata, 98 had any FC measurement, 95 had a visit with FC and metagenomics from the same collection, and 93 had at least one consecutive pair (75 development, 18 test; 445 pairs) (`reports/c1/cohort_demographics_and_flow.json`). The reasons individual visits lack FC are not recorded in the release.
+Of 131 participants in the metadata, 98 had any FC measurement, 95 had a visit with FC and metagenomics from the same collection, and 93 had at least one consecutive pair (75 development, 18 test; 445 pairs) (`reports/c1/cohort_demographics_and_flow.json`). The reasons individual visits lack FC are not recorded in the release. Antibiotic use was recorded at 26 and immunosuppressant use at 72 of the 286 IBD development index visits; 284 of 286 had a non-empty species profile, with median Shannon diversity 2.18 and median richness 48 species. Treatments, missing data by variable and the most abundant species are in Table S2 (development only).
 
 Table 1 gives the cohort by partition. The primary development set has 56 IBD participants (34 CD, 22 UC) with 286 pairs (178 CD, 108 UC); 26 are under 18 at consent and 30 are 18 or older. The primary test set has 13 participants (8 CD, 5 UC) with 55 pairs, and age is missing for 3 of them. In development, the median index FC was 149.2 ug/g (interquartile range 23.2-236.0) and the median pair horizon was 54 days (16-69) (Table 1). Test outcomes are not described. Figure 1 shows the participant flow.
 
@@ -198,7 +198,7 @@ In the IBDMDB/HMP2 cohort, with participant-grouped, leak-free evaluation and a 
 - **AI-assistance disclosure.** [[OWNER: agree wording in `declarations_draft.md`.]]
 - **Funding and competing interests.** [[OWNER: funding and competing interests.]]
 - **Reporting checklists.** In `docs/manuscript/checklists/`; remaining unaddressed items are listed there.
-- **Supplement.** Table S1 (`docs/manuscript/tables/tableS1.md`) gives the final model, RQ1c error strata, agreement and calibration, the share of intervals containing 150 ug/g (0.850 at visit level for U0), and software versions.
+- **Supplement.** Table S1 (`docs/manuscript/tables/tableS1.md`) gives the final model, RQ1c error strata, agreement and calibration, the share of intervals containing 150 ug/g (0.850 at visit level for U0), and software versions; Table S2 (`tableS2.md`) gives treatments, missing data and a microbiome summary.
 
 ---
 
