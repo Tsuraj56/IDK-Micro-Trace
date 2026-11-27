@@ -9,7 +9,7 @@ import { loop } from "./world/loop";
 import { initQuality, sampleFrame } from "./world/quality";
 import { loadSiteData, coverage, acceptance, spanning, hasU2, hasU3, boardModels } from "./world/data";
 import * as copy from "./content/story";
-import Simulator from "./dom/Simulator";
+import ModelWorkbench from "./dom/ModelWorkbench";
 
 const World = lazy(() => import("./world/World"));
 gsap.registerPlugin(ScrollTrigger);
@@ -170,7 +170,7 @@ export default function App() {
           <Discovery site={site} />
           <Safety site={site} />
           <Proof site={site} />
-          <section id="simulator" data-cam className="sim" aria-labelledby="sim-h"><Simulator site={site} /></section>
+          <section id="simulator" data-cam className="sim" aria-labelledby="sim-h"><ModelWorkbench /></section>
         </>}
         <Footer site={site} />
       </main>

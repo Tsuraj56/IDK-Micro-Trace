@@ -1,0 +1,7 @@
+MICRO-TRACE handoff bundle (2026-11-27)
+
+1. Read presentation/v04/HANDOFF.md first - it has the full context.
+2. To rebuild the presentations:  cd presentation ; npm install ; node build-v04.mjs
+3. Finished presentations: presentation/v04/dist/  (open index.html in Chrome or Edge)
+4. Shareable zip of the finished presentations: MICRO-TRACE_Presentations.zip
+5. Authoritative paper: source_materials/MICRO_TRACE_paper_draft_v0.4.docx

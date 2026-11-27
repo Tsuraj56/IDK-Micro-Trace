@@ -302,3 +302,114 @@ def test_simulate_rejects_pair_of_another_participant(client, site):
     a, b = site["simulator"]["participants"][:2]
     r = client.post("/api/simulate", json={"participant_id": a["id"], "pair_index": b["visits"][0]["pairIndex"]})
     assert r.status_code == 400
+
+
+# ---------------------------------------------------------------- ML model & frontend serving tests ----------
+
+FREEZE_RECORD = REPORTS / "freeze" / "freeze_record.json"
+needs_freeze = pytest.mark.skipif(not FREEZE_RECORD.exists(), reason="frozen models not found in reports/freeze")
+
+
+@needs_freeze
+def test_models_endpoint_lists_all_five_frozen_models(client):
+    res = client.get("/api/models")
+    assert res.status_code == 200
+    models = res.json()["models"]
+    ids = [m["modelId"] for m in models]
+    assert ids == ["Persistence", "LAD_AR1", "LAD_AR1_horizon", "M1", "M2"]
+    by_id = {m["modelId"]: m for m in models}
+    assert by_id["LAD_AR1_horizon"]["isFinal"] is True
+    assert by_id["LAD_AR1_horizon"]["hasU0Interval"] is True
+    assert by_id["LAD_AR1_horizon"]["hasPlattProbabilities"] is True
+    assert by_id["M1"]["nFeatures"] == 30
+    assert by_id["M2"]["nFeatures"] == 156
+
+
+@needs_freeze
+def test_model_schema_returns_features_for_arms_and_404_for_unknown(client):
+    m1 = client.get("/api/models/M1")
+    assert m1.status_code == 200
+    assert len(m1.json()["features"]) == 30
+
+    m2 = client.get("/api/models/M2")
+    assert m2.status_code == 200
+    assert len(m2.json()["features"]) == 156
+
+    assert client.get("/api/models/NONEXISTENT").status_code == 404
+
+
+@needs_freeze
+def test_predict_works_for_all_models_and_both_fc_scales(client):
+    for mid in ("Persistence", "LAD_AR1", "LAD_AR1_horizon", "M1", "M2"):
+        r = client.post("/api/predict", json={"model_id": mid, "current_fc": 1.0, "elapsed_days": 56.0})
+        assert r.status_code == 200, mid
+        body = r.json()
+        assert body["modelId"] == mid
+        assert math.isfinite(body["prediction"]["yHat"])
+        assert math.isfinite(body["prediction"]["fcUgG"])
+
+    # current_fc=1.0 log10(FC+1) == current_fc_ug_g=9.0 ug/g
+    r_log = client.post("/api/predict", json={"model_id": "LAD_AR1_horizon", "current_fc": 1.0, "elapsed_days": 42}).json()
+    r_ugg = client.post("/api/predict", json={"model_id": "LAD_AR1_horizon", "current_fc_ug_g": 9.0, "elapsed_days": 42}).json()
+    assert math.isclose(r_log["prediction"]["yHat"], r_ugg["prediction"]["yHat"], abs_tol=1e-9)
+    assert r_log["interval"]["available"] is True
+    assert r_log["interval"]["lo"] < r_log["prediction"]["yHat"] < r_log["interval"]["hi"]
+    assert r_log["probabilities"]["available"] is True
+    assert 0.0 < r_log["probabilities"]["fcGe250"]["calibrated"] < 1.0
+    assert 0.0 < r_log["probabilities"]["rise030"]["calibrated"] < 1.0
+
+    # M1 responds to clinical feature overrides
+    m1_a = client.post("/api/predict", json={"model_id": "M1", "current_fc": 2.0, "elapsed_days": 56, "features": {"general_wellbeing": 0.0}}).json()
+    m1_b = client.post("/api/predict", json={"model_id": "M1", "current_fc": 2.0, "elapsed_days": 56, "features": {"general_wellbeing": 4.0}}).json()
+    assert not math.isclose(m1_a["prediction"]["yHat"], m1_b["prediction"]["yHat"], abs_tol=1e-9)
+
+
+@needs_freeze
+def test_predict_validation_and_compare_endpoint(client):
+    # Invalid inputs -> 422
+    for bad in (
+        {"model_id": "LAD_AR1_horizon", "elapsed_days": 56},  # missing FC
+        {"model_id": "LAD_AR1_horizon", "current_fc": 1.0, "current_fc_ug_g": 9.0, "elapsed_days": 56},  # both
+        {"model_id": "LAD_AR1_horizon", "current_fc": 4.5, "elapsed_days": 56},  # out of bounds
+        {"model_id": "LAD_AR1_horizon", "current_fc": 1.0, "elapsed_days": 0},   # out of bounds
+        {"model_id": "LAD_AR1_horizon", "current_fc": 1.0, "elapsed_days": 56, "features": {"hbi": 2.0}},  # baseline w/ features
+        {"model_id": "M1", "current_fc": 1.0, "elapsed_days": 56, "features": {"unknown_col": 1.0}},
+    ):
+        assert client.post("/api/predict", json=bad).status_code == 422
+
+    assert client.post("/api/predict", json={"model_id": "NOPE", "current_fc": 1.0, "elapsed_days": 56}).status_code == 404
+
+    cmp_res = client.post("/api/predict/compare", json={"current_fc_ug_g": 120.0, "elapsed_days": 56, "features": {"hbi": 3.0}})
+    assert cmp_res.status_code == 200
+    cmp_body = cmp_res.json()
+    assert [m["modelId"] for m in cmp_body["models"]] == ["Persistence", "LAD_AR1", "LAD_AR1_horizon", "M1", "M2"]
+
+
+def test_static_frontend_serving_and_api_404_isolation(tmp_path):
+    from fastapi.testclient import TestClient
+    from micro_trace.webapp.api import make_app
+
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<html><body>MICRO-TRACE</body></html>", encoding="utf-8")
+    (tmp_path / "assets" / "app.js").write_text("console.log('ok');", encoding="utf-8")
+
+    c = TestClient(make_app(["http://localhost:5173"], dist_dir=tmp_path))
+    root = c.get("/")
+    assert root.status_code == 200
+    assert "MICRO-TRACE" in root.text
+
+    asset = c.get("/assets/app.js")
+    assert asset.status_code == 200
+    assert "immutable" in asset.headers.get("cache-control", "")
+
+    spa = c.get("/chapters/c3")
+    assert spa.status_code == 200
+    assert "MICRO-TRACE" in spa.text
+
+    missing_api = c.get("/api/does-not-exist")
+    assert missing_api.status_code == 404
+    assert missing_api.headers["content-type"].startswith("application/json")
+
+    traversal = c.get("/../secret.txt")
+    assert traversal.status_code in (200, 404)
+    assert "secret" not in traversal.text

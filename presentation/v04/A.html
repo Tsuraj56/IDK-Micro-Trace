@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MICRO-TRACE · A · Microscopic Odyssey</title>
+<link rel="stylesheet" href="shared/base.css">
+<style>
+/* ===== Variation A — documentary captions over an immersive microbial ocean ===== */
+.scrim-l{position:absolute;left:0;top:0;bottom:0;width:1100px;background:linear-gradient(90deg,rgba(8,7,17,.92) 0%,rgba(8,7,17,.75) 45%,rgba(8,7,17,0) 100%)}
+.scrim-r{position:absolute;right:0;top:0;bottom:0;width:1150px;background:linear-gradient(270deg,rgba(8,7,17,.92) 0%,rgba(8,7,17,.78) 50%,rgba(8,7,17,0) 100%)}
+.scrim-b{position:absolute;left:0;right:0;bottom:0;height:520px;background:linear-gradient(0deg,rgba(8,7,17,.9) 0%,rgba(8,7,17,.55) 55%,rgba(8,7,17,0) 100%)}
+.scrim-all{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(8,7,17,.55),rgba(8,7,17,.88))}
+.lower{position:absolute;left:140px;bottom:150px;width:1100px}
+.lower .eyebrow{margin-bottom:22px}
+.cap{font:300 38px/1.35 var(--sans);color:var(--ink);margin:0;letter-spacing:-.005em}
+.cap b{font-weight:500;color:var(--pale)}
+.big{font:400 96px/1.02 var(--serif);letter-spacing:-.01em;margin:0;color:#F3EEFF}
+.big i{color:var(--lav)}
+.mid{font:400 62px/1.08 var(--serif);margin:0;color:#F3EEFF}
+.body{font:300 25px/1.5 var(--sans);color:#D9D0EE;margin:0}
+.body b{font-weight:500;color:var(--pale)}
+.panel{position:absolute}
+.disclose{position:absolute;right:46px;top:34px;font:11px var(--mono);letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+/* cold open */
+[data-scene=identity] .whisper{position:absolute;left:0;right:0;top:58%;text-align:center;font:300 italic 34px var(--serif);color:var(--mute)}
+[data-scene=identity] .whisper.in{opacity:.85;transition:opacity 3s 7s,transform 3s 7s,filter 3s 7s}
+/* identity */
+.ident{position:absolute;left:0;right:0;top:250px;text-align:center}
+.wordmark{font:500 30px var(--mono);letter-spacing:.62em;color:var(--pale);margin-left:.62em}
+.acr{font:13px var(--mono);letter-spacing:.2em;color:var(--mute);margin-top:18px;text-transform:uppercase}
+.question{position:absolute;left:260px;right:260px;top:640px;text-align:center;font:400 64px/1.12 var(--serif);color:#F3EEFF}
+.question em{color:var(--amber);font-style:italic}
+/* problem */
+.prob-l{left:120px;top:170px;width:700px}
+.prob-l h2{margin:18px 0 26px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin-top:34px}
+.fact{border-top:1px solid var(--line);padding-top:16px}
+.fact h4{margin:0 0 8px;font:500 14px var(--mono);letter-spacing:.16em;color:var(--lav);text-transform:uppercase}
+.fact p{margin:0;font:300 21px/1.45 var(--sans);color:#D9D0EE}
+.prob-r{right:90px;top:200px;width:900px}
+.persist{position:absolute;right:130px;bottom:130px;width:880px;font:300 27px/1.45 var(--sans);color:var(--ink)}
+.persist b{color:var(--amber);font-weight:500}
+/* dataset */
+.ds-l{left:110px;top:120px}
+.ds-head{position:absolute;right:120px;top:120px;width:560px;text-align:right}
+.ds-head .mid{font-size:52px}
+.ds-legend{position:absolute;right:120px;bottom:140px;width:620px;text-align:right;font:15px var(--mono);color:var(--mute);line-height:1.9}
+.ds-legend b{font-weight:500}
+.grp{position:absolute;right:120px;top:560px;width:640px}
+.grp p{font:300 22px/1.45 var(--sans);color:#D9D0EE;margin:0 0 16px}
+/* questions */
+.q3{position:absolute;left:120px;right:120px;top:560px;display:grid;grid-template-columns:repeat(3,1fr);gap:56px}
+.q3 .q{border-top:1px solid var(--line);padding-top:22px}
+.q3 .qn{font:500 54px var(--serif);color:var(--lav)}
+.q3 .qk{font:500 13px var(--mono);letter-spacing:.2em;color:var(--mute);text-transform:uppercase;margin:6px 0 14px}
+.q3 .qt{font:300 24px/1.45 var(--sans);color:var(--ink)}
+.rule-box{position:absolute;left:120px;right:120px;bottom:120px;font:15px var(--mono);color:var(--mute);letter-spacing:.02em}
+.rule-box b{color:var(--amber);font-weight:500}
+/* method */
+.pipe{position:absolute;left:110px;right:110px;top:300px;height:560px}
+.col{position:absolute;top:0;width:330px}
+.col h5{margin:0 0 16px;font:500 13px var(--mono);letter-spacing:.2em;color:var(--lav);text-transform:uppercase}
+.chip{display:block;padding:11px 15px;margin-bottom:10px;border-left:2px solid var(--violet);background:rgba(23,18,43,.72);font:400 18px/1.3 var(--sans);color:var(--ink)}
+.chip small{display:block;font:12px var(--mono);color:var(--mute);margin-top:4px}
+.chip.base{border-color:var(--pale)}.chip.clin{border-color:var(--blue)}.chip.mic{border-color:var(--lav)}.chip.eval{border-color:var(--amber)}
+.inside{position:absolute;left:110px;bottom:110px;font:500 16px var(--mono);letter-spacing:.08em;color:var(--amber)}
+/* c1 */
+.c1-chart{position:absolute;left:90px;top:220px}
+.c1-side{position:absolute;right:110px;top:240px;width:560px}
+.c1-side .stat{font:500 82px/1 var(--mono);color:var(--amber);letter-spacing:-.02em}
+.c1-side .stat small{font-size:24px;color:var(--mute);letter-spacing:0}
+.c1-side p{font:300 23px/1.45 var(--sans);color:#D9D0EE}
+.c1-swap{position:absolute;inset:0;transition:opacity 1s,transform 1.4s cubic-bezier(.65,0,.35,1)}
+.c1-swap.hide{opacity:0;transform:translateX(-80px);pointer-events:none}
+.c1-swap.next{opacity:0;transform:translateX(80px)}
+.rise-wrap{position:absolute;left:140px;top:300px;width:1640px;display:grid;grid-template-columns:600px 1fr;gap:90px;align-items:center}
+.gauge{height:20px;background:rgba(216,196,250,.12);position:relative;margin:16px 0 40px}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:var(--lav)}
+.gauge u{position:absolute;top:-10px;bottom:-10px;width:2px;background:var(--mute)}
+.gauge span{position:absolute;top:30px;font:13px var(--mono);color:var(--mute);transform:translateX(-50%)}
+/* c2 */
+.c2-count{position:absolute;left:130px;top:190px;display:flex;gap:70px}
+.c2-count div{min-width:200px}
+.c2-count .n{font:400 96px/1 var(--serif);color:#F3EEFF}
+.c2-count .k{font:500 13px var(--mono);letter-spacing:.2em;color:var(--mute);text-transform:uppercase;margin-top:10px}
+.c2-count .p{font:15px var(--mono);color:var(--lav);margin-top:8px}
+.hit{position:absolute;left:130px;bottom:150px;width:860px}
+.hit .nm{font:400 italic 66px/1.1 var(--serif);color:var(--amber)}
+.hit .bt{font:500 26px var(--mono);color:var(--ink);margin-top:16px}
+.c2-forest{position:absolute;right:70px;top:170px}
+.checks{position:absolute;left:120px;top:170px;width:860px}
+.checks li{list-style:none;font:300 20px/1.35 var(--sans);color:#D9D0EE;padding:10px 0 10px 40px;border-bottom:1px solid var(--line);position:relative}
+.checks li::before{position:absolute;left:4px;top:9px;font:600 20px var(--mono)}
+.checks li.ok::before{content:'✓';color:var(--blue)}.checks li.no::before{content:'✕';color:#E89A6E}
+.checks li small{color:var(--mute);font:14px var(--mono);margin-left:8px}
+.lopo{position:absolute;right:90px;top:250px}
+.verdict{position:absolute;right:120px;bottom:120px;width:780px;font:300 26px/1.45 var(--sans)}
+.verdict b{color:var(--amber);font-weight:500}
+/* c3 */
+.c3-l{position:absolute;left:110px;top:200px}
+.c3-r{position:absolute;right:100px;top:210px;width:620px}
+.c3-r .stat{font:500 76px/1 var(--mono);color:var(--lav)}
+.c3-r p{font:300 22px/1.45 var(--sans);color:#D9D0EE}
+.c3-int{position:absolute;left:110px;top:180px}
+.c3-gate{position:absolute;right:110px;bottom:150px;width:680px}
+.c3-gate p{font:300 21px/1.45 var(--sans);color:#D9D0EE}
+/* reveal */
+.rev-main{position:absolute;left:200px;right:200px;top:210px;text-align:center}
+.rev-main .big{font-size:84px}
+.rev3{position:absolute;left:170px;right:170px;top:610px;display:grid;grid-template-columns:repeat(3,1fr);gap:50px}
+.rev3 div{border-top:1px solid var(--line);padding-top:18px;font:300 22px/1.45 var(--sans);color:#D9D0EE}
+.rev3 b{display:block;font:500 13px var(--mono);letter-spacing:.2em;color:var(--lav);margin-bottom:10px;text-transform:uppercase}
+.posthoc{position:absolute;left:170px;right:170px;top:580px;border:1px solid rgba(232,154,110,.5);background:rgba(23,12,20,.82);padding:28px 36px}
+.posthoc h3{margin:0 0 16px;font:500 15px var(--mono);letter-spacing:.2em;color:#E89A6E;text-transform:uppercase}
+.posthoc li{font:300 22px/1.5 var(--sans);color:var(--ink);margin-bottom:6px}
+.posthoc .mde{margin-top:18px;font:15px var(--mono);color:var(--mute)}
+/* close */
+.close{position:absolute;left:0;right:0;top:290px;text-align:center}
+.close .mid{font-size:60px;max-width:1300px;margin:0 auto}
+.close .wordmark{margin-top:80px;font-size:34px}
+.close .fine{margin-top:26px;font:14px var(--mono);color:var(--dim);letter-spacing:.1em}
+</style>
+</head>
+<body>
+<div id="loading">Entering</div>
+<canvas id="gl"></canvas>
+<div class="fallback-note">WebGL unavailable · showing static fallback</div>
+<div id="stage">
+
+  <section data-scene="identity">
+    <p class="whisper" data-s="1" data-until="1">Somewhere, right now, a world is moving.</p>
+    <div class="disclose" data-s="1" data-until="1">Procedural 3D illustration · not microscopy</div>
+    <div class="ident" data-s="2">
+      <div class="eyebrow">A leak-free longitudinal evaluation · IBDMDB / HMP2</div>
+      <div style="height:34px"></div>
+      <div class="wordmark">MICRO-TRACE</div>
+      <div class="acr">Microbiome-Informed Temporal &amp; Reliable Analysis for Calprotectin Estimation</div>
+    </div>
+    <div class="question" data-s="3">Does stool metagenomics forecast intestinal inflammation <em>beyond today's</em> faecal calprotectin?</div>
+  </section>
+
+  <section data-scene="problem">
+    <div class="scrim-l"></div><div class="scrim-r" data-s="1"></div>
+    <div class="panel prob-l">
+      <div class="eyebrow">Act II · The problem</div>
+      <h2 class="mid">Inflammation that comes and goes</h2>
+      <p class="body">Crohn's disease and ulcerative colitis — the two main forms of <b>inflammatory bowel disease</b> — follow a relapsing–remitting course. Monitoring relies on repeated measurement of inflammation.</p>
+      <div class="facts">
+        <div class="fact"><h4>Faecal calprotectin</h4><p>A stool marker of intestinal inflammation (FC, µg/g), measured again and again over time.</p></div>
+        <div class="fact"><h4>Clinical cutoffs</h4><p><span class="amber num">50</span> and <span class="amber num">250 µg/g</span> — the thresholds this study asks about.</p></div>
+      </div>
+    </div>
+    <div class="panel prob-r" data-s="1">
+      <div class="eyebrow" style="margin-bottom:14px">Measuring today ≠ forecasting next visit</div>
+      <div id="trajA"></div>
+    </div>
+    <div class="persist" data-s="2">FC is strongly autocorrelated — the next value tends to look like today's. So a new model must beat <b>persistence</b> ("tomorrow = today"), not just an average.</div>
+  </section>
+
+  <section data-scene="dataset">
+    <div class="scrim-l"></div>
+    <div class="panel ds-l" id="flowA"></div>
+    <div class="ds-head" data-s="0" data-until="3"><div class="eyebrow">Act III · The investigation</div><p class="mid" style="margin-top:16px">One cohort, followed over a year</p></div>
+    <div class="ds-legend" data-s="2" data-until="3">Each sphere = one participant<br><b class="blue">development</b> · <b style="color:#E89A6E">sealed test</b></div>
+    <div class="ds-legend" data-s="3" data-until="3" style="bottom:90px"><b class="lav">● CD</b> &nbsp; <b class="blue">● UC</b> &nbsp; <span class="mute">● nonIBD (sensitivity analysis only)</span></div>
+    <div class="grp" data-s="4"><p>Every person contributes several visits. If one person's visits sit on both sides of a split, the model partly recognises the <i class="sp">person</i> — and error looks better than it is.</p><p class="lav">Every split in MICRO-TRACE is by participant.</p><div id="groupA"></div></div>
+  </section>
+
+  <section data-scene="method">
+    <div class="scrim-all"></div>
+    <div class="panel" style="left:110px;top:120px"><div class="eyebrow">Architecture</div><p class="mid" style="margin-top:14px;font-size:52px">One leak-free pipeline, three questions</p></div>
+    <div class="pipe" style="top:270px">
+      <div class="col" style="left:0" data-s="0"><h5>1 · Data</h5>
+        <span class="chip clin">Longitudinal clinical records<small>FC · horizon · age · sex · diagnosis · HBI/SCCAI · antibiotics · immunosuppressants · site</small></span>
+        <span class="chip mic">Stool shotgun metagenomes<small>MetaPhlAn3 species · HUMAnN3 pathways</small></span>
+        <span class="chip">IBDMDB / HMP2 · IBD only<small>56 development · 13 test participants</small></span></div>
+      <div class="col" style="left:425px" data-s="1"><h5>2 · Leak-free features</h5>
+        <span class="chip clin">Clinical · clinical trajectories</span>
+        <span class="chip mic">Taxonomy<small>CLR species · diversity · 7 curated guilds</small></span>
+        <span class="chip mic">Pathways · microbiome trajectories</span>
+        <span class="chip eval">Fitted on training data only<small>filter · CLR · imputation · scaling · encoding — inside every split</small></span></div>
+      <div class="col" style="left:850px" data-s="2"><h5>3 · Three analyses</h5>
+        <span class="chip base">C1 · Forecasting next-visit FC<small>baselines vs arms M1 → M5 · nested choice of ElasticNet, Quantile, HGB-L2, HGB-L1</small></span>
+        <span class="chip mic">C2 · Same-visit associations<small>within-participant mixed models · BH-FDR · 118 species, 361 pathways, 7 guilds</small></span>
+        <span class="chip clin">C3 · Uncertainty<small>participant-grouped cross-conformal · nominal 90% · 1/m<sub>p</sub> weights</small></span></div>
+      <div class="col" style="left:1275px" data-s="3"><h5>4 · Evaluation</h5>
+        <span class="chip eval">5 participant-grouped folds<small>inner grouped 3-fold for model choice</small></span>
+        <span class="chip eval">Pooled out-of-fold MAE<small>participant-cluster bootstrap · 2,000 resamples</small></span>
+        <span class="chip eval">6 confirmatory contrasts · Holm</span>
+        <span class="chip eval">Test partition held out<small>its results are post hoc — see disclosure</small></span></div>
+    </div>
+    <div class="inside" data-s="3">◆ Conclusion rule, fixed in advance: claim a benefit only if a microbiome arm beats the clinical arm in development and replicates in direction on test.</div>
+  </section>
+
+  <section data-scene="c1">
+    <div class="scrim-all"></div>
+    <div class="panel" style="left:110px;top:100px"><div class="eyebrow">C1 · Forecasting next-visit FC</div></div>
+    <div class="c1-swap" id="c1a">
+      <div class="c1-chart" id="maeA"></div>
+      <div class="c1-side">
+        <div data-s="0" data-until="0"><p class="mid" style="font-size:50px">Copying today halves the error of an average.</p><p>Persistence <span class="num lav">0.266</span> vs training mean <span class="num">0.503</span>. Every serious model lands between <span class="num">0.257</span> and <span class="num">0.275</span>.</p></div>
+        <div data-s="1" data-until="1"><div class="stat">0.2569</div><p>Lowest development error: <b class="amber">LAD AR(1) + horizon</b> — a line on today's FC and the days to the next visit.</p><p class="mute" style="font-size:19px">Axis rescaled to show the overlap of 95% intervals honestly.</p></div>
+      </div>
+    </div>
+    <div class="c1-swap next" id="c1b">
+      <div class="c1-chart" style="top:240px" id="conA"></div>
+      <div class="c1-side" style="top:250px"><p class="mid" style="font-size:48px">No microbiome arm passed.</p><p>Holm-adjusted p for the four microbiome contrasts: <span class="num amber">0.296 – 0.908</span>.</p><p>And the clinical-only model was <b>worse</b> than both autoregressive lines (Holm p <span class="num">0.008</span>).</p></div>
+    </div>
+    <div class="c1-swap next" id="c1c">
+      <div class="rise-wrap">
+        <div><div class="eyebrow" style="margin-bottom:18px">Sign of change correct</div><div class="c1-side" style="position:static;width:auto"><div class="stat">63.3<small>%</small></div></div>
+          <div class="gauge"><i style="width:63.3%"></i><u style="left:60%"></u><span style="left:60%">≈60% from mean reversion alone</span></div>
+          <p class="body" style="font-size:22px">Looks useful. But accuracy is not detection.</p></div>
+        <div><div class="eyebrow" style="margin-bottom:18px">Two-fold rises in FC · development</div><div id="riseA"></div>
+          <p class="body" style="margin-top:20px"><span class="amber num" style="font-size:44px">2</span> <span style="font-size:30px">of 32</span> rises flagged by the best line. Every other model flagged none correctly.</p></div>
+      </div>
+      <div class="lower" style="bottom:110px;left:140px;width:1600px" data-s="4"><p class="src">POST HOC TEST (13 participants): all five locked models within 0.004 MAE of each other (0.194–0.198). Not confirmation — see disclosure.</p></div>
+    </div>
+  </section>
+
+  <section data-scene="c2">
+    <div class="scrim-l" data-s="0" data-until="1"></div>
+    <div class="panel" style="left:130px;top:110px"><div class="eyebrow">C2 · Same-visit microbial associations · development</div></div>
+    <div class="c2-count" data-s="0" data-until="0">
+      <div><div class="n">118</div><div class="k">species tested</div><div class="p">1 passed FDR 0.05</div></div>
+      <div><div class="n">361</div><div class="k">pathways</div><div class="p">0 passed · lowest 0.062</div></div>
+      <div><div class="n">7</div><div class="k">guilds</div><div class="p">0 passed · lowest 0.182</div></div>
+    </div>
+    <div class="hit" data-s="1" data-until="1">
+      <div class="eyebrow" style="margin-bottom:14px">The one signal that crossed the line</div>
+      <div class="nm">Ruminococcus bicirculans</div>
+      <div class="bt">β −0.086 <span class="mute">[−0.131, −0.042]</span> · FDR 0.035</div>
+      <p class="body" style="margin-top:18px">When a participant's abundance dipped below <i class="sp">their own</i> average, same-visit FC was higher.</p>
+    </div>
+    <div class="scrim-r" data-s="2" data-until="2"></div>
+    <div class="c2-forest" id="forestA" data-s="2" data-until="2"></div>
+    <div class="scrim-all" data-s="3"></div>
+    <ul class="checks" data-s="3" id="checksA"></ul>
+    <div class="lopo" id="lopoA" data-s="3"></div>
+    <div class="verdict" data-s="3" data-until="3"><b>Method-sensitive.</b> Selected in 1 of 100 half-samples.</div>
+    <div class="verdict" data-s="4"><b>Post hoc test estimate: −0.0035</b> — same sign, near zero.<br><span class="mute">An association within participants. Not a cause. Not a validated biomarker.</span></div>
+  </section>
+
+  <section data-scene="c3">
+    <div class="scrim-all"></div>
+    <div class="panel" style="left:110px;top:100px"><div class="eyebrow">C3 · Participant-grouped cross-conformal intervals · nominal 90%</div></div>
+    <div data-s="0" data-until="1"><div class="c3-l" id="covA"></div></div>
+    <div class="c3-r" data-s="1" data-until="1"><div class="stat">92.7%</div><p>participant-weighted coverage (95% CI 87.8–96.6); <span class="num">94.4%</span> of visits. <b>Adequate on average.</b></p></div>
+    <div class="c3-r" data-s="0" data-until="0"><p class="mid" style="font-size:46px">Does the range contain the real next value?</p></div>
+    <div data-s="2" data-until="3"><div class="c3-int" id="intA"></div></div>
+    <div class="c3-r" data-s="2" data-until="3" style="top:auto;bottom:150px"><div class="stat amber">72.4%</div><p>of intervals span <b>both</b> 50 and 250 µg/g. Median width <span class="num">1,228 µg/g</span>. Coverage is not usefulness.</p></div>
+    <div data-s="4"><div class="c3-l" id="covA2"></div></div>
+    <div class="c3-gate" data-s="4"><div class="eyebrow" style="margin-bottom:10px">Locally weighted (U2) &amp; abstention (U3)</div><div id="gateA"></div><p>Dropped by the pre-set gate: the scale estimate did not rank errors. <b>No working abstention.</b> Coverage uneven: CD <span class="num">98.4%</span>, UC <span class="num">83.9%</span>.</p></div>
+  </section>
+
+  <section data-scene="reveal">
+    <div class="rev-main" data-s="0"><div class="eyebrow" style="margin-bottom:28px">What the investigation actually revealed</div>
+      <p class="big" data-s="1">We found <i>no detectable added value</i> of stool metagenomics for forecasting faecal calprotectin in this cohort.</p></div>
+    <div class="rev3" data-s="2" data-until="2">
+      <div><b>C1</b>The simple calprotectin line had the lowest development error.</div>
+      <div><b>C2</b>The single same-visit association was method-sensitive.</div>
+      <div><b>C3</b>Adequate average coverage — too wide to separate 50 and 250 µg/g.</div>
+    </div>
+    <div class="posthoc" data-s="3"><h3>Test-stage disclosure</h3><ul id="tsA"></ul>
+      <div class="mde" data-s="4">13 IBD test participants · minimum detectable effect 0.032–0.046, several times the development differences. A moderate benefit cannot be excluded.</div></div>
+  </section>
+
+  <section data-scene="close">
+    <div class="scrim-all" style="background:radial-gradient(ellipse at 50% 45%,rgba(8,7,17,.78),rgba(8,7,17,.35))"></div>
+    <div class="close" style="top:200px">
+      <p class="big" data-s="0" style="font-size:110px">Thank you</p>
+      <p class="mid" data-s="0" style="font-size:40px;margin-top:40px">Rigour is not forcing a model to succeed.<br>It is testing an idea against the right baseline — and reporting what the evidence supports.</p>
+      <div class="wordmark" data-s="0" style="margin-top:60px">MICRO-TRACE</div>
+      <div class="fine" data-s="0">The benchmark to beat: today's calprotectin · research use only</div>
+      <div style="margin-top:34px" data-s="0"><span class="author-input">AUTHOR INPUT · names &amp; affiliations</span></div>
+    </div>
+  </section>
+</div>
+<script type="module" src="A.js"></script>
+</body>
+</html>

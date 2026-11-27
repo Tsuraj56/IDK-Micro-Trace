@@ -175,7 +175,7 @@ html.motion-snap .disc-caption .lead, html.motion-snap .disc-caption .details { 
 
 /* ---------- simulator: card on the mucosa ---------- */
 .sim { position: relative; min-height: 150svh; padding: 0 var(--margin); }
-.sim-card { position: sticky; top: 76px; max-height: calc(100svh - 92px); overflow-y: auto; overscroll-behavior: contain; margin-left: auto; width: min(440px, 100%); background: var(--field-2); color: var(--field-2-ink); border-radius: 8px; padding: 28px; display: grid; gap: 18px; }
+.sim-card { position: sticky; top: 76px; max-height: calc(100svh - 92px); overflow-y: auto; overscroll-behavior: contain; margin-left: auto; width: min(540px, 100%); background: var(--field-2); color: var(--field-2-ink); border-radius: 8px; padding: 28px; display: grid; gap: 18px; }
 .sim-card h2 { font-size: var(--step-lead); font-weight: 400; line-height: 1.15; }
 .sim-card .intro { font-size: var(--step-small); color: var(--field-2-muted); }
 .sim-card label, .sim-card .row-label { display: flex; justify-content: space-between; gap: 12px; font-size: var(--step-small); }
@@ -199,6 +199,25 @@ html.motion-snap .disc-caption .lead, html.motion-snap .disc-caption .details { 
 .c4 { color: var(--field-2-muted); }
 .c4 ul { margin-top: 6px; display: grid; gap: 2px; opacity: 0.7; }
 .sim-note { font-size: var(--step-small); color: var(--field-2-muted); }
+.mw-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.mw-badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; background: #ffe1ec; color: var(--field-2-ink); white-space: nowrap; }
+.mw-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: #eef0f4; }
+.mw-tabs button { min-height: 36px; border: 0; border-radius: 999px; background: transparent; color: var(--field-2-ink); font-size: var(--step-small); cursor: pointer; }
+.mw-tabs button[aria-selected="true"] { background: var(--field-2-ink); color: var(--field-2); }
+.mw-num-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.mw-input { min-height: 36px; padding: 0 10px; border: 1px solid #d7dbe3; border-radius: 6px; background: #fff; color: var(--field-2-ink); font-size: var(--step-small); width: 100%; }
+.mw-num-row .mw-input { width: 104px; text-align: right; }
+.mw-features { border-top: 1px solid #e6e9f0; padding-top: 12px; font-size: var(--step-small); }
+.mw-features summary { cursor: pointer; color: var(--field-2-ink); }
+.mw-feat-body { display: grid; gap: 10px; margin-top: 10px; }
+.mw-feat-bar { display: flex; gap: 8px; align-items: center; }
+.mw-feat-list { display: grid; gap: 6px; max-height: 180px; overflow-y: auto; padding-right: 4px; }
+.mw-feat-item { display: grid; grid-template-columns: minmax(0, 1fr) 96px; align-items: center; gap: 8px; }
+.mw-feat-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--field-2-muted); }
+.mw-table-wrap { overflow-x: auto; }
+.mw-table { width: 100%; border-collapse: collapse; font-size: var(--step-small); }
+.mw-table th, .mw-table td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e6e9f0; }
+.mw-table th { color: var(--field-2-muted); font-weight: 500; }
 @media (max-width: 759px) { .sim { min-height: auto; padding-top: 62svh; padding-bottom: 40px; } .sim-card { position: relative; top: 0; width: 100%; } }
 
 /* ---------- footer ---------- */

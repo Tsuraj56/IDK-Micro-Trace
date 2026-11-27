@@ -18,19 +18,30 @@ uv sync --frozen --extra webapp
 uv run --frozen python -m micro_trace.webapp.export
 cd ../web
 
-# 2. site
+# 2. build and serve from the unified backend (recommended)
 npm install
-npm run dev                      # development server, http://localhost:5173 (proxies /api to port 8000)
 npm run build                    # production build into web/dist
-npm run preview                  # serves the production build, http://localhost:4173
+cd ../micro_trace
+uv run --frozen python -m uvicorn micro_trace.webapp.api:app --port 8000
+# Open http://127.0.0.1:8000/ (frontend) and http://127.0.0.1:8000/docs (API docs)
+
+# Optional frontend hot-reload dev mode (run API on 8000, then Vite on 5173):
+cd ../web && npm run dev         # development server, http://localhost:5173 (proxies /api to port 8000)
 ```
 
-Benchmark and judge the production build (`npm run build` then `npm run preview`), not `npm run dev`: dev mode is
+Benchmark and judge the production build (`npm run build`, served from `http://127.0.0.1:8000/` or `npm run preview`), not `npm run dev`: dev mode is
 unminified and React StrictMode double-renders.
 
-## API (live simulator)
+## API (live simulator & frozen ML models)
 
-The simulator calls `/api/simulate`. Start the API from `micro_trace/` (needs the export step above):
+The backend serves both `web/dist` and `/api/*` from `http://127.0.0.1:8000`:
+
+- `GET /api/health` — backend status, loaded models, and frontend serving flag
+- `GET /api/models`, `GET /api/models/{model_id}` — frozen `primary_ibd` model catalog (`Persistence`, `LAD_AR1`, `LAD_AR1_horizon`, `M1`, `M2`) and feature schemas
+- `POST /api/predict`, `POST /api/predict/compare` — live inference with `U0` conformal intervals and Platt flare probabilities (`fc_ge_250`, `rise_0.30`)
+- `GET /api/participants`, `GET /api/participants/{pid}`, `GET /api/slider-schema`, `POST /api/simulate` — cohort simulator endpoints (requires `export`)
+
+Start the server from `micro_trace/`:
 
 ```bash
 cd micro_trace

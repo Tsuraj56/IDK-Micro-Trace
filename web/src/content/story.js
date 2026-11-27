@@ -22,7 +22,7 @@ export const nav = [
   { id: "forecast", label: "Forecast" },
   { id: "discovery", label: "Markers" },
   { id: "safety", label: "Intervals" },
-  { id: "simulator", label: "Simulator" },
+  { id: "simulator", label: "Models" },
 ];
 
 export const banner = "Research use only, not for clinical decisions.";
@@ -30,7 +30,7 @@ export const banner = "Research use only, not for clinical decisions.";
 export const hero = {
   title: "MICRO-TRACE",
   line: "Does the gut microbiome forecast intestinal inflammation beyond today's fecal calprotectin? A leak-free look at the IBDMDB / HMP2 cohort.",
-  action: "Try the simulator",
+  action: "Run the ML models",
 };
 
 export const cohort = (d) => {

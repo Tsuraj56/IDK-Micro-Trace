@@ -1,0 +1,1369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MICRO-TRACE · Fusi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+:root{
+  --bg:#03050a;--ink:#f2f5f8;--muted:#aab5c3;--dim:#6f7b8c;--line:rgba(255,255,255,.13);--glass:rgba(9,14,24,.58);
+  --gold:#ffc24a;--teal:#37e0c0;--rose:#ff3d8b;--coral:#ff7a59;--violet:#a68bff;--cyan:#4cc9ff;--peri:#9fb4ff;--ivory:#fff3dc;
+  --serif:'Instrument Serif',Georgia,serif;--sans:'Space Grotesk',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);overflow:hidden;font-family:var(--sans);-webkit-font-smoothing:antialiased}
+canvas#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+#grade{position:fixed;inset:0;pointer-events:none;transition:background 1.4s,opacity 1.2s;
+  background:linear-gradient(90deg,rgba(3,5,10,.9) 0%,rgba(3,5,10,.72) 28%,rgba(3,5,10,.15) 52%,rgba(3,5,10,0) 64%)}
+#grade.center{background:radial-gradient(ellipse 62% 58% at 50% 46%,rgba(3,5,10,.7),rgba(3,5,10,.05) 78%)}
+
+/* ---------- slides ---------- */
+.slide{position:fixed;left:clamp(24px,5vw,96px);top:0;bottom:0;width:min(540px,40vw);display:flex;flex-direction:column;justify-content:center;
+  pointer-events:none;visibility:hidden;--base:450ms}
+.slide.on,.slide.out{visibility:visible}
+.slide.on{pointer-events:auto}
+.slide.mid{width:min(660px,47vw)}
+.slide.center{left:0;right:0;margin:0 auto;width:min(1120px,92vw);text-align:center;align-items:center}
+.r{opacity:0;transform:translate3d(0,22px,0);filter:blur(12px);
+  transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1.3s cubic-bezier(.16,.84,.24,1),filter 1s;
+  transition-delay:calc(var(--base) + var(--i,0)*115ms)}
+.slide.on .r{opacity:1;transform:none;filter:none}
+.slide.out .r{opacity:0;transform:translate3d(0,-14px,0);filter:blur(8px);transition-duration:.55s;transition-delay:calc(var(--i,0)*30ms)}
+.st{opacity:0;transform:translate3d(0,16px,0);filter:blur(8px);transition:opacity .8s,transform 1s cubic-bezier(.16,.84,.24,1),filter .8s;max-height:0;overflow:hidden}
+.st.shown{opacity:1;transform:none;filter:none;max-height:600px}
+.st.keep{max-height:none;overflow:visible}
+
+.kicker{font-family:var(--mono);font-size:clamp(11px,.82vw,14px);letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.kicker::before{content:"";width:28px;height:1px;background:currentColor;opacity:.7}
+.center .kicker{justify-content:center}
+.center .kicker::before{display:none}
+h1.title{font-family:var(--serif);font-weight:400;font-size:clamp(64px,10.5vw,190px);line-height:.9;letter-spacing:-.02em;
+  background:linear-gradient(180deg,#fff 20%,#ffd98a 70%,#ff9f6b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 60px rgba(255,194,74,.18)}
+h1.title span{opacity:.45}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(38px,4.3vw,78px);line-height:1;letter-spacing:-.01em;margin-bottom:20px}
+h2 em,h1 em,.big em{font-style:italic;color:var(--gold)}
+p{font-size:clamp(15px,1.16vw,21px);line-height:1.5;color:var(--muted);margin-bottom:14px}
+p b{color:var(--ink);font-weight:600}
+.lede{font-size:clamp(17px,1.5vw,27px);color:#d9e0ea;max-width:820px;margin:22px auto 10px}
+.tiny{font-family:var(--mono);font-size:clamp(10px,.72vw,13px);color:var(--dim);letter-spacing:.04em}
+.hint{margin-top:42px;font-family:var(--mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:var(--dim);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+.coral{color:var(--coral)!important}.gold{color:var(--gold)!important}.teal{color:var(--teal)!important}.rose{color:var(--rose)!important}.violet{color:var(--violet)!important}.cyan{color:var(--cyan)!important}
+.callout{border-left:2px solid var(--gold);padding:10px 0 10px 16px;color:#e9edf3;background:linear-gradient(90deg,rgba(255,194,74,.09),transparent)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 18px}
+.center .chips{justify-content:center}
+.chip{font-family:var(--mono);font-size:clamp(11px,.78vw,13px);padding:6px 12px;border-radius:99px;border:1px solid var(--line);background:var(--glass);color:#dfe6ee;display:inline-flex;align-items:center;gap:8px;backdrop-filter:blur(10px)}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 12px var(--c)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:8px}
+.stat{padding:14px 16px;border-radius:14px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(12px)}
+.stat .n{font-family:var(--serif);font-size:clamp(30px,2.7vw,48px);line-height:1;color:var(--ink)}
+.stat .l{font-size:clamp(12px,.84vw,14px);color:var(--muted);margin-top:6px;line-height:1.35}
+.stat.wide{grid-column:span 2}
+.list{list-style:none;display:grid;gap:12px;margin:6px 0 16px}
+.list li{display:grid;grid-template-columns:34px 1fr;gap:12px;align-items:start;font-size:clamp(14px,1.05vw,19px);line-height:1.45;color:var(--muted)}
+.list li b{color:var(--ink);font-weight:600}
+.list .ix{font-family:var(--mono);font-size:12px;color:var(--gold);border:1px solid rgba(255,194,74,.4);border-radius:8px;height:26px;display:grid;place-items:center;margin-top:2px}
+.fx{display:grid;gap:8px;margin:12px 0}
+.fx div{display:flex;justify-content:space-between;gap:16px;align-items:baseline;padding:10px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-size:clamp(13px,.98vw,17px);color:#e2e8f0}
+.fx code{font-family:var(--mono);font-size:.86em;color:var(--muted);white-space:nowrap}
+.hits{display:grid;gap:8px;margin:10px 0 12px}
+.hit{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-size:clamp(13px,.95vw,16px)}
+.hit .tag{font-family:var(--mono);font-size:11px;padding:3px 0;border-radius:6px;text-align:center;font-weight:500}
+.hit .tag.cd{background:rgba(166,139,255,.18);color:var(--violet)}
+.hit .tag.uc{background:rgba(76,201,255,.18);color:var(--cyan)}
+.hit i{color:var(--ink)}
+.hit code{font-family:var(--mono);font-size:12px;color:var(--muted);white-space:nowrap}
+.hit.star{border-color:rgba(255,194,74,.6);background:linear-gradient(90deg,rgba(255,194,74,.16),var(--glass));box-shadow:0 0 30px rgba(255,194,74,.15)}
+
+/* cards */
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px;text-align:left;width:100%}
+.card{padding:22px 22px 24px;border-radius:18px;border:1px solid var(--line);background:var(--glass);backdrop-filter:blur(14px);position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(var(--c),transparent 65%);opacity:.22}
+.card .k{font-family:var(--mono);font-size:12px;letter-spacing:.18em;color:var(--c);margin-bottom:12px}
+.card h3{font-family:var(--serif);font-weight:400;font-size:clamp(24px,2.1vw,38px);line-height:1.05;margin-bottom:10px}
+.card p{font-size:clamp(13px,.98vw,17px);margin:0}
+.cards2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.cards2 .card{padding:16px 18px}
+.cards2 .card h3{font-size:clamp(19px,1.55vw,28px)}
+.cards2 .card .k{margin-bottom:8px}
+
+/* bars */
+.bars{display:grid;gap:9px;margin:14px 0 16px}
+.bar{display:grid;grid-template-columns:minmax(140px,1.15fr) 2fr 62px;align-items:center;gap:12px;font-size:clamp(12px,.92vw,16px);color:#dde4ec}
+.bar small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.bar .tr{display:block;height:12px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.bar .fill{display:block;height:100%;width:0;border-radius:99px;background:var(--c,var(--peri));box-shadow:0 0 16px var(--c);transition:width 1.5s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--base) + 300ms + var(--i,0)*120ms)}
+.slide.on .bar .fill{width:var(--w)}
+.bar .v{font-family:var(--mono);font-size:13px;text-align:right}
+.bar.hero{color:var(--gold)}
+.bar.hero .v{color:var(--gold)}
+.axisnote{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+
+/* columns (C3) */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;height:clamp(190px,26vh,290px);position:relative;margin:18px 0 10px;padding-top:6px}
+.grp .pair{position:relative}
+.pair .tgt{position:absolute;left:-12px;right:-12px;bottom:90%;border-top:1.5px dashed rgba(255,243,220,.55);z-index:1}
+.pair .tgt span{position:absolute;right:0;top:-20px;font-family:var(--mono);font-size:11px;color:var(--ivory)}
+.grp{display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.grp .pair{display:flex;gap:10px;align-items:flex-end;height:92%}
+.col{flex:1;position:relative;height:100%;display:flex;align-items:flex-end}
+.col .b{width:100%;height:0;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 30%,transparent));box-shadow:0 0 22px color-mix(in srgb,var(--c) 45%,transparent);transition:height 1.5s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--base) + 300ms + var(--i,0)*140ms)}
+.slide.on .col .b{height:var(--h)}
+.slide.on .col.st:not(.shown) .b{height:0;transition-delay:0s}
+.col.st{max-height:none;overflow:visible;filter:none;transform:none}
+.col.st.shown .b{transition-delay:.15s}
+.col .val{position:absolute;left:0;right:0;bottom:calc(var(--h) + 6px);text-align:center;font-family:var(--mono);font-size:13px;opacity:0;transition:opacity .8s 1.2s}
+.slide.on .col .val{opacity:1}
+.slide.on .col.st:not(.shown) .val{opacity:0;transition-delay:0s}
+.grp .gl{font-size:clamp(12px,.9vw,15px);color:#dfe6ee;text-align:center;height:28px;line-height:1.1}
+.grp .gl small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:4px}
+.legend span{display:inline-flex;gap:8px;align-items:center}
+
+/* scoreboard */
+.score{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px;width:100%}
+.tile{padding:24px 22px;border-radius:20px;border:1px solid var(--line);background:rgba(8,12,20,.66);backdrop-filter:blur(16px);text-align:left}
+.tile .k{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.tile .from{font-family:var(--mono);font-size:14px;color:var(--dim);margin-top:16px}
+.tile .from s{color:var(--dim)}
+.tile .to{font-family:var(--serif);font-size:clamp(52px,5.4vw,100px);line-height:.95;color:var(--gold);margin-top:2px;text-shadow:0 0 40px rgba(255,194,74,.35)}
+.tile .sub{font-size:clamp(13px,.95vw,16px);color:var(--muted);margin-top:10px;line-height:1.4}
+.tile .sub b{color:var(--teal)}
+
+/* abstain table */
+.abs{display:grid;gap:8px;margin:12px 0}
+.abs button{all:unset;cursor:pointer;display:grid;grid-template-columns:70px 1fr 1fr 1fr;gap:10px;align-items:center;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--glass);font-size:clamp(13px,.95vw,16px);color:var(--muted);transition:all .5s}
+.abs button b{font-family:var(--serif);font-size:1.6em;color:var(--ink);font-weight:400}
+.abs button span{font-family:var(--mono);font-size:.9em}
+.abs button small{display:block;font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase}
+.abs button.cur{border-color:rgba(55,224,192,.65);background:linear-gradient(90deg,rgba(55,224,192,.16),var(--glass));color:#e8fffa;box-shadow:0 0 30px rgba(55,224,192,.14)}
+.abs .hdr{display:grid;grid-template-columns:70px 1fr 1fr 1fr;gap:10px;padding:0 16px;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+
+/* closing */
+.big{font-family:var(--serif);font-size:clamp(34px,3.9vw,72px);line-height:1.12}
+.big div{margin:4px 0}
+.thanks{margin-top:34px;font-family:var(--mono);letter-spacing:.3em;text-transform:uppercase;color:var(--gold);font-size:clamp(13px,1vw,17px)}
+
+/* ---------- speech bubble ---------- */
+#say{position:fixed;left:0;top:0;max-width:min(320px,26vw);padding:12px 16px 13px;border-radius:18px;background:rgba(255,247,232,.96);color:#1d150a;
+  font-size:clamp(13px,1vw,17px);line-height:1.35;font-weight:500;box-shadow:0 10px 40px rgba(0,0,0,.45),0 0 40px rgba(255,194,74,.25);
+  opacity:0;transition:opacity .45s;pointer-events:none;will-change:transform;z-index:5}
+#say.on{opacity:1}
+#say .who{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.22em;color:#b7791f;margin-bottom:3px;font-weight:500}
+#say::after{content:"";position:absolute;left:var(--tail,50%);bottom:-9px;width:18px;height:18px;background:inherit;transform:translateX(-50%) rotate(45deg);border-radius:3px}
+#say.below::after{bottom:auto;top:-9px}
+#say .txt{display:block;transition:opacity .25s}
+
+/* ---------- 3D labels ---------- */
+#labels{position:fixed;inset:0;pointer-events:none;z-index:3}
+.lab{position:absolute;left:0;top:0;font-family:var(--mono);font-size:clamp(10px,.74vw,13px);padding:5px 10px;border-radius:99px;background:rgba(4,7,13,.66);border:1px solid var(--line);
+  color:#e7edf4;white-space:nowrap;opacity:0;transition:opacity .7s;backdrop-filter:blur(6px)}
+.lab.on{opacity:1}
+.lab.g{color:var(--gold);border-color:rgba(255,194,74,.45)}
+.lab.t{color:var(--teal);border-color:rgba(55,224,192,.4)}
+.lab.m{color:#ff7fb3;border-color:rgba(255,61,139,.45)}
+.lab.v{color:var(--violet);border-color:rgba(166,139,255,.5)}
+.lab.c{color:var(--cyan);border-color:rgba(76,201,255,.5)}
+.lab.o{color:var(--coral);border-color:rgba(255,122,89,.5)}
+.lab.big{font-size:clamp(12px,.95vw,16px);padding:7px 14px}
+
+/* ---------- chapter card ---------- */
+#chap{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:6;opacity:0}
+#chap .in{text-align:center}
+#chap .num{font-family:var(--mono);font-size:13px;letter-spacing:.5em;color:var(--gold)}
+#chap .nm{font-family:var(--serif);font-size:clamp(44px,6vw,110px);line-height:1;margin-top:10px}
+#chap .ln{height:1px;width:0;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:18px auto 0}
+#chap.show{animation:chap 1.9s cubic-bezier(.2,.7,.2,1) forwards}
+#chap.show .ln{animation:ln 1.9s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes chap{0%{opacity:0;filter:blur(16px);transform:scale(1.06)}22%{opacity:1;filter:none;transform:none}72%{opacity:1;filter:none}100%{opacity:0;filter:blur(10px);transform:scale(.97)}}
+@keyframes ln{0%{width:0}40%{width:min(420px,50vw)}100%{width:min(420px,50vw)}}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;left:0;right:0;bottom:0;height:46px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(24px,5vw,96px);
+  font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);z-index:4;transition:opacity .6s}
+#hud .brand b{color:var(--gold);font-weight:500}
+#prog{position:absolute;left:0;bottom:0;height:2px;background:linear-gradient(90deg,var(--teal),var(--gold));box-shadow:0 0 12px var(--gold);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+body.nohud #hud{opacity:0}
+#black{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s;z-index:20}
+body.black #black{opacity:1}
+#notes{position:fixed;left:16px;right:16px;bottom:56px;max-height:38vh;overflow:auto;padding:18px 22px;border-radius:14px;background:rgba(5,8,14,.94);border:1px solid var(--line);
+  font-size:16px;line-height:1.55;color:#dfe6ee;z-index:15;display:none}
+#notes .t{font-family:var(--mono);font-size:12px;color:var(--gold);margin-bottom:8px;letter-spacing:.14em}
+body.shownotes #notes{display:block}
+#veil{position:fixed;inset:0;background:var(--bg);z-index:30;transition:opacity 1.6s;pointer-events:none}
+body.ready #veil{opacity:0}
+body.notrans *{transition:none!important;animation:none!important}
+
+@media (max-width:820px){
+  .slide,.slide.mid{left:16px;right:16px;width:auto;justify-content:flex-start;padding-top:8vh}
+  .cards3,.score{grid-template-columns:1fr}
+  #grade{background:linear-gradient(180deg,rgba(3,5,10,.92) 0%,rgba(3,5,10,.7) 55%,rgba(3,5,10,.1) 100%)}
+  #say{max-width:70vw}
+}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="grade"></div>
+<div id="labels"></div>
+
+<!-- 0 · TITLE -->
+<section class="slide center" data-ch="0|Prologue" style="justify-content:flex-start;padding-top:15vh"
+  data-say="Hi! I’m Fusi. I live in your gut — let me show you around."
+  data-notes="Let the camera glide in and the microbes settle before speaking. One-line pitch: we read the gut microbiome over time to forecast inflammation in inflammatory bowel disease (IBD), find which microbes matter, and built an AI that knows when to say it is not sure. Introduce the guide: this is Fusi, a real gut bacterium. Fusi will narrate the whole talk. Everything you will see comes from our development partition (5-fold, participant-grouped cross-validation); 63/63 automated tests pass.">
+  <div class="kicker r" style="--i:0">HMP2 · IBDMDB · 131 participants · 1,595 stool metagenomes</div>
+  <h1 class="title r" style="--i:1">MICRO<span>-</span>TRACE</h1>
+  <p class="lede r" style="--i:2">A weather forecast for the gut, from an AI that knows when <em>not</em> to trust itself.</p>
+  <p class="tiny r" style="--i:3">Microbiome-Informed Temporal and Reliable Analysis for Calprotectin Estimation</p>
+  <div class="hint r" style="--i:6">Press → to begin</div>
+</section>
+
+<!-- 1 · MEET FUSI -->
+<section class="slide" data-ch="0|Prologue"
+  data-say="Fusus = spindle. Catena = chain. That’s me!"
+  data-notes="Meet our main character. Fusicatenibacter saccharivorans is a real, common human gut bacterium from the Lachnospiraceae family. Its name describes it: fusus means spindle, catena means chain, saccharivorans means sugar-eating. It is a strict anaerobe that ferments sugars. Plant the hook: in most of our analyses Fusi was invisible. In chapter 3 we find out why, and it turns out to be one of our key findings.">
+  <div class="kicker r" style="--i:0">Our guide</div>
+  <h2 class="r" style="--i:1">Meet <em>Fusi</em>.</h2>
+  <p class="r" style="--i:2"><b><i>Fusicatenibacter saccharivorans</i></b> is a real gut bacterium. It is spindle-shaped, grows in short chains and ferments the sugars in our food.</p>
+  <div class="chips r" style="--i:3"><span class="chip"><span class="dot" style="--c:var(--gold)"></span>Lachnospiraceae</span><span class="chip">Strict anaerobe</span><span class="chip">Sugar fermenter</span></div>
+  <p class="callout r" style="--i:4">Remember Fusi. In most of our data Fusi was <b>invisible</b>, until Chapter 3.</p>
+</section>
+
+<!-- 2 · ECOSYSTEM -->
+<section class="slide" data-ch="1|Fusi’s world"
+  data-say="Most days, my neighbours and I keep the peace."
+  data-notes="This is the ecosystem our data comes from. Hundreds of species share the colon. Protective fermenters (teal) turn fibre into short-chain fatty acids that calm the gut lining. Opportunistic pathobionts (magenta) are present but kept small. Everyone else is shown in soft blue. Keep it short.">
+  <div class="kicker r" style="--i:0">Chapter 1 · Fusi’s world</div>
+  <h2 class="r" style="--i:1">A city of <em>trillions</em>.</h2>
+  <p class="r" style="--i:2">Hundreds of species share the colon. Fermenters turn fibre into calming short-chain fatty acids, while opportunistic <b>pathobionts</b> wait for their chance.</p>
+  <div class="chips r" style="--i:3">
+    <span class="chip"><span class="dot" style="--c:var(--teal)"></span>Protective fermenters</span>
+    <span class="chip"><span class="dot" style="--c:var(--rose)"></span>Pathobionts</span>
+    <span class="chip"><span class="dot" style="--c:var(--peri)"></span>Everyone else</span>
+  </div>
+</section>
+
+<!-- 3 · STORM -->
+<section class="slide" data-ch="1|Fusi’s world"
+  data-say="Uh-oh. It’s getting stormy in here…"
+  data-notes="This is dysbiosis. In inflammatory bowel disease (Crohn’s disease and ulcerative colitis) the gut wall becomes inflamed. Protective fermenters thin out and pathobionts bloom. Immune cells release calprotectin (the coral crystals). It is measured in stool as fecal calprotectin (FC), our inflammation signal. In our data FC ranged from 3.45 to 493.7, so we model log10(FC + 1) to keep extreme spikes from breaking the maths.">
+  <div class="kicker r" style="--i:0">Inflammatory bowel disease</div>
+  <h2 class="r" style="--i:1">Then the <em>storm</em> hits.</h2>
+  <p class="r" style="--i:2">In Crohn’s disease (<b>CD</b>) and ulcerative colitis (<b>UC</b>) the gut wall becomes inflamed. Protective microbes thin out, pathobionts bloom, and immune cells release <b class="coral">calprotectin</b>, an alarm protein we can measure in stool.</p>
+  <div class="stats r" style="--i:3">
+    <div class="stat"><div class="n coral">3.45 → 493.7</div><div class="l">fecal calprotectin (FC) range in our cohort</div></div>
+    <div class="stat"><div class="n">log₁₀(FC+1)</div><div class="l">compressed scale, so spikes don’t break the maths</div></div>
+  </div>
+</section>
+
+<!-- 4 · THREE QUESTIONS -->
+<section class="slide center" data-ch="1|Fusi’s world"
+  data-say="Three questions. Let’s go find the answers!"
+  data-notes="Our three questions map to the three parts of the project. C1 forecasts next-visit calprotectin. C2 finds which bacteria and pathways move with calprotectin, today and at the next visit. C3 puts an honest 90% range around each prediction and abstains when unsure. C4, diet decision support, is on the roadmap at the end.">
+  <div class="kicker r" style="--i:0">Our mission</div>
+  <h2 class="r" style="--i:1">Three <em>questions</em>.</h2>
+  <div class="cards3">
+    <div class="card r" style="--i:2;--c:var(--gold)"><div class="k">C1 · FORECAST</div><h3>Will it storm next visit?</h3><p>Can gut bacteria help predict <b>next visit’s</b> inflammation?</p></div>
+    <div class="card r" style="--i:3;--c:var(--teal)"><div class="k">C2 · DISCOVER</div><h3>Who matters?</h3><p>Which bacteria and pathways move with inflammation, today and next visit?</p></div>
+    <div class="card r" style="--i:4;--c:var(--cyan)"><div class="k">C3 · TRUST</div><h3>Can we trust it?</h3><p>Can the AI give a reliable 90% range and say <b>“I’m not sure”</b>?</p></div>
+  </div>
+</section>
+
+<!-- 5 · DATA -->
+<section class="slide" data-ch="2|The evidence"
+  data-say="Every bead is a snapshot of my neighbourhood."
+  data-notes="Every strand of light is one participant, and every bead is one stool collection over time. Warm beads also have a calprotectin measurement. 131 participants, 1,595 unique metagenomes after removing 43 duplicate lab runs, 636 visits with FC. From these we built 502 same-day pairs for C2-today and 444 next-visit pairs for C1 and C2-future.">
+  <div class="kicker r" style="--i:0">Chapter 2 · The evidence</div>
+  <h2 class="r" style="--i:1"><em>131</em> lives. 1,595 snapshots.</h2>
+  <p class="r" style="--i:2">Each strand is one participant and each bead is one stool sample over time. <b class="gold">Warm beads</b> also have a calprotectin measurement.</p>
+  <div class="stats r" style="--i:3">
+    <div class="stat"><div class="n"><span data-count="1595" data-dec="0">0</span></div><div class="l">unique metagenomes (43 duplicate runs removed)</div></div>
+    <div class="stat"><div class="n gold"><span data-count="636" data-dec="0">0</span></div><div class="l">visits with calprotectin</div></div>
+    <div class="stat"><div class="n"><span data-count="502" data-dec="0">0</span></div><div class="l">same-day pairs · C2 today</div></div>
+    <div class="stat"><div class="n"><span data-count="444" data-dec="0">0</span></div><div class="l">next-visit pairs · C1 &amp; C2 future</div></div>
+  </div>
+</section>
+
+<!-- 6 · SPLIT -->
+<section class="slide" data-ch="2|The evidence"
+  data-say="Even I don’t know what’s in the vault."
+  data-notes="Zero leakage. We split by participant, never by visit, so no person is ever in training and testing at the same time. 75 development participants (34 CD, 22 UC, 19 non-IBD; 371 consecutive pairs) rotate through 5 rounds of 15. Watch the gold ring move from round to round. 18 participants (74 pairs) are sealed in the vault until the final exam. Every filter, CLR transform and imputation is fitted inside each training round. 1,671 wider-gap pairs are used only inside training as extra practice.">
+  <div class="kicker r" style="--i:0">Zero cheating</div>
+  <h2 class="r" style="--i:1">No peeking. <em>Ever.</em></h2>
+  <p class="r" style="--i:2">We split by <b>person</b>, never by visit, so no one is in training and testing at the same time.</p>
+  <ul class="list">
+    <li class="r" style="--i:3"><span class="ix">75</span><span><b>Development participants</b> (34 CD · 22 UC · 19 non-IBD · 371 pairs) rotate through <b>5 rounds of 15</b>.</span></li>
+    <li class="r" style="--i:4"><span class="ix">18</span><span><b>Sealed in a vault</b> (74 pairs) for one final exam.</span></li>
+    <li class="r" style="--i:5"><span class="ix">✓</span><span>Every filter, CLR transform and imputation is fitted <b>inside</b> each training round.</span></li>
+  </ul>
+</section>
+
+<!-- 7 · GUILDS -->
+<section class="slide" data-ch="2|The evidence"
+  data-say="A crowd is noisy. Teams are easier to read."
+  data-notes="Raw microbiome data has hundreds of noisy, correlated features. Inside each training round we kept 120 prevalent species and 361 pathways, applied a CLR transform so percentages don’t create fake correlations, and summarised them into 7 biological guilds: butyrate producers (19 species), pathobionts (53 species), and five functional guilds (butyrate fermentation, sulfur/H2S, oxidative stress, mucus breakdown, E. coli-like LPS), plus the good-to-bad ratio. Two all-zero samples were repaired; missing symptom scores were median-filled with a was-missing flag.">
+  <div class="kicker r" style="--i:0">Clean microbiome math</div>
+  <h2 class="r" style="--i:1">A noisy crowd → <em>7 teams</em>.</h2>
+  <p class="r" style="--i:2">We kept <b>120</b> common species and <b>361</b> pathways, applied a CLR transform, and grouped them into 7 biological <b>guilds</b> plus a good-to-bad ratio.</p>
+  <div class="chips r" style="--i:3">
+    <span class="chip"><span class="dot" style="--c:#37e0c0"></span>Butyrate producers · 19</span>
+    <span class="chip"><span class="dot" style="--c:#ff3d8b"></span>Pathobionts · 53</span>
+    <span class="chip"><span class="dot" style="--c:#ffb648"></span>Butyrate fermentation</span>
+    <span class="chip"><span class="dot" style="--c:#c6f25a"></span>Sulfur / H₂S</span>
+    <span class="chip"><span class="dot" style="--c:#ff7a59"></span>Oxidative stress</span>
+    <span class="chip"><span class="dot" style="--c:#a68bff"></span>Mucus breakdown</span>
+    <span class="chip"><span class="dot" style="--c:#4cc9ff"></span>E. coli-like LPS</span>
+  </div>
+</section>
+
+<!-- 8 · C2 TODAY -->
+<section class="slide" data-ch="3|Who matters? · C2"
+  data-say="When the troublemakers grow, the alarm gets louder."
+  data-notes="C2, today’s inflammation. Longitudinal mixed-effects models handle repeated visits per person; we control false discoveries with BH-FDR. 2 guilds, 4 species and 20 pathways pass FDR < 0.05. In 3D, watch the seesaw: as the pathobiont team swells, the calprotectin gauge rises; as the good team grows, it falls. More pathobionts means higher calprotectin (beta +0.084, FDR 0.0017); a higher good-to-bad ratio means lower calprotectin (beta −0.075, FDR 0.0067). Individual culprits: Veillonella dispar, and pathways for nitrate reduction and ketogluconate/stress metabolism. These are signs of microbes surviving in an inflamed gut.">
+  <div class="kicker r" style="--i:0">Chapter 3 · C2 · Today’s inflammation</div>
+  <h2 class="r" style="--i:1">The balance <em>tips</em>.</h2>
+  <p class="r" style="--i:2">Mixed-effects models (repeat visits per person) with strict false-discovery control: <b>2 teams · 4 species · 20 pathways</b> pass FDR &lt; 0.05.</p>
+  <div class="fx r" style="--i:3">
+    <div><span><b class="rose">More pathobionts</b> → higher FC</span><code>β +0.084 · FDR 0.0017</code></div>
+    <div><span><b class="teal">Higher good-to-bad ratio</b> → lower FC</span><code>β −0.075 · FDR 0.0067</code></div>
+  </div>
+  <p class="r" style="--i:4">Culprits: <b><i>Veillonella dispar</i></b> plus <b>nitrate-reduction</b> and <b>ketogluconate / stress</b> pathways, which are signs of microbes thriving in an inflamed gut.</p>
+</section>
+
+<!-- 9 · C2 FUTURE (twist) -->
+<section class="slide" data-ch="3|Who matters? · C2" data-steps="1"
+  data-say="Can anyone see me? …Anyone?"
+  data-say-1="There I am! In colitis, more of me means a calmer next visit."
+  data-notes="C2, next visit, and the twist of our story. Step 1: pooling everyone, zero individual species pass FDR < 0.10. Only steady clues remain, like Blautia obeum (5/5 folds) and COLANSYN-PWY (4/5). Fusi is grey and lost in the crowd. Press → for step 2: split Crohn’s from colitis and clear predictors appear. Crohn’s: Barnesiella intestinihominis predicts LOWER future FC (FDR 0.0006, 5/5 folds, all methods); Dialister invisus predicts HIGHER (FDR 0.0092). Colitis: Fusicatenibacter saccharivorans, our Fusi, predicts LOWER future FC (FDR 0.0053, 5/5 folds, all methods). The two diseases had zero overlapping top bacteria and slightly opposite effects (r = −0.117), so pooling cancelled the signals out. Non-IBD controls: 24 features passed, but with only 19 people including one outlier (E5002), treat them with caution.">
+  <div class="kicker r" style="--i:0">C2 · Next visit’s inflammation</div>
+  <h2 class="r" style="--i:1">The <em>hidden</em> signal.</h2>
+  <p class="r" style="--i:2">With all patients pooled, <b>zero</b> individual bacteria passed FDR &lt; 0.10. Only steady clues remained: <i>Blautia obeum</i> (5/5 folds) and COLANSYN-PWY (4/5).</p>
+  <div class="st keep" data-step="1">
+    <p style="margin-bottom:6px"><b>Then we split Crohn’s from colitis:</b></p>
+    <div class="hits">
+      <div class="hit"><span class="tag cd">CD</span><span><i>Barnesiella intestinihominis</i> → <b class="teal">lower</b> future FC</span><code>FDR 0.0006 · 5/5</code></div>
+      <div class="hit"><span class="tag cd">CD</span><span><i>Dialister invisus</i> → <b class="rose">higher</b> future FC</span><code>FDR 0.0092</code></div>
+      <div class="hit star"><span class="tag uc">UC</span><span><i>Fusicatenibacter</i> (<b class="gold">Fusi!</b>) → <b class="teal">lower</b> future FC</span><code>FDR 0.0053 · 5/5</code></div>
+    </div>
+    <p>No overlap between the two diseases’ top bacteria, and slightly opposite effects (<b>r = −0.117</b>). Mixed together, they <b>cancelled out</b>.</p>
+  </div>
+</section>
+
+<!-- 10 · CROSS-OMIC -->
+<section class="slide" data-ch="3|Who matters? · C2"
+  data-say="Lots of conversations. No single secret handshake."
+  data-notes="Cross-omic attention links bacteria to pathways to calprotectin. Anchored on clinical history, it predicts future calprotectin decently (R2 = +0.4657, positive in 5/5 folds). But specific bacterium–pathway pairs did not repeat: 0 pairs were stable in 4 of 5 folds. We report that honestly. The attention spreads broadly; it is not one fixed mechanism. In 3D the threads keep rewiring and never settle.">
+  <div class="kicker r" style="--i:0">C2 · Cross-omic attention</div>
+  <h2 class="r" style="--i:1">Bacteria ↔ pathways ↔ <em>inflammation</em>.</h2>
+  <div class="stats r" style="--i:2">
+    <div class="stat"><div class="n teal">+<span data-count="0.4657" data-dec="4">0</span></div><div class="l">R² for future FC, positive in 5/5 folds</div></div>
+    <div class="stat"><div class="n rose">0</div><div class="l">bacterium–pathway pairs stable in 4/5 folds</div></div>
+  </div>
+  <p class="r" style="--i:3;margin-top:14px">Anchored on clinical history, the network forecasts well, but its attention <b>spreads broadly</b> instead of locking onto one fixed pair. We report that honestly.</p>
+</section>
+
+<!-- 11 · C1 MODEL -->
+<section class="slide" data-ch="4|The forecast · C1"
+  data-say="It remembers my whole history, not just today."
+  data-notes="C1, our model MicroTrace-Attn. Think of it as a doctor reviewing a patient’s chart. It reads up to 25 past visits, 15 numbers each (calprotectin, symptom scores, diversity, guild scores, missing-data flags), with the exact number of days between visits, because real patients don’t come in on a fixed schedule. It adds today’s snapshot (FC, days until the next visit, age, diagnosis) plus 29 to 648 features depending on the test. The light pulses in 3D are attention flowing from past visits into the forecast. Crucially, it has a safety anchor: it starts from today’s FC and predicts only a nudge up or down, so it can never collapse to a terrible guess. The patient in 3D is illustrative.">
+  <div class="kicker r" style="--i:0">Chapter 4 · C1 · The forecast</div>
+  <h2 class="r" style="--i:1"><em>MicroTrace-Attn</em> reads a chart like a doctor.</h2>
+  <ul class="list">
+    <li class="r" style="--i:2"><span class="ix">01</span><span><b>Past diary:</b> up to 25 past visits × 15 numbers each</span></li>
+    <li class="r" style="--i:3"><span class="ix">02</span><span><b>Time gaps:</b> the exact days between visits</span></li>
+    <li class="r" style="--i:4"><span class="ix">03</span><span><b>Today’s snapshot:</b> FC, days to next visit, age, diagnosis</span></li>
+    <li class="r" style="--i:5"><span class="ix">04</span><span><b>Full features:</b> from 29 clinical up to 648 microbiome</span></li>
+  </ul>
+  <p class="callout r" style="--i:6"><b>Safety anchor:</b> it starts from today’s FC and predicts only a <b>nudge</b> up or down.</p>
+  <p class="tiny r" style="--i:7">3D: illustrative patient · light pulses = attention flowing into the forecast</p>
+</section>
+
+<!-- 12 · FIRST TESTS -->
+<section class="slide mid" data-ch="4|The forecast · C1"
+  data-say="Turns out I need context, too."
+  data-notes="First tests. Microbiome alone (B3, B4), hiding today’s FC, scores near zero (R2 0.006–0.036; error 0.467–0.477, barely better than guessing the average, 0.497). Copying today’s score (M0 persistence) gets an MAE of 0.2669–0.2687, which is hard to beat. Standard models did worse: ElasticNet 0.3116, Random Forest 0.3230, HistGradientBoosting 0.3359. Only MicroTrace-Attn beat it, at 0.2616.">
+  <div class="kicker r" style="--i:0">C1 · Reality check</div>
+  <h2 class="r" style="--i:1">Copying today is <em>hard to beat</em>.</h2>
+  <div class="axisnote r" style="--i:2">Average error (MAE) · lower is better</div>
+  <div class="bars r" style="--i:2">
+    <div class="bar" style="--i:0;--w:99.4%;--c:#7d8796"><span>Guess the average</span><span class="tr"><span class="fill"></span></span><span class="v">0.497</span></div>
+    <div class="bar" style="--i:1;--w:94.4%;--c:var(--rose)"><span>Microbiome only<small>R² 0.006–0.036</small></span><span class="tr"><span class="fill"></span></span><span class="v">~0.47</span></div>
+    <div class="bar" style="--i:2;--w:67.2%;--c:var(--peri)"><span>HistGradientBoosting</span><span class="tr"><span class="fill"></span></span><span class="v">0.3359</span></div>
+    <div class="bar" style="--i:3;--w:64.6%;--c:var(--peri)"><span>Random Forest</span><span class="tr"><span class="fill"></span></span><span class="v">0.3230</span></div>
+    <div class="bar" style="--i:4;--w:62.3%;--c:var(--peri)"><span>ElasticNet</span><span class="tr"><span class="fill"></span></span><span class="v">0.3116</span></div>
+    <div class="bar" style="--i:5;--w:53.4%;--c:var(--ivory)"><span>Copy today (M0)</span><span class="tr"><span class="fill"></span></span><span class="v">0.2669</span></div>
+    <div class="bar hero" style="--i:6;--w:52.3%;--c:var(--gold)"><span>★ MicroTrace-Attn</span><span class="tr"><span class="fill"></span></span><span class="v">0.2616</span></div>
+  </div>
+  <p class="callout r" style="--i:4">Microbes alone can’t forecast. You <b>must start from today’s inflammation</b>.</p>
+</section>
+
+<!-- 13 · BREAKTHROUGHS -->
+<section class="slide mid" data-ch="4|The forecast · C1" data-steps="3"
+  data-say="Predict the nudge, not the number."
+  data-say-2="Teams beat a noisy crowd. I like that!"
+  data-notes="Four breakthroughs, revealed one by one with →. (1) Predict the change, not the raw number: ElasticNetCV error fell from 0.3204 to 0.2729 and R2 rose to 0.47. In 3D, the coral arrow is the change being predicted. (2) 70 guild features instead of 648 raw ones gave the highest single-model R2 (0.4801) and lowest RMSE (0.3821). (3) OOFStack blends MicroTrace-Attn (steady, low average error) with ElasticNetCV (great at catching big swings). (4) Pre-training on all 1,671 wider-gap pairs helped the model rank patients from healthiest to sickest (Spearman 0.6922).">
+  <div class="kicker r" style="--i:0">C1 · Four breakthroughs</div>
+  <h2 class="r" style="--i:1">What moved the <em>needle</em>.</h2>
+  <div class="cards2">
+    <div class="card r" style="--i:2;--c:var(--coral)"><div class="k">01 · PREDICT THE CHANGE</div><h3>Δy, not the raw number</h3><p>ElasticNetCV error <b>0.3204 → 0.2729</b>; R² up to <b>0.47</b></p></div>
+    <div class="card st keep" data-step="1" style="--c:var(--teal)"><div class="k">02 · 70 GUILD FEATURES</div><h3>Teams beat 648 raw</h3><p>Best single-model R² <b>0.4801</b>, RMSE <b>0.3821</b></p></div>
+    <div class="card st keep" data-step="2" style="--c:var(--gold)"><div class="k">03 · BLEND (OOFSTACK)</div><h3>Steady + swing-catcher</h3><p>MicroTrace-Attn (low error) + ElasticNetCV (big swings)</p></div>
+    <div class="card st keep" data-step="3" style="--c:var(--violet)"><div class="k">04 · EXTRA PRACTICE</div><h3>1,671 visit pairs</h3><p>Pre-training sharpened ranking: Spearman <b>0.6922</b></p></div>
+  </div>
+</section>
+
+<!-- 14 · SCOREBOARD -->
+<section class="slide center" data-ch="4|The forecast · C1"
+  data-say="Not perfect, but it sees the swings coming."
+  data-notes="Final C1 scoreboard against copying today’s score. The compact blend with just 70 features explains 0.4307 of the swings versus 0.3721 (about +16%); the best single linear model reaches 0.4801 (about +29%). It gets the up/down direction right 62.34% of the time versus 0% for persistence, which always guesses no change. Average error only drops about 2.4% (0.2669 to 0.2604) because stool calprotectin has natural day-to-day lab noise, and stress, infections and diet happen between visits. The real win is swings, direction, and 70 guild features beating 648 raw ones.">
+  <div class="kicker r" style="--i:0">C1 · Final scoreboard vs “copy today”</div>
+  <h2 class="r" style="--i:1">It sees the <em>swings</em> coming.</h2>
+  <div class="score">
+    <div class="tile r" style="--i:2"><div class="k">Swings explained · R²</div><div class="from"><s>0.3721</s> copy today</div><div class="to"><span data-count="0.4307" data-dec="4">0</span></div><div class="sub"><b>+16%</b> with 70 features · best single model <b>0.4801 (+29%)</b></div></div>
+    <div class="tile r" style="--i:3"><div class="k">Up / down direction</div><div class="from"><s>0%</s> copy today</div><div class="to"><span data-count="62.34" data-dec="2">0</span>%</div><div class="sub">copy-today always guesses “no change”</div></div>
+    <div class="tile r" style="--i:4"><div class="k">Features needed</div><div class="from"><s>648</s> raw features</div><div class="to"><span data-count="70" data-dec="0">0</span></div><div class="sub">clean guild features <b>beat</b> the noisy crowd</div></div>
+  </div>
+  <p class="r" style="--i:5;margin-top:22px;max-width:880px">Average error <b>0.2669 → 0.2604</b> (≈2.4%): stool tests carry day-to-day lab noise, and life happens between visits.</p>
+</section>
+
+<!-- 15 · C3 COVERAGE -->
+<section class="slide mid" data-ch="5|Trust · C3" data-steps="1"
+  data-say="The usual forecaster missed most of the storm."
+  data-say-1="An honest forecaster widens the cone in a storm."
+  data-notes="C3, trust. We are back in an active flare. Both methods promise a 90% range. Step 1: standard quantile regression (U1) covers only 69.8% overall and just 37.7% during active flares (FC ≥ 250); in 3D its narrow red band misses the true flare value. Press →: our locally-weighted cross-conformal method (U2, 5-fold participant-grouped CV+) covers 90.6% overall, 88.5% in active flares and 93.8% in Crohn’s disease. It does that by widening its range for unstable patients (1.379 in flares vs 1.273 in remission).">
+  <div class="kicker r" style="--i:0">Chapter 5 · C3 · Trust</div>
+  <h2 class="r" style="--i:1">A 90% promise, <em>kept in the storm</em>.</h2>
+  <div class="legend r" style="--i:2"><span><span class="dot" style="--c:var(--rose)"></span>U1 · off-the-shelf quantile regression</span><span class="st keep" data-step="1" style="max-height:none"><span class="dot" style="--c:var(--teal)"></span>&nbsp;U2 · our locally-weighted conformal (CV+)</span></div>
+  <div class="cols r" style="--i:3">
+    <div class="grp"><div class="pair"><div class="tgt"></div><div class="col" style="--h:69.8%;--c:var(--rose);--i:0"><div class="b"></div><div class="val rose">69.8%</div></div><div class="col st" data-step="1" style="--h:90.6%;--c:var(--teal)"><div class="b"></div><div class="val teal">90.6%</div></div></div><div class="gl">All patients</div></div>
+    <div class="grp"><div class="pair"><div class="tgt"></div><div class="col" style="--h:37.7%;--c:var(--rose);--i:1"><div class="b"></div><div class="val rose">37.7%</div></div><div class="col st" data-step="1" style="--h:88.5%;--c:var(--teal)"><div class="b"></div><div class="val teal">88.5%</div></div></div><div class="gl">Active flare<small>FC ≥ 250</small></div></div>
+    <div class="grp"><div class="pair"><div class="tgt"><span>90% target</span></div><div class="col" style="--h:71.9%;--c:var(--rose);--i:2"><div class="b"></div><div class="val rose">71.9%</div></div><div class="col st" data-step="1" style="--h:93.8%;--c:var(--teal)"><div class="b"></div><div class="val teal">93.8%</div></div></div><div class="gl">Crohn’s (CD)</div></div>
+  </div>
+  <p class="r" style="--i:4">U2 <b>widens its range</b> for unstable patients (<b>1.379</b> in flares vs 1.273 in remission), so the promise holds when it matters most.</p>
+</section>
+
+<!-- 16 · ABSTAIN -->
+<section class="slide" data-ch="5|Trust · C3" data-steps="2"
+  data-say="Some days are just unpredictable."
+  data-say-1="So I step back from the wildest cases…"
+  data-say-2="…and the rest get sharper, and still honest."
+  data-notes="The abstain switch (U3). Each bar in 3D is one of 371 visits; taller means a wider uncertainty range. Press → to let the model step back from the widest ranges. Keeping all 371: MAE 0.3115, coverage 91.11%. Keeping the 77% most certain (287): MAE 0.3036, coverage 90.24%. Keeping 49% (182): MAE 0.2828, coverage 90.11%. Error falls while the 90% guarantee holds. You can also click the rows.">
+  <div class="kicker r" style="--i:0">C3 · The abstain switch (U3)</div>
+  <h2 class="r" style="--i:1">Knowing when to say <em>“I’m not sure.”</em></h2>
+  <p class="r" style="--i:2">Each bar is one of <b>371</b> visits; taller means a wider uncertainty range. Let the model step back from the widest.</p>
+  <div class="abs r" style="--i:3">
+    <div class="hdr"><span>Keep</span><span>Visits</span><span>Error (MAE)</span><span>Coverage</span></div>
+    <button data-go="0"><b>100%</b><span>371</span><span>0.3115</span><span>91.11%</span></button>
+    <button data-go="1"><b>77%</b><span>287</span><span>0.3036</span><span>90.24%</span></button>
+    <button data-go="2"><b>49%</b><span>182</span><span class="teal">0.2828</span><span>90.11%</span></button>
+  </div>
+  <p class="callout r" style="--i:4">Error <b>falls</b> while the <b>90% guarantee holds</b>.</p>
+</section>
+
+<!-- 17 · NEXT -->
+<section class="slide" data-ch="6|Epilogue"
+  data-say="Next: helping people eat for a calmer gut."
+  data-notes="What’s next. All numbers so far are from the 75 development participants. (1) The 18 sealed participants (74 pairs) will be tested exactly once, at the very end. (2) P2-05: re-run C2 on the older MetaPhlAn2/HUMAnN2 tables to confirm findings hold across software versions. (3) C4: evidence-constrained dietary-pattern decision support (R1 guidelines only, R2 plus clinical context, R3 plus supported microbiome links) with strict safety filters, gated by C3’s abstain switch. In 3D, the community recovers: fermenters return and pathobionts shrink. Treatment choices stay with clinicians.">
+  <div class="kicker r" style="--i:0">Epilogue · What’s next</div>
+  <h2 class="r" style="--i:1">The vault opens <em>once</em>.</h2>
+  <ul class="list">
+    <li class="r" style="--i:2"><span class="ix">01</span><span><b>Final exam:</b> 18 sealed participants (74 pairs), tested exactly once.</span></li>
+    <li class="r" style="--i:3"><span class="ix">02</span><span><b>Version check (P2-05):</b> re-run C2 on older MetaPhlAn2 / HUMAnN2 tables.</span></li>
+    <li class="r" style="--i:4"><span class="ix">03</span><span><b>C4 · Diet decision support:</b> evidence-constrained dietary patterns, gated by C3’s abstain switch.</span></li>
+  </ul>
+  <p class="tiny r" style="--i:5">All results: 75-participant development set · 5-fold participant-grouped CV · 63/63 automated tests pass</p>
+</section>
+
+<!-- 18 · CLOSE -->
+<section class="slide center" data-ch="6|Epilogue" style="padding-bottom:16vh"
+  data-say="Thanks for visiting my gut!"
+  data-notes="Close on the three lines, then thank the judges and invite questions. If asked about Fusi: Fusicatenibacter saccharivorans predicted lower next-visit calprotectin in ulcerative colitis (FDR 0.0053, 5/5 folds). It only appeared once we stopped pooling CD and UC.">
+  <div class="kicker r" style="--i:0">MICRO-TRACE</div>
+  <div class="big">
+    <div class="r" style="--i:1">We forecast the <em>change</em>.</div>
+    <div class="r" style="--i:2">We found <em>who matters</em> by not mixing two diseases.</div>
+    <div class="r" style="--i:3">We know when to say <em>“I’m not sure.”</em></div>
+  </div>
+  <div class="thanks r" style="--i:5">Thank you · Questions?</div>
+</section>
+
+<div id="say"><span class="who">FUSI</span><span class="txt"></span></div>
+<div id="chap"><div class="in"><div class="num"></div><div class="nm"></div><div class="ln"></div></div></div>
+<div id="hud"><span class="brand"><b>MICRO-TRACE</b> · <span id="chname"></span></span><span id="count"></span><div id="prog"></div></div>
+<div id="notes"><div class="t"></div><div class="b"></div></div>
+<div id="black"></div>
+<div id="veil"></div>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+/* ================= utils ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+let seed = 20261123;
+const rnd = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const ballPt = () => { let x, y, z; do { x = rnd() * 2 - 1; y = rnd() * 2 - 1; z = rnd() * 2 - 1; } while (x * x + y * y + z * z > 1); return [x, y, z]; };
+const dirPt = () => { const [x, y, z] = ballPt(); const l = Math.hypot(x, y, z) || 1; return [x / l, y / l, z / l]; };
+const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const easeIO = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const C = h => new THREE.Color(h);
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+
+/* ================= renderer ================= */
+const canvas = $('#gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+let DPR = Math.min(devicePixelRatio || 1, 1.35);
+renderer.setPixelRatio(DPR);
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+const scene = new THREE.Scene();
+const BG = C(0x03050a), BG_INF = C(0x0d0306);
+scene.background = BG.clone();
+scene.fog = new THREE.FogExp2(0x04060c, .0105);
+const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, .1, 900);
+scene.add(camera);
+scene.add(new THREE.HemisphereLight(0xa8c8ff, 0x3a1020, 1.15));
+const keyL = new THREE.DirectionalLight(0xfff1dc, 2.4); keyL.position.set(6, 8, 4); camera.add(keyL); keyL.target.position.set(0, 0, -10); camera.add(keyL.target);
+const rimL = new THREE.DirectionalLight(0x6fb8ff, 1.2); rimL.position.set(-8, -3, -6); camera.add(rimL); rimL.target.position.set(0, 0, -10); camera.add(rimL.target);
+
+const composer = new EffectComposer(renderer);
+composer.setPixelRatio(Math.min(DPR, 1)); composer.setSize(innerWidth, innerHeight);
+composer.addPass(new RenderPass(scene, camera));
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .8, .55, .32);
+const _bs = bloom.setSize.bind(bloom); bloom.setSize = (w, h) => _bs(Math.round(w * .5), Math.round(h * .5));
+composer.addPass(bloom);
+const fin = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, uAb: { value: .003 }, uTime: { value: 0 }, uVig: { value: 1 } },
+  vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `uniform sampler2D tDiffuse;uniform float uAb,uTime,uVig;varying vec2 vUv;
+    void main(){vec2 c=vUv-.5;float d=length(c);vec2 o=c*d*uAb;
+      vec3 col=vec3(texture2D(tDiffuse,vUv+o).r,texture2D(tDiffuse,vUv).g,texture2D(tDiffuse,vUv-o).b);
+      col*=mix(1.,smoothstep(.95,.25,d),uVig*.85);
+      float n=fract(sin(dot(vUv*vec2(1733.,977.)+fract(uTime)*91.,vec2(12.9898,78.233)))*43758.5453);
+      col+=(n-.5)*.018;gl_FragColor=vec4(col,1.);}`
+});
+composer.addPass(fin);
+composer.addPass(new OutputPass());
+
+function glowTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.25, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+const GLOW = glowTex();
+
+function glowMat({ boost = .25, rim = 1.3, rough = .38, transparent = false, color = 0xffffff } = {}) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: .05, transparent });
+  m.onBeforeCompile = sh => {
+    sh.uniforms.uBoost = { value: boost }; sh.uniforms.uRim = { value: rim };
+    m.userData.sh = sh;
+    sh.fragmentShader = 'uniform float uBoost;uniform float uRim;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>',
+      `#include <emissivemap_fragment>
+       float fr=pow(1.0-clamp(abs(dot(normalize(normal),normalize(vViewPosition))),0.,1.),2.2);
+       totalEmissiveRadiance+=diffuseColor.rgb*(uBoost+uRim*fr);`);
+  };
+  m.userData.boost = boost;
+  return m;
+}
+
+/* ================= tunnel (the gut) ================= */
+const NOISE = `float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float vn(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),
+ mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
+const tunGeo = new THREE.CylinderGeometry(1, 1, 1000, 110, 360, true);
+tunGeo.rotateX(Math.PI / 2); tunGeo.translate(0, 0, -330);
+const tunMat = new THREE.ShaderMaterial({
+  side: THREE.DoubleSide,
+  uniforms: { uTime: { value: 0 }, uInfl: { value: 0 }, uCam: { value: V() } },
+  vertexShader: NOISE + `uniform float uTime;varying vec3 vW;varying float vFold;varying vec3 vA;
+    void main(){vec3 p=position;float a=atan(p.y,p.x);float z=p.z;
+      float fold=pow(.5+.5*sin(z*.085),4.);
+      float n=vn(vec3(cos(a)*2.5+3.,sin(a)*2.5+3.,z*.04+uTime*.03));
+      float r=34.-fold*9.+n*6.;
+      p.xy=vec2(cos(a),sin(a))*r;vFold=fold;vA=vec3(a,z,n);
+      vec4 w=modelMatrix*vec4(p,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader: NOISE + `uniform vec3 uCam;uniform float uInfl,uTime;varying vec3 vW;varying float vFold;varying vec3 vA;
+    void main(){float a=vA.x,z=vA.y;
+      float v=vn(vec3(cos(a)*7.,sin(a)*7.,z*.16));float vein=smoothstep(.045,0.,abs(v-.5));
+      float v2=vn(vec3(cos(a)*16.+9.,sin(a)*16.,z*.4));vein+=.5*smoothstep(.03,0.,abs(v2-.5));
+      float sp=vn(vec3(cos(a)*40.,sin(a)*40.,z*.9));
+      vec3 healthy=vec3(.26,.09,.2),infl=vec3(.5,.06,.05),deep=vec3(.02,.018,.045);
+      vec3 tis=mix(healthy,infl,uInfl);
+      vec3 col=mix(deep,tis,.22+vFold*.78)*(.5+.6*vA.z);
+      col+=vein*mix(vec3(.45,.12,.38),vec3(1.,.22,.12),uInfl)*(.35+.4*vFold);
+      col+=pow(sp,7.)*tis*1.2;
+      float d=length(vW-uCam);col=mix(col,vec3(.015,.02,.04),1.-exp(-d*.017));
+      gl_FragColor=vec4(col,1.);}`
+});
+scene.add(new THREE.Mesh(tunGeo, tunMat));
+
+// floating mucus specks
+{
+  const n = 4200, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 28; pos[i * 3] = Math.cos(a) * r; pos[i * 3 + 1] = Math.sin(a) * r; pos[i * 3 + 2] = 150 - rnd() * 800; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({ size: .16, map: GLOW, color: 0xffe9d0, transparent: true, opacity: .55, depthWrite: false, blending: THREE.AdditiveBlending });
+  const p = new THREE.Points(g, m); p.frustumCulled = false; scene.add(p);
+  var specks = p;
+}
+
+/* ================= Flock: instanced, damped particles ================= */
+const _o = new THREE.Object3D();
+class Flock {
+  constructor(geo, mat, n, o = {}) {
+    this.n = n; this.o = Object.assign({ jitter: .12, spin: .35, kMin: 1.3, kMax: 2.6, orient: true }, o);
+    const m = this.mesh = new THREE.InstancedMesh(geo, mat, n);
+    m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.P = new Float32Array(n * 3); this.T = new Float32Array(n * 3);
+    this.S = new Float32Array(n * 3); this.TS = new Float32Array(n * 3);
+    this.C = new Float32Array(n * 3); this.TC = new Float32Array(n * 3);
+    this.K = new Float32Array(n); this.D = new Float32Array(n); this.Ph = new Float32Array(n * 3); this.R = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) { this.K[i] = this.o.kMin + rnd() * (this.o.kMax - this.o.kMin); for (let a = 0; a < 3; a++) { this.Ph[i * 3 + a] = rnd() * 6.283; this.R[i * 3 + a] = rnd() * 2 - 1; } }
+    m.instanceColor = new THREE.InstancedBufferAttribute(this.C, 3); m.instanceColor.setUsage(THREE.DynamicDrawUsage);
+  }
+  tgt(i, x, y, z, sx, sy, sz, c, br = 1, delay = 0) {
+    const j = i * 3; this.T[j] = x; this.T[j + 1] = y; this.T[j + 2] = z; this.TS[j] = sx; this.TS[j + 1] = sy; this.TS[j + 2] = sz;
+    if (c) { this.TC[j] = c.r * br; this.TC[j + 1] = c.g * br; this.TC[j + 2] = c.b * br; }
+    this.D[i] = delay;
+  }
+  place(i, x, y, z) { const j = i * 3; this.P[j] = x; this.P[j + 1] = y; this.P[j + 2] = z; }
+  snap() { this.P.set(this.T); this.S.set(this.TS); this.C.set(this.TC); this.D.fill(0); }
+  update(dt, t) {
+    const { P, T, S, TS, C: Cc, TC, K, D, Ph, R } = this, o = this.o, J = o.jitter, sp = o.spin, kc = 1 - Math.exp(-2.4 * dt);
+    for (let i = 0; i < this.n; i++) {
+      const j = i * 3;
+      if (D[i] > 0) D[i] -= dt;
+      else {
+        const k = 1 - Math.exp(-K[i] * dt);
+        for (let a = 0; a < 3; a++) { P[j + a] += (T[j + a] - P[j + a]) * k; S[j + a] += (TS[j + a] - S[j + a]) * k; Cc[j + a] += (TC[j + a] - Cc[j + a]) * kc; }
+      }
+      _o.position.set(P[j] + J * Math.sin(t * .6 + Ph[j]), P[j + 1] + J * Math.sin(t * .5 + Ph[j + 1]), P[j + 2] + J * Math.sin(t * .55 + Ph[j + 2]));
+      if (o.orient) _o.rotation.set(Ph[j] + t * sp * R[j], Ph[j + 1] + t * sp * R[j + 1], Ph[j + 2] + t * sp * R[j + 2]); else _o.rotation.set(0, 0, 0);
+      _o.scale.set(Math.max(S[j], 1e-4), Math.max(S[j + 1], 1e-4), Math.max(S[j + 2], 1e-4));
+      _o.updateMatrix(); this.mesh.setMatrixAt(i, _o.matrix);
+    }
+    this.mesh.instanceMatrix.needsUpdate = true; this.mesh.instanceColor.needsUpdate = true;
+  }
+}
+
+/* ================= palette ================= */
+const COL = {
+  good: C(0x37e0c0), path: C(0xff3d8b), other: C(0x8fa6ff), gold: C(0xffc24a), coral: C(0xff7a59), violet: C(0xa68bff), cyan: C(0x4cc9ff),
+  ivory: C(0xfff3dc), grey: C(0x7d8aa3), amber: C(0xffb347), cool: C(0x7fd6ff), white: C(0xffffff)
+};
+const TYPE = [COL.good, COL.path, COL.other];
+const CDT = TYPE.map(c => c.clone().lerp(COL.violet, .62));
+const UCT = TYPE.map(c => c.clone().lerp(COL.cyan, .62));
+
+/* ================= the microbial community ================= */
+const SW_R = 430, SW_C = 240, SW_N = SW_R + SW_C;
+const swarm = {
+  rods: new Flock(new THREE.CapsuleGeometry(.17, .55, 4, 10), glowMat({ boost: .12, rim: .95 }), SW_R, { jitter: .25, spin: .28 }),
+  cocci: new Flock(new THREE.IcosahedronGeometry(.25, 2), glowMat({ boost: .12, rim: .95 }), SW_C, { jitter: .25, spin: .28 }),
+  meta: [], fn: null, P: null
+};
+scene.add(swarm.rods.mesh, swarm.cocci.mesh);
+const GUILD_COL = [0x37e0c0, 0xff3d8b, 0xffb648, 0xc6f25a, 0xff7a59, 0xa68bff, 0x4cc9ff].map(C);
+const GUILD_NAME = ['Butyrate producers · 19 sp.', 'Pathobionts · 53 sp.', 'Butyrate fermentation', 'Sulfur / H₂S', 'Oxidative stress', 'Mucus breakdown', 'E. coli-like LPS'];
+const gCount = [0, 0, 0, 0, 0, 0, 0];
+for (let gi = 0; gi < SW_N; gi++) {
+  const r = rnd(); const type = r < .24 ? 0 : r < .55 ? 1 : 2;
+  const guild = type === 0 ? 0 : type === 1 ? 1 : 2 + (gi % 5);
+  gCount[guild]++;
+  swarm.meta.push({ gi, type, guild, u: ballPt(), dir: dirPt(), r1: rnd(), r2: rnd(), r3: rnd(), cd: rnd() < .5 });
+}
+const GUILDS = gCount.map((n, g) => { const a = Math.PI / 2 + g / 7 * Math.PI * 2; return { x: Math.cos(a) * 5.4, y: Math.sin(a) * 5.4 * .72, r: .6 + .1 * Math.sqrt(n), c: GUILD_COL[g], a }; });
+
+const F = {
+  cloud(m, o, P) {
+    const R = P.R ?? 12, h = P.health ?? 1;
+    o.x = (P.cx ?? 0) + m.u[0] * R * (P.wx ?? 1.3); o.y = (P.cy ?? 0) + m.u[1] * R * .72; o.z = P.z + (P.cz ?? 0) + m.u[2] * R * .85;
+    let s = .8 + .4 * m.r1, br = 1;
+    if (m.type === 0) { s *= h > 1 ? 1.25 : .45 + .55 * h; br = .35 + .65 * Math.min(h, 1); }
+    else if (m.type === 1) { s *= h > 1 ? .55 : 1.55 - .8 * h; br = h > 1 ? .45 : 1.35 - .7 * h; }
+    o.s = s; o.c = TYPE[m.type]; o.br = br;
+  },
+  far(m, o, P) {
+    const d = m.dir, R = 26 + m.r1 * 12;
+    o.x = d[0] * R * 1.25; o.y = d[1] * R * .75; o.z = P.z - 12 - Math.abs(d[2]) * R * .7;
+    o.s = .8; o.c = TYPE[m.type]; o.br = .32;
+  },
+  guilds(m, o, P) {
+    const g = GUILDS[m.guild];
+    o.x = P.cx + g.x + m.u[0] * g.r; o.y = g.y + m.u[1] * g.r; o.z = P.z + m.u[2] * g.r;
+    o.s = .68 + .25 * m.r1; o.c = g.c; o.br = 1.05;
+  },
+  teams(m, o, P, t) {
+    if (m.type === 2) return F.far(m, o, P);
+    const ph = Math.sin(t * .9), path = m.type === 1;
+    const R = path ? 2.6 * (1 + .2 * ph) : 1.9 * (1 - .17 * ph);
+    o.x = P.cx + (path ? -5 : 5) + m.u[0] * R; o.y = (path ? .6 : -.4) + m.u[1] * R; o.z = P.z + m.u[2] * R;
+    o.s = path ? .95 * (1 + .14 * ph) : .9 * (1 - .1 * ph); o.c = TYPE[m.type]; o.br = path ? 1.1 + .35 * ph : 1.1 - .2 * ph;
+  },
+  split(m, o, P) {
+    if (!P.step) {
+      const R = 5; o.x = P.cx + m.u[0] * R * 1.2; o.y = m.u[1] * R * .8; o.z = P.z + m.u[2] * R * .8;
+      o.c = COL.grey; o.br = .5 + .3 * m.r2; o.s = .78;
+    } else {
+      const R = 3.3; o.x = P.cx + (m.cd ? -4.4 : 4.3) + m.u[0] * R; o.y = m.u[1] * R * .85; o.z = P.z + m.u[2] * R * .8;
+      o.c = m.cd ? CDT[m.type] : UCT[m.type]; o.br = 1.05; o.s = .8;
+    }
+  },
+  halo(m, o, P, t) {
+    const a = m.gi / SW_N * Math.PI * 2 * 3 + t * .035 * (m.gi % 3 + 1) * .5, R = 14 + m.r1 * 4.5;
+    o.x = Math.cos(a) * R * 1.3; o.y = Math.sin(a) * R * .78; o.z = P.z - 10 + m.u[2] * 4;
+    o.s = .8; o.c = TYPE[m.type]; o.br = .85;
+  }
+};
+F.teams.dynamic = true; F.halo.dynamic = true;
+const _O = { x: 0, y: 0, z: 0, s: 1, c: null, br: 1 };
+function swarmApply(t, first) {
+  const fn = swarm.fn, P = swarm.P;
+  for (const m of swarm.meta) {
+    fn(m, _O, P, t);
+    const fl = m.gi < SW_R ? swarm.rods : swarm.cocci, i = m.gi < SW_R ? m.gi : m.gi - SW_R;
+    fl.tgt(i, _O.x, _O.y, _O.z, _O.s, _O.s, _O.s, _O.c, _O.br, first && !fn.dynamic ? m.r3 * .45 : 0);
+  }
+}
+
+/* ================= FUSI · the main character ================= */
+function spindleGeo() {
+  const pts = [];
+  for (let i = 0; i <= 30; i++) { const v = i / 30; pts.push(new THREE.Vector2(Math.max(.012, .44 * Math.pow(Math.sin(Math.PI * v), .7)), (v - .5) * 1.75)); }
+  const g = new THREE.LatheGeometry(pts, 44); g.rotateZ(-Math.PI / 2); return g;
+}
+const fusi = { g: new THREE.Group(), body: new THREE.Group(), cells: [], tp: V(), s: .8, ts: .8, glow: 1, tglow: 1, col: C(0xffbf3f), tcol: C(0xffbf3f), mood: 'normal', yaw: 0, blink: 3 };
+{
+  const geo = spindleGeo();
+  fusi.mat = glowMat({ boost: .2, rim: 1.0, rough: .28, color: 0xffbf3f });
+  for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(geo, fusi.mat); fusi.body.add(m); fusi.cells.push(m); }
+  const lead = fusi.cells[3];
+  const eyes = new THREE.Group(); lead.add(eyes); fusi.eyes = eyes;
+  const wm = new THREE.MeshBasicMaterial({ color: 0xd9d4ca });
+  const pm = new THREE.MeshBasicMaterial({ color: 0x07080c });
+  const hm = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  for (const x of [-.16, .2]) {
+    const e = new THREE.Group(); e.position.set(x, .1, .36);
+    const w = new THREE.Mesh(new THREE.SphereGeometry(.16, 20, 16), wm);
+    const p = new THREE.Mesh(new THREE.SphereGeometry(.1, 16, 12), pm); p.position.set(.015, -.01, .1);
+    const h = new THREE.Mesh(new THREE.SphereGeometry(.022, 8, 6), hm); h.position.set(.05, .04, .185);
+    e.add(w, p, h); eyes.add(e);
+  }
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: GLOW, color: 0xffb53a, transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.scale.set(9, 5, 1); fusi.halo = halo;
+  fusi.light = new THREE.PointLight(0xffc24a, 8, 14, 1.4);
+  fusi.g.add(fusi.body, halo, fusi.light); scene.add(fusi.g);
+}
+const FUSI_MOOD = {
+  normal: { c: 0xffbf3f, glow: 1 }, worried: { c: 0xffd6a0, glow: .75 }, hidden: { c: 0x5f6a80, glow: .05 },
+  hero: { c: 0xffc94f, glow: 1.7 }, happy: { c: 0xffc24a, glow: 1.2 }
+};
+function updateFusi(dt, t) {
+  const f = fusi, mood = FUSI_MOOD[f.mood];
+  f.tcol.setHex(mood.c); f.tglow = mood.glow;
+  f.col.lerp(f.tcol, 1 - Math.exp(-2.5 * dt)); f.mat.color.copy(f.col);
+  f.glow = damp(f.glow, f.tglow, 2.5, dt); f.s = damp(f.s, f.ts, 2.2, dt);
+  if (f.mat.userData.sh) f.mat.userData.sh.uniforms.uBoost.value = .05 + .14 * f.glow;
+  f.g.position.x = damp(f.g.position.x, f.tp.x, 1.6, dt);
+  f.g.position.y = damp(f.g.position.y, f.tp.y, 1.6, dt);
+  f.g.position.z = damp(f.g.position.z, f.tp.z, 1.6, dt);
+  const bob = f.mood === 'happy' ? Math.abs(Math.sin(t * 3.2)) * .35 : Math.sin(t * 1.1) * .18;
+  const shake = f.mood === 'worried' ? Math.sin(t * 31) * .03 : 0;
+  f.body.position.set(shake, bob, 0);
+  f.body.scale.setScalar(f.s);
+  f.body.rotation.z = Math.sin(t * .7) * .12 + (f.mood === 'worried' ? -.1 : 0);
+  for (let i = 0; i < 4; i++) {
+    const c = f.cells[i], w = t * 1.8 + i * 1.05;
+    c.position.set((i - 1.5) * 1.52, Math.sin(w) * .15, Math.cos(w * .8) * .08);
+    c.rotation.z = Math.cos(w) * .2;
+  }
+  const yaw = Math.atan2(camera.position.x - f.g.position.x, camera.position.z - f.g.position.z);
+  f.yaw = damp(f.yaw, yaw, 3, dt); f.g.rotation.y = f.yaw;
+  f.blink -= dt; let ey = 1; if (f.blink < .14) ey = Math.abs(f.blink - .07) / .07; if (f.blink < 0) f.blink = 2.5 + rnd() * 3;
+  f.eyes.scale.set(1, Math.max(.08, ey), 1);
+  f.halo.material.opacity = .14 * f.glow; f.halo.scale.set(9 * f.s, 5 * f.s, 1);
+  f.light.intensity = 5 * f.glow;
+}
+
+/* ================= calprotectin storm ================= */
+const storm = { n: 340, lvl: 0, tl: 0, g: new THREE.Group(), d: [] };
+{
+  storm.mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.16, 0), glowMat({ boost: .6, rim: 1.5 }), storm.n);
+  storm.mesh.frustumCulled = false;
+  for (let i = 0; i < storm.n; i++) {
+    storm.d.push({ x: (rnd() - .5) * 52, y: (rnd() - .5) * 30, z: -14 + rnd() * 24, v: .5 + rnd() * 1.3, ph: rnd() * 6.28, s: .6 + rnd() * .8, r: rnd() * 6 });
+    storm.mesh.setColorAt(i, rnd() < .8 ? COL.coral : C(0xffa06a));
+  }
+  storm.g.add(storm.mesh); scene.add(storm.g);
+}
+function updateStorm(dt, t, stageZ) {
+  storm.lvl = damp(storm.lvl, storm.tl, 1.4, dt);
+  storm.g.visible = storm.lvl > .004;
+  storm.g.position.z = damp(storm.g.position.z, stageZ, 1.2, dt);
+  if (!storm.g.visible) return;
+  for (let i = 0; i < storm.n; i++) {
+    const p = storm.d[i];
+    p.y -= p.v * dt * (.6 + storm.lvl); if (p.y < -15) p.y = 15;
+    p.x += Math.sin(t * .4 + p.ph) * dt * .7;
+    _o.position.set(p.x + 4, p.y, p.z); _o.rotation.set(t * .8 + p.r, t * .6 + p.ph, 0);
+    _o.scale.setScalar(Math.max(1e-4, storm.lvl * p.s)); _o.updateMatrix(); storm.mesh.setMatrixAt(i, _o.matrix);
+  }
+  storm.mesh.instanceMatrix.needsUpdate = true;
+}
+
+/* ================= actor helper ================= */
+function actor(g) { const a = { g, vis: 0, tv: 0, pos: V(), on: false }; scene.add(g); g.visible = false; return a; }
+function actorStep(a, dt, k = 2) {
+  a.vis = damp(a.vis, a.tv, k, dt);
+  if (a.tv > 0) a.g.visible = true; else if (a.vis < .004) a.g.visible = false;
+  a.g.position.x = damp(a.g.position.x, a.pos.x, 1.8, dt); a.g.position.y = damp(a.g.position.y, a.pos.y, 1.8, dt); a.g.position.z = damp(a.g.position.z, a.pos.z, 1.8, dt);
+}
+
+/* ================= strands: 131 participants, 1,595 snapshots ================= */
+const strands = actor(new THREE.Group());
+{
+  const NP = 131, NB = 1595, NW = 636;
+  const w = Array.from({ length: NP }, () => .4 + rnd() * 1.6), ws = w.reduce((a, b) => a + b, 0);
+  const cnt = w.map(x => 3 + Math.floor((NB - NP * 3) * x / ws)); let tot = cnt.reduce((a, b) => a + b, 0);
+  for (let i = 0; tot < NB; i = (i + 1) % NP) { cnt[i]++; tot++; }
+  const flock = new Flock(new THREE.IcosahedronGeometry(1, 2), glowMat({ boost: .55, rim: 1.1 }), NB, { jitter: 0, spin: 0, orient: false, kMin: 1.6, kMax: 2.6 });
+  const warm = new Set(); while (warm.size < NW) warm.add(Math.floor(rnd() * NB));
+  const fin = []; const segs = [];
+  let b = 0;
+  for (let p = 0; p < NP; p++) {
+    const th0 = p / NP * Math.PI * 2 + rnd() * .04, y0 = (rnd() - .5) * 1.6, n = cnt[p];
+    for (let j = 0; j < n; j++) {
+      const f = n > 1 ? j / (n - 1) : 0, r = 2 + f * 8.6, th = th0 + f * 1.5;
+      const x = Math.cos(th) * r, y = y0 + Math.sin(f * 7 + p) * .35, z = Math.sin(th) * r;
+      fin.push({ x, y, z, f, p, warm: warm.has(b) });
+      if (j > 0) segs.push(fin[b - 1].x, fin[b - 1].y, fin[b - 1].z, x, y, z);
+      b++;
+    }
+  }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(segs, 3));
+  const lm = new THREE.LineBasicMaterial({ color: 0x6fa8d8, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
+  const inner = new THREE.Group(); inner.add(flock.mesh, new THREE.LineSegments(lg, lm));
+  inner.rotation.x = .42; inner.scale.setScalar(.6);
+  strands.g.add(inner);
+  Object.assign(strands, { flock, fin, lm, inner });
+  strands.enter = () => { fin.forEach((q, i) => { flock.place(i, 0, 0, 0); flock.tgt(i, q.x, q.y, q.z, q.warm ? .13 : .085, q.warm ? .13 : .085, q.warm ? .13 : .085, q.warm ? COL.amber : COL.cool, q.warm ? 1.3 : .75, q.f * 1.3 + q.p * .003); }); };
+  strands.leave = () => { fin.forEach((q, i) => flock.tgt(i, q.x * .2, q.y, q.z * .2, 0, 0, 0, null, 1, rnd() * .3)); };
+  strands.update = (dt, t) => { inner.rotation.y = t * .05; flock.update(dt, t); lm.opacity = .22 * strands.vis; };
+}
+
+/* ================= cohort: 5 rounds of 15 + sealed vault ================= */
+const cohort = actor(new THREE.Group());
+{
+  const flock = new Flock(new THREE.IcosahedronGeometry(.3, 2), glowMat({ boost: .35, rim: 1.3 }), 75, { jitter: .05, spin: 0, orient: false });
+  const dx = []; for (let i = 0; i < 34; i++) dx.push(0); for (let i = 0; i < 22; i++) dx.push(1); for (let i = 0; i < 19; i++) dx.push(2);
+  for (let i = dx.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [dx[i], dx[j]] = [dx[j], dx[i]]; }
+  const DXC = [COL.violet, COL.cyan, COL.ivory];
+  const centers = [...Array(5)].map((_, f) => { const a = Math.PI / 2 + f / 5 * Math.PI * 2; return V(Math.cos(a) * 4.3, Math.sin(a) * 3.6, 0); });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.95, .045, 10, 80), new THREE.MeshBasicMaterial({ color: 0xffc24a, transparent: true, opacity: 0 }));
+  cohort.g.add(flock.mesh, ring);
+  Object.assign(cohort, { flock, dx, DXC, centers, ring, fold: 0, timer: 0 });
+  cohort.layout = (enter) => {
+    for (let i = 0; i < 75; i++) {
+      const f = Math.floor(i / 15), m = i % 15, b = m / 15 * Math.PI * 2, c = centers[f], act = f === cohort.fold;
+      if (enter) flock.place(i, (rnd() - .5) * 40, (rnd() - .5) * 20, -20 - rnd() * 20);
+      const s = act ? .42 : .3;
+      flock.tgt(i, c.x + Math.cos(b) * 1.35, c.y + Math.sin(b) * 1.35, 0, s, s, s, DXC[dx[i]], act ? 1.5 : .9, enter ? i * .012 : 0);
+    }
+  };
+  cohort.enter = () => { cohort.fold = 0; cohort.timer = 0; cohort.layout(true); };
+  cohort.leave = () => { for (let i = 0; i < 75; i++) flock.tgt(i, (rnd() - .5) * 30, 10 + rnd() * 10, -20, 0, 0, 0, null, 1, rnd() * .3); };
+  cohort.update = (dt, t) => {
+    if (cohort.tv > 0) { cohort.timer += dt; if (cohort.timer > 1.7) { cohort.timer = 0; cohort.fold = (cohort.fold + 1) % 5; cohort.layout(false); } }
+    const c = centers[cohort.fold];
+    ring.position.x = damp(ring.position.x, c.x, 5, dt); ring.position.y = damp(ring.position.y, c.y, 5, dt);
+    ring.rotation.z = t * .6; ring.material.opacity = cohort.vis * (.75 + .25 * Math.sin(t * 4));
+    flock.update(dt, t);
+  };
+}
+
+/* ================= vault ================= */
+const vault = actor(new THREE.Group());
+{
+  const S = 3.3, inner = new THREE.Group();
+  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(S, S, S)), new THREE.LineBasicMaterial({ color: 0xffc24a, transparent: true }));
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(S, S, S), new THREE.MeshBasicMaterial({ color: 0xffb030, transparent: true, opacity: .07, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const sm = glowMat({ boost: .4, rim: 1.2, color: 0xffe2a8 }); const sg = new THREE.IcosahedronGeometry(.27, 2);
+  let k = 0; for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++) for (let z = 0; z < 2; z++) { const m = new THREE.Mesh(sg, sm); m.position.set((x - 1) * .9, (y - 1) * .9, (z - .5) * .9); m.userData.ph = k++; inner.add(m); }
+  inner.add(edges, glass);
+  const lock = new THREE.Group(); const lmat = glowMat({ boost: .5, rim: 1, color: 0xffc24a, rough: .2 });
+  const body = new THREE.Mesh(new THREE.BoxGeometry(.95, .75, .25), lmat); const shk = new THREE.Mesh(new THREE.TorusGeometry(.3, .07, 10, 24, Math.PI), lmat);
+  shk.position.y = .37; lock.add(body, shk); lock.position.set(0, -.1, S / 2 + .2);
+  vault.g.add(inner, lock); Object.assign(vault, { inner, edges, lock });
+  vault.update = (dt, t) => { inner.rotation.y = t * .25; inner.rotation.x = Math.sin(t * .3) * .15; const s = Math.max(1e-3, easeIO(clamp(vault.vis, 0, 1))); vault.g.scale.setScalar(s); edges.material.opacity = vault.vis; inner.children.forEach(m => { if (m.userData.ph !== undefined) m.position.y += Math.sin(t * 2 + m.userData.ph) * .0015; }); };
+}
+
+/* ================= thermometer (C2 today) ================= */
+const thermo = actor(new THREE.Group());
+{
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(.62, .62, 6.6, 36, 1, true), new THREE.MeshBasicMaterial({ color: 0x9fb4ff, transparent: true, opacity: .14, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  const rimg = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.CylinderGeometry(.62, .62, 6.6, 24, 1, true)), new THREE.LineBasicMaterial({ color: 0x9fb4ff, transparent: true, opacity: .25 }));
+  const cm = glowMat({ boost: .7, rim: 1.2, color: 0xff7a59 });
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(.95, 28, 20), cm); bulb.position.y = -3.6;
+  const fg = new THREE.CylinderGeometry(.4, .4, 1, 24); fg.translate(0, .5, 0);
+  const fill = new THREE.Mesh(fg, cm); fill.position.y = -3.2;
+  const ticks = []; for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.BoxGeometry(.35, .03, .03), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .5 })); m.position.set(.75, -2.5 + i * 1.1, 0); ticks.push(m); }
+  thermo.g.add(tube, rimg, bulb, fill, ...ticks); Object.assign(thermo, { fill });
+  thermo.update = (dt, t) => { const ph = Math.sin(t * .9); fill.scale.y = 1.2 + 4.6 * (.5 + .5 * ph) * thermo.vis + 1e-3; thermo.g.scale.setScalar(Math.max(1e-3, thermo.vis)); };
+}
+
+/* ================= cameos: Barnesiella & Dialister ================= */
+const cameo = actor(new THREE.Group());
+{
+  const barn = new THREE.Mesh(new THREE.CapsuleGeometry(.3, .85, 6, 16), glowMat({ boost: .45, rim: 1.4, color: 0x7dffb0 }));
+  barn.rotation.z = .5;
+  const dial = new THREE.Group(); const dm = glowMat({ boost: .45, rim: 1.4, color: 0xff5470 });
+  const d1 = new THREE.Mesh(new THREE.SphereGeometry(.34, 24, 16), dm), d2 = d1.clone(); d1.position.x = -.3; d2.position.x = .3; dial.add(d1, d2);
+  cameo.g.add(barn, dial); Object.assign(cameo, { barn, dial });
+  cameo.update = (dt, t) => {
+    const s = Math.max(1e-3, cameo.vis);
+    barn.scale.setScalar(s); dial.scale.setScalar(s);
+    barn.position.set(-3.4, 1.2 + Math.sin(t * 1.2) * .2, 4); barn.rotation.y = t * .5;
+    dial.position.set(-5.4, -1.5 + Math.sin(t * 1.4 + 1) * .2, 3.6); dial.rotation.z = t * .4;
+  };
+}
+
+/* ================= cross-omic threads ================= */
+const threads = actor(new THREE.Group());
+{
+  const NBN = 12, NPN = 12;
+  const bm = glowMat({ boost: .45, rim: 1.3, color: 0x37e0c0, transparent: true });
+  const pm = glowMat({ boost: .45, rim: 1.3, color: 0xa68bff, transparent: true });
+  const fm = glowMat({ boost: .8, rim: 1.2, color: 0xff7a59, transparent: true });
+  const bn = [], pn = [];
+  for (let i = 0; i < NBN; i++) { const m = new THREE.Mesh(new THREE.CapsuleGeometry(.17, .4, 4, 10), bm); m.userData.y = (i - (NBN - 1) / 2) * .9; m.rotation.z = Math.PI / 2; bn.push(m); }
+  for (let i = 0; i < NPN; i++) { const m = new THREE.Mesh(new THREE.OctahedronGeometry(.28, 0), pm); m.userData.y = (i - (NPN - 1) / 2) * .9; pn.push(m); }
+  const fc = new THREE.Mesh(new THREE.IcosahedronGeometry(.85, 3), fm);
+  threads.g.add(...bn, ...pn, fc);
+  const NL = 26, links = [];
+  for (let i = 0; i < NL; i++) links.push({ a: Math.floor(rnd() * NBN), b: Math.floor(rnd() * NPN), w: 0, tw: rnd(), tm: rnd() * 1.4 });
+  const nseg = NL + NPN, pos = new Float32Array(nseg * 6), col = new Float32Array(nseg * 6);
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); lg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const lines = new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+  lines.frustumCulled = false; threads.g.add(lines);
+  Object.assign(threads, { bn, pn, fc, links, bm, pm, fm });
+  const LC = C(0x9b8cff), FCC = C(0xff8a6a);
+  threads.update = (dt, t) => {
+    const v = threads.vis;
+    bm.opacity = pm.opacity = fm.opacity = v;
+    bn.forEach((m, i) => m.position.set(-6.5, m.userData.y + Math.sin(t + i) * .08, 0));
+    pn.forEach((m, i) => { m.position.set(0, m.userData.y + Math.sin(t * 1.2 + i) * .08, .5); m.rotation.y = t + i; });
+    fc.position.set(6.5, 0, 0); fc.scale.setScalar(1 + Math.sin(t * 2) * .06);
+    let k = 0;
+    for (const L of links) {
+      L.tm -= dt;
+      if (L.tm < 0) { L.tw = 0; if (L.w < .03) { L.a = Math.floor(rnd() * NBN); L.b = Math.floor(rnd() * NPN); L.tw = .3 + rnd() * .7; L.tm = .6 + rnd() * 1.2; } }
+      L.w = damp(L.w, L.tw, 4, dt);
+      const A = bn[L.a].position, B = pn[L.b].position, w = L.w * v;
+      pos.set([A.x, A.y, A.z, B.x, B.y, B.z], k * 6);
+      col.set([LC.r * w * .6, LC.g * w * .6, LC.b * w * .9, LC.r * w, LC.g * w, LC.b * w], k * 6); k++;
+    }
+    pn.forEach((m, i) => { const A = m.position; const w = v * (.35 + .15 * Math.sin(t * 1.5 + i)); pos.set([A.x, A.y, A.z, 6.5, 0, 0], k * 6); col.set([FCC.r * w * .5, FCC.g * w * .5, FCC.b * w * .5, FCC.r * w, FCC.g * w, FCC.b * w], k * 6); k++; });
+    lg.attributes.position.needsUpdate = true; lg.attributes.color.needsUpdate = true;
+  };
+}
+
+/* ================= timeline (C1 + C3) ================= */
+const timeline = actor(new THREE.Group());
+{
+  const days = [0, 24, 38, 73, 90, 118, 139, 166], lf = [1.25, 1.55, 2.15, 1.85, 1.45, 1.95, 2.35, 2.05];
+  const NEXT = 194, PRED = 1.78;
+  const X = d => -8 + d / NEXT * 14.5, Y = v => (v - 1.8) * 3.2;
+  const pts = days.map((d, i) => V(X(d), Y(lf[i]), 0));
+  const np = V(X(NEXT), Y(PRED), 0), today = pts[pts.length - 1];
+  const comps = {};
+  const comp = (name, ...mats) => { comps[name] = { mats, v: 0, tv: 0 }; mats.forEach(m => { m.transparent = true; m.userData.base = m.opacity ?? 1; }); };
+  // tube
+  const tubeM = new THREE.MeshBasicMaterial({ color: 0x37e0c0 });
+  const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, 'catmullrom', .35), 200, .06, 8), tubeM);
+  comp('tube', tubeM);
+  // visits
+  const vm = glowMat({ boost: .6, rim: 1.2, color: 0xffb347, transparent: true });
+  const visits = pts.map(p => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(.24, 2), vm); m.position.copy(p); return m; });
+  comp('visits', vm);
+  // axis + ticks
+  const ax = []; ax.push(-8.6, -3.7, 0, 7.4, -3.7, 0); days.forEach(d => ax.push(X(d), -3.7, 0, X(d), -3.45, 0)); ax.push(X(NEXT), -3.7, 0, X(NEXT), -3.3, 0);
+  const axm = new THREE.LineBasicMaterial({ color: 0x8a96aa, opacity: .55 });
+  const axg = new THREE.BufferGeometry(); axg.setAttribute('position', new THREE.Float32BufferAttribute(ax, 3));
+  const axis = new THREE.LineSegments(axg, axm); comp('axis', axm);
+  const dropM = new THREE.LineDashedMaterial({ color: 0x8a96aa, dashSize: .12, gapSize: .12, opacity: .35 });
+  const dr = []; pts.forEach(p => dr.push(p.x, p.y, 0, p.x, -3.7, 0));
+  const drg = new THREE.BufferGeometry(); drg.setAttribute('position', new THREE.Float32BufferAttribute(dr, 3));
+  const drops = new THREE.LineSegments(drg, dropM); drops.computeLineDistances(); comp('drops', dropM);
+  // next point
+  const nm = glowMat({ boost: 1, rim: 1.4, color: 0xffc24a, transparent: true });
+  const nextM = new THREE.Mesh(new THREE.IcosahedronGeometry(.34, 3), nm); nextM.position.copy(np);
+  const ringM = new THREE.MeshBasicMaterial({ color: 0xffc24a, opacity: .8 });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .03, 8, 60), ringM); ring.position.copy(np);
+  comp('next', nm, ringM);
+  // ghost "copy today"
+  const gm = new THREE.LineDashedMaterial({ color: 0xfff3dc, dashSize: .22, gapSize: .14, opacity: .85 });
+  const gg = new THREE.BufferGeometry().setFromPoints([today, V(np.x + .9, today.y, 0)]);
+  const ghost = new THREE.Line(gg, gm); ghost.computeLineDistances(); comp('ghost', gm);
+  // delta arrow
+  const dm = new THREE.MeshBasicMaterial({ color: 0xff7a59 });
+  const darr = new THREE.Group();
+  const dlen = today.y - np.y - .45;
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(.06, .06, Math.max(.05, dlen), 10), dm); shaft.position.set(np.x + .55, today.y - dlen / 2, 0);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(.2, .42, 16), dm); head.rotation.z = Math.PI; head.position.set(np.x + .55, np.y + .24, 0);
+  darr.add(shaft, head); comp('delta', dm);
+  // arcs
+  const arcW = [.3, .18, .55, .28, .22, .5, .8, 1];
+  const arcs = pts.map((p, i) => {
+    const ctrl = V((p.x + np.x) / 2, Math.max(p.y, np.y) + 2.2 + (pts.length - i) * .22, 1.2);
+    const geo = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p, ctrl, np), 64, .028, 5);
+    const m = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      uniforms: { uT: { value: 0 }, uW: { value: arcW[i] }, uO: { value: 0 }, uC: { value: C(0xffd27a) }, uPh: { value: i * .13 } },
+      vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `uniform float uT,uW,uO,uPh;uniform vec3 uC;varying vec2 vUv;
+        void main(){float loc=fract(uT*.42+uPh);float d=abs(vUv.x-loc);float p=smoothstep(.14,0.,d);
+          float a=uW*(.18+1.9*p)*uO;gl_FragColor=vec4(uC*a,1.);}`
+    });
+    return new THREE.Mesh(geo, m);
+  });
+  comps.arcs = { mats: arcs.map(a => a.material), v: 0, tv: 0, shader: true };
+  // C3 bands
+  const u1m = new THREE.MeshBasicMaterial({ color: 0xff3d8b, opacity: .3, depthWrite: false });
+  const u1e = new THREE.LineBasicMaterial({ color: 0xff3d8b, opacity: 1 });
+  const u1 = new THREE.Group(); u1.add(new THREE.Mesh(new THREE.BoxGeometry(.75, 1.3, .1), u1m), new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.75, 1.3, .1)), u1e));
+  u1.position.set(np.x - .55, np.y, 0); comp('u1', u1m, u1e);
+  const u2m = new THREE.MeshBasicMaterial({ color: 0x37e0c0, opacity: .22, depthWrite: false });
+  const u2e = new THREE.LineBasicMaterial({ color: 0x37e0c0, opacity: 1 });
+  const u2 = new THREE.Group(); u2.add(new THREE.Mesh(new THREE.BoxGeometry(.75, 4.2, .1), u2m), new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(.75, 4.2, .1)), u2e));
+  u2.position.set(np.x + .55, np.y, 0); comp('u2', u2m, u2e);
+  const tm = glowMat({ boost: 1.1, rim: 1, color: 0xffffff, transparent: true });
+  const truth = new THREE.Mesh(new THREE.OctahedronGeometry(.3, 0), tm); truth.position.set(np.x, np.y + 1.72, .2); comp('truth', tm);
+  const lead = new THREE.Group(); // dotted guide from forecast to truth
+  timeline.g.add(tube, ...visits, axis, drops, nextM, ring, ghost, darr, ...arcs, u1, u2, truth, lead);
+  Object.assign(timeline, { comps, ring, truth, np, today, pts, X, Y, nextM });
+  timeline.mode = 'arcs'; timeline.step = 0;
+  const MODES = {
+    arcs: { tube: 1, visits: 1, axis: 1, drops: 1, next: 1, arcs: 1, ghost: 0, delta: 0, u1: 0, u2: 0, truth: 0 },
+    test: { tube: 1, visits: 1, axis: 1, drops: 1, next: 1, arcs: .45, ghost: 1, delta: 0, u1: 0, u2: 0, truth: 0 },
+    delta: { tube: 1, visits: 1, axis: 1, drops: 1, next: 1, arcs: .6, ghost: .8, delta: 1, u1: 0, u2: 0, truth: 0 },
+    dim: { tube: .35, visits: .35, axis: .25, drops: .2, next: .5, arcs: .35, ghost: 0, delta: 0, u1: 0, u2: 0, truth: 0 },
+    bands: { tube: 1, visits: 1, axis: 1, drops: 1, next: 1, arcs: .25, ghost: 0, delta: 0, u1: 1, u2: s => s ? 1 : 0, truth: 1 }
+  };
+  timeline.update = (dt, t) => {
+    const M = MODES[timeline.mode];
+    for (const k in comps) {
+      const c = comps[k]; let tv = M[k]; if (typeof tv === 'function') tv = tv(timeline.step);
+      c.v = damp(c.v, tv, 2.6, dt);
+      const o = c.v * timeline.vis;
+      if (c.shader) c.mats.forEach(m => { m.uniforms.uO.value = o; m.uniforms.uT.value = t; });
+      else c.mats.forEach(m => { m.opacity = m.userData.base * o; m.visible = o > .003; });
+    }
+    ring.rotation.x = t * .9; ring.rotation.y = t * .6; ring.scale.setScalar(1 + .15 * Math.sin(t * 3));
+    truth.rotation.y = t * 1.5; truth.position.y = np.y + 1.72 + Math.sin(t * 2) * .06;
+    nextM.scale.setScalar(1 + .12 * Math.sin(t * 3.2));
+    const vs = Math.max(1e-3, timeline.vis); timeline.g.scale.setScalar(.85 + .15 * vs);
+  };
+}
+
+/* ================= abstain field (371 visits) ================= */
+const abstain = actor(new THREE.Group());
+{
+  const N = 371, cols = 28;
+  const flock = new Flock(new THREE.CylinderGeometry(.11, .11, 1, 10), glowMat({ boost: .16, rim: .55 }), N, { jitter: 0, spin: 0, orient: false, kMin: 1.8, kMax: 3 });
+  const items = [];
+  for (let i = 0; i < N; i++) { let g = 0; for (let k = 0; k < 6; k++) g += rnd(); g = (g - 3) / Math.sqrt(.5); items.push({ i, w: Math.exp(g * .42), c: i % cols, r: Math.floor(i / cols) }); }
+  const ranked = [...items].sort((a, b) => a.w - b.w); ranked.forEach((it, k) => it.rank = k);
+  const g1 = COL.good, g2 = COL.gold, g3 = COL.path;
+  items.forEach(it => { const u = it.rank / (N - 1); it.col = u < .5 ? g1.clone().lerp(g2, u * 2) : g2.clone().lerp(g3, (u - .5) * 2); it.h = .35 + it.w * 1.25; it.x = (it.c - (cols - 1) / 2) * .52; it.z = (it.r - 6.5) * .62; });
+  const inner = new THREE.Group(); inner.add(flock.mesh); inner.rotation.set(.32, -.38, 0); inner.scale.setScalar(.78); abstain.g.add(inner);
+  Object.assign(abstain, { flock, items, step: 0 });
+  abstain.layout = (enter) => {
+    const keep = [371, 287, 182][abstain.step];
+    for (const it of items) {
+      const k = it.rank < keep;
+      if (enter) flock.place(it.i, it.x, -2, it.z);
+      if (k) flock.tgt(it.i, it.x, it.h / 2, it.z, 1, it.h, 1, it.col, .8, enter ? (it.c + it.r) * .02 : 0);
+      else flock.tgt(it.i, it.x, it.h / 2 + 6, it.z, 0, it.h, 0, it.col, 1.5, rnd() * .5);
+    }
+  };
+  abstain.enter = () => { for (const it of items) flock.tgt(it.i, it.x, 0, it.z, 0, 0, 0, it.col); flock.snap(); abstain.layout(true); };
+  abstain.leave = () => { for (const it of items) flock.tgt(it.i, it.x, -1, it.z, 0, 0, 0, null, 1, rnd() * .3); };
+  abstain.update = (dt, t) => { inner.rotation.y = -.38 + Math.sin(t * .2) * .08; flock.update(dt, t); };
+}
+
+/* ================= slide configuration ================= */
+const Z = [0, 0, 0, 0, -45, -115, -115, -115, -185, -185, -250, -320, -320, -320, -320, -390, -390, -460, -460];
+const CFG = [
+  /* 0 title */      { cam: [0, 0, 30], look: [0, .8, 0], sw: ['cloud', { cx: 0, R: 16, cz: -12 }], fusi: [0, -3.4, 7, .8] },
+  /* 1 meet */       { cam: [3.4, .4, 11.5], look: [.2, 0, 0], sw: ['cloud', { cx: 3, R: 15, cz: -11 }], fusi: [3, -.4, 0, .9] },
+  /* 2 world */      { cam: [0, 1.5, 25], look: [0, 0, 0], sw: ['cloud', { cx: 9, R: 9, wx: .85 }], fusi: [4.5, 3, 7, .7] },
+  /* 3 storm */      { cam: [-.8, -1.2, 22], look: [0, .3, 0], sw: ['cloud', { cx: 9, R: 9, wx: .85, health: 0 }], fusi: [4.5, 2.6, 7, .7, 'worried'], storm: 1, infl: 1 },
+  /* 4 questions */  { cam: [0, 0, 28], look: [0, 0, 0], sw: ['far'], fusi: [0, 7, 2, .62], storm: .3, infl: .45 },
+  /* 5 data */       { cam: [0, 3.5, 27], look: [0, 0, 0], sw: ['far'], fusi: [3.2, -5.4, 8, .55], strands: [7.6, .3, 0], infl: .12 },
+  /* 6 split */      { cam: [1.5, -.5, 25], look: [2, 0, 0], sw: ['far'], fusi: [12.6, 4.6, 2, .48], cohort: [5.6, 0, 0], vault: [13, -.9, 0] },
+  /* 7 guilds */     { cam: [0, .5, 26], look: [0, 0, 0], sw: ['guilds', { cx: 7.4 }], fusi: [7.4, 0, 2.5, .5] },
+  /* 8 c2 today */   { cam: [0, .5, 26], look: [0, 0, 0], sw: ['teams', { cx: 8 }], fusi: [12.8, 4.7, 2, .46, 'worried'], thermo: [8, -.2, 0], storm: .4, infl: .5 },
+  /* 9 c2 future */  { cam: [0, 0, 25], look: [0, 0, 0], sw: ['split', { cx: 7 }], fusi: s => s ? [11.2, .3, 4.4, .66, 'hero'] : [7, 0, 1.5, .42, 'hidden'], cameo: s => s > 0, infl: .2 },
+  /* 10 threads */   { cam: [0, 0, 25], look: [0, 0, 0], sw: ['far'], fusi: [12.4, -5.4, 2, .46], threads: [6.8, 0, 0] },
+  /* 11 c1 model */  { cam: [0, .5, 25], look: [0, 0, 0], sw: ['far'], fusi: [12.6, 4.4, 1, .46], timeline: [6.6, -.6, 0, 'arcs'] },
+  /* 12 tests */     { cam: [1, 2, 26], look: [0, 0, 0], sw: ['far'], fusi: [12.4, -5.4, 2, .44], timeline: [8.2, -.3, 0, 'test'] },
+  /* 13 breakthru */ { cam: [-1, -1, 26], look: [0, 0, 0], sw: ['far'], fusi: [12.6, 4.6, 1, .44], timeline: [8.2, -.5, 0, 'delta'] },
+  /* 14 score */     { cam: [0, 0, 34], look: [0, 0, 0], sw: ['halo', {}], fusi: [0, -8, 8, .58, 'happy'], timeline: [0, 0, -8, 'dim'] },
+  /* 15 c3 */        { cam: [0, 0, 25], look: [0, 0, 0], sw: ['far'], fusi: s => [11.4, 4.4, 1, .46, s ? 'normal' : 'worried'], timeline: [6.9, -.6, 0, 'bands'], storm: .9, infl: .9 },
+  /* 16 abstain */   { cam: [0, 2.5, 24], look: [0, -.5, 0], sw: ['far'], fusi: s => [11, 4.4, 1, .46, s === 2 ? 'happy' : 'normal'], abstain: [7.4, -2, 0], storm: .3, infl: .45 },
+  /* 17 next */      { cam: [0, 1, 25], look: [0, 0, 0], sw: ['cloud', { cx: 10, R: 7.5, wx: .85, cz: -3 }], fusi: [4.6, 3, 7, .68, 'happy'], vault: [5.4, -3.6, 6] },
+  /* 18 close */     { cam: [0, 0, 30], look: [0, 0, 0], sw: ['halo', {}], fusi: [0, -5.9, 7, .78, 'happy'] }
+];
+const ACTORS = { strands, cohort, vault, thermo, cameo, threads, timeline, abstain };
+
+/* ================= 3D labels ================= */
+const LABELS = [], labRoot = $('#labels'), _lv = V();
+function lab(html, cls, pos, when) { const el = document.createElement('div'); el.className = 'lab ' + (cls || ''); el.innerHTML = html; labRoot.appendChild(el); LABELS.push({ el, pos, when }); }
+const at = (s, minStep = 0, maxStep = 99) => (c, st) => c === s && st >= minStep && st <= maxStep;
+// guilds
+GUILDS.forEach((g, i) => lab(GUILD_NAME[i], '', () => _lv.set(7.4 + g.x + Math.cos(g.a) * (g.r + .9), g.y + Math.sin(g.a) * (g.r + .6), Z[7] + 1), at(7)));
+// cohort / vault
+lab('Test round', 'g', () => cohort.ring.getWorldPosition(_lv).add(V(0, -2.4, 0)), at(6));
+lab('Sealed · 18 people · 74 pairs', 'g big', () => vault.g.getWorldPosition(_lv).add(V(0, -2.7, 0)), at(6));
+lab('Final exam · opened once', 'g', () => vault.g.getWorldPosition(_lv).add(V(0, -2.6, 0)), at(17));
+// c2 today
+lab('Pathobionts · β +0.084', 'm big', () => _lv.set(8 - 5, 4.2, Z[8]), at(8));
+lab('Good-to-bad ratio · β −0.075', 't big', () => _lv.set(8 + 5, -3.4, Z[8]), at(8));
+lab('Calprotectin', 'o', () => _lv.set(8, 3.9, Z[8]), at(8));
+// c2 future
+lab('All patients pooled · 0 bacteria pass', '', () => _lv.set(7, 5.4, Z[9]), at(9, 0, 0));
+lab('Crohn’s disease (CD)', 'v big', () => _lv.set(7 - 4.4, 4.3, Z[9]), at(9, 1));
+lab('Ulcerative colitis (UC)', 'c big', () => _lv.set(7 + 4.3, 4.3, Z[9]), at(9, 1));
+lab('<i>Barnesiella</i> ↓ FC', 't', () => _lv.set(7 - 3.4, 2.1, Z[9] + 4), at(9, 1));
+lab('<i>Dialister</i> ↑ FC', 'm', () => _lv.set(7 - 5.4, -2.6, Z[9] + 3.6), at(9, 1));
+lab('Fusi ↓ FC · FDR 0.0053', 'g', () => fusi.g.getWorldPosition(_lv).add(V(0, -1.3, 0)), at(9, 1));
+// threads
+lab('Bacteria', 't big', () => _lv.set(6.8 - 6.5, 6.4, Z[10]), at(10));
+lab('Pathways', 'v big', () => _lv.set(6.8, 6.4, Z[10]), at(10));
+lab('Future FC', 'o big', () => _lv.set(6.8 + 6.5, 1.6, Z[10]), at(10));
+// timeline
+lab('Past visits', '', () => timeline.g.localToWorld(_lv.set(-4, -4.35, 0)), (c) => c === 11);
+lab('Today', 'g', () => timeline.g.localToWorld(_lv.copy(timeline.today).add(V(-.2, .75, 0))), (c) => c >= 11 && c <= 13);
+lab('Next visit?', 'g', () => timeline.g.localToWorld(_lv.copy(timeline.np).add(V(.2, -1.05, 0))), (c) => c >= 11 && c <= 13);
+lab('Copy today', '', () => timeline.g.localToWorld(_lv.copy(timeline.today).add(V(1.4, .55, 0))), (c) => c === 12);
+lab('Δ = predicted nudge', 'o', () => timeline.g.localToWorld(_lv.copy(timeline.np).add(V(2.6, .5, 0))), (c) => c === 13);
+lab('True flare value', '', () => timeline.g.localToWorld(_lv.copy(timeline.np).add(V(0, 2.45, 0))), at(15));
+lab('U1 · missed ✕', 'm', () => timeline.g.localToWorld(_lv.copy(timeline.np).add(V(-2.1, -.2, 0))), at(15));
+lab('U2 · covered ✓', 't', () => timeline.g.localToWorld(_lv.copy(timeline.np).add(V(2.2, -.9, 0))), at(15, 1));
+
+/* ================= slide engine ================= */
+const slides = $$('.slide');
+const N = slides.length;
+let cur = -1, step = 0, slideStart = 0, prevChap = null;
+const camFrom = { p: V(), t: V() }, camTo = { p: V(), t: V() }, camP = V(0, 2, 150), camL = V(0, 0, 0);
+let camT0 = 0, camDur = 1, camArc = 0, nowT = 0;
+let infl = 0, tinfl = 0, stageZ = 0;
+const say = $('#say'), sayTxt = $('.txt', say);
+let sayCur = '';
+const resolve = (v) => typeof v === 'function' ? v(step) : v;
+
+function setSay(text) {
+  if (text === sayCur) return; sayCur = text;
+  if (!text) { say.classList.remove('on'); return; }
+  sayTxt.style.opacity = 0;
+  setTimeout(() => { sayTxt.textContent = text; sayTxt.style.opacity = 1; say.classList.add('on'); }, 260);
+}
+
+function applySlide(first) {
+  const c = CFG[cur], z = Z[cur];
+  stageZ = z;
+  // swarm
+  const [name, P] = c.sw; const nP = Object.assign({ z, step }, P || {});
+  const changed = swarm.fn !== F[name] || JSON.stringify(swarm.P) !== JSON.stringify(nP);
+  swarm.fn = F[name]; swarm.P = nP;
+  if (changed) swarmApply(nowT, true);
+  // fusi
+  const fz = resolve(c.fusi); fusi.tp.set(fz[0], fz[1], z + fz[2]); fusi.ts = fz[3]; fusi.mood = fz[4] || 'normal';
+  // atmosphere
+  storm.tl = c.storm || 0; tinfl = c.infl || 0;
+  // actors
+  for (const k in ACTORS) {
+    const a = ACTORS[k]; let v = resolve(c[k]);
+    if (k === 'cameo') { a.tv = v ? 1 : 0; a.pos.set(7, 0, Z[9]); if (!a.g.visible && v) a.g.position.copy(a.pos); continue; }
+    const on = !!v;
+    if (on) {
+      a.pos.set(v[0], v[1], z + v[2]);
+      if (k === 'timeline') { a.mode = v[3]; a.step = step; }
+      if (k === 'abstain' && a.on) { if (a.step !== step) { a.step = step; a.layout(false); } }
+      if (!a.on) { a.g.position.copy(a.pos); a.g.visible = true; if (k === 'abstain') a.step = step; a.enter && a.enter(); }
+    } else if (a.on && a.leave) a.leave();
+    a.on = on; a.tv = on ? 1 : 0;
+  }
+  // bubble
+  const s = slides[cur];
+  let sv = s.dataset.say;
+  for (let k = step; k > 0; k--) { const v = s.getAttribute('data-say-' + k); if (v) { sv = v; break; } }
+  setSay(sv);
+  // steps in DOM
+  $$('[data-step]', s).forEach(el => el.classList.toggle('shown', step >= +el.dataset.step));
+  $$('.abs button', s).forEach(b => b.classList.toggle('cur', +b.dataset.go === step));
+  // step-gated counters
+  $$('[data-step] [data-count]', s).forEach(el => { if (step >= +el.closest('[data-step]').dataset.step && !el._done) countUp(el, 200); });
+  // grade + HUD
+  $('#grade').className = s.classList.contains('center') ? 'center' : '';
+  $('#count').textContent = String(cur + 1).padStart(2, '0') + ' / ' + String(N).padStart(2, '0');
+  $('#prog').style.width = ((cur + (step + 1) / ((+s.dataset.steps || 0) + 1)) / N * 100) + '%';
+  $('#notes .t').textContent = `SLIDE ${cur + 1} · STEP ${step + 1}/${(+s.dataset.steps || 0) + 1}`;
+  $('#notes .b').textContent = s.dataset.notes || '';
+}
+
+function countUp(el, delay) {
+  el._done = true; const to = +el.dataset.count, dec = +el.dataset.dec || 0, t0 = performance.now() + delay, dur = 1500;
+  const fmt = v => dec === 0 ? Math.round(v).toLocaleString('en-US') : v.toFixed(dec);
+  el.textContent = fmt(0);
+  const tick = () => { const u = clamp((performance.now() - t0) / dur, 0, 1); el.textContent = fmt(to * (1 - Math.pow(1 - u, 3))); if (u < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
+function go(i, { snap = false, st = 0 } = {}) {
+  i = clamp(i, 0, N - 1);
+  if (i === cur && st === step) return;
+  const prev = cur, prevEl = slides[prev];
+  if (i !== cur) {
+    if (prevEl) { prevEl.classList.remove('on'); prevEl.classList.add('out'); setTimeout(() => prevEl.classList.remove('out'), 700); }
+    cur = i; step = st; slideStart = performance.now();
+    const s = slides[cur];
+    const [chn, chName] = (s.dataset.ch || '0|').split('|');
+    const chapChange = prevChap !== null && chn !== prevChap && !snap && chn !== '0';
+    prevChap = chn;
+    s.style.setProperty('--base', chapChange ? '1500ms' : snap ? '200ms' : '520ms');
+    if (chapChange) {
+      const ch = $('#chap'); $('.num', ch).textContent = chn === '6' ? 'EPILOGUE' : 'CHAPTER 0' + chn; $('.nm', ch).textContent = chName.replace(/ · C\d/, '');
+      ch.classList.remove('show'); void ch.offsetWidth; ch.classList.add('show');
+    }
+    $('#chname').textContent = chName;
+    s.querySelectorAll('[data-count]').forEach(el => { el._done = false; el.textContent = '0'; });
+    requestAnimationFrame(() => s.classList.add('on'));
+    s.querySelectorAll('[data-count]').forEach(el => { if (!el.closest('[data-step]')) countUp(el, (chapChange ? 1500 : 520) + 400); });
+    // camera
+    const c = CFG[cur], z = Z[cur];
+    camFrom.p.copy(camP); camFrom.t.copy(camL);
+    camTo.p.set(c.cam[0], c.cam[1], z + c.cam[2]); camTo.t.set(c.look[0], c.look[1], z + c.look[2]);
+    const dist = camFrom.p.distanceTo(camTo.p);
+    camDur = snap ? 0.001 : clamp(1.5 + dist * .011, 1.6, 3.1); camArc = snap ? 0 : clamp(dist * .02, 0, 3.5); camT0 = nowT;
+    if (snap) { camP.copy(camTo.p); camL.copy(camTo.t); }
+    history.replaceState(null, '', '#' + (cur + 1));
+  } else step = st;
+  applySlide(prev === -1);
+}
+function next() { const s = slides[cur], n = +s.dataset.steps || 0; if (step < n) go(cur, { st: step + 1 }); else go(cur + 1); }
+function prev() { if (step > 0) go(cur, { st: step - 1 }); else go(cur - 1); }
+
+addEventListener('keydown', e => {
+  const k = e.key;
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(k)) { e.preventDefault(); next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(k)) { e.preventDefault(); prev(); }
+  else if (k === 'Home') go(0); else if (k === 'End') go(N - 1);
+  else if (k === 'f' || k === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.(); }
+  else if (k === 'n' || k === 'N') document.body.classList.toggle('shownotes');
+  else if (k === 'b' || k === 'B' || k === '.') document.body.classList.toggle('black');
+  else if (k === 'h' || k === 'H') document.body.classList.toggle('nohud');
+});
+addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (b) { go(cur, { st: +b.dataset.go }); return; }
+  if (e.target.closest('#notes')) return;
+  (e.clientX > innerWidth * .25 ? next : prev)();
+});
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); composer.setSize(innerWidth, innerHeight);
+});
+
+/* ================= frame loop ================= */
+const clock = new THREE.Clock();
+const lastCam = V(); let fpsAcc = 0, fpsN = 0, lowered = false;
+let simT = 0;
+function frame() {
+  const real = clock.getDelta(); simT += Math.min(real, .1);
+  tick(Math.min(real, .1), simT);
+  requestAnimationFrame(frame);
+}
+function tick(dt, t) {
+  nowT = t;
+  // camera
+  const u = clamp((t - camT0) / camDur, 0, 1), e = easeIO(u);
+  camP.lerpVectors(camFrom.p, camTo.p, e); camP.y += Math.sin(Math.PI * e) * camArc;
+  camL.lerpVectors(camFrom.t, camTo.t, e);
+  camera.position.set(camP.x + Math.sin(t * .21) * .35, camP.y + Math.sin(t * .17) * .25, camP.z + Math.sin(t * .13) * .3);
+  camera.lookAt(camL);
+  const spd = camera.position.distanceTo(lastCam) / Math.max(dt, 1e-3); lastCam.copy(camera.position);
+  fin.uniforms.uAb.value = damp(fin.uniforms.uAb.value, .003 + Math.min(.045, spd * .0012), 6, dt);
+  bloom.strength = damp(bloom.strength, .62 + Math.min(.5, spd * .012) + storm.lvl * .15, 4, dt);
+  fin.uniforms.uTime.value = t;
+  // atmosphere
+  infl = damp(infl, tinfl, 1.2, dt);
+  tunMat.uniforms.uInfl.value = infl; tunMat.uniforms.uTime.value = t; tunMat.uniforms.uCam.value.copy(camera.position);
+  scene.background.copy(BG).lerp(BG_INF, infl * .8); scene.fog.color.copy(scene.background);
+  specks.rotation.z = t * .01;
+  // actors
+  if (swarm.fn && swarm.fn.dynamic) swarmApply(t, false);
+  swarm.rods.update(dt, t); swarm.cocci.update(dt, t);
+  updateFusi(dt, t);
+  updateStorm(dt, t, stageZ);
+  for (const k in ACTORS) { const a = ACTORS[k]; actorStep(a, dt); if (a.g.visible) a.update(dt, t); }
+  if (!tick.skipRender) composer.render();
+  // speech bubble follows Fusi
+  if (say.classList.contains('on')) {
+    _lv.copy(fusi.g.position); _lv.y += 1.1 * fusi.s + .5; _lv.project(camera);
+    const W = innerWidth, H = innerHeight, bw = say.offsetWidth, bh = say.offsetHeight;
+    let x = (_lv.x * .5 + .5) * W, y = (-_lv.y * .5 + .5) * H, below = false;
+    if (y - bh - 18 < 12) { below = true; _lv.copy(fusi.g.position); _lv.y -= 1.1 * fusi.s + .4; _lv.project(camera); y = (-_lv.y * .5 + .5) * H + 18; }
+    const cx = clamp(x - bw / 2, 16, W - bw - 16);
+    say.style.setProperty('--tail', clamp(x - cx, 20, bw - 20) + 'px');
+    say.classList.toggle('below', below);
+    say.style.transform = `translate(${cx}px,${below ? y : y - bh - 18}px)`;
+  }
+  // labels
+  const ready = performance.now() - slideStart > 1100;
+  for (const L of LABELS) {
+    const on = ready && L.when(cur, step);
+    if (on) {
+      L.pos(); _lv.project(camera);
+      if (_lv.z < 1) L.el.style.transform = `translate(${(_lv.x * .5 + .5) * innerWidth}px,${(-_lv.y * .5 + .5) * innerHeight}px) translate(-50%,-50%)`;
+    }
+    if (L.el._on !== on) { L.el._on = on; L.el.classList.toggle('on', on); }
+  }
+  // adaptive resolution
+  if (!lowered && !tick.skipRender) { fpsAcc += dt; fpsN++; if (fpsN === 90) { if (fpsAcc / fpsN > 1 / 40 && DPR > .8 && document.visibilityState === 'visible') { DPR = DPR > 1 ? 1 : .8; lowered = DPR <= .8; renderer.setPixelRatio(DPR); composer.setPixelRatio(Math.min(DPR, 1)); composer.setSize(innerWidth, innerHeight); } fpsAcc = 0; fpsN = 0; } }
+}
+
+window.__mt = { settle(sec = 4) { document.body.classList.add('notrans'); tick.skipRender = true; for (let i = 0; i < sec * 20; i++) { simT += .05; tick(.05, simT); } tick.skipRender = false; }, renderer, composer, bloom, fin, scene, camera, tunMat, swarm, storm, fusi, ACTORS };
+/* ================= start ================= */
+const start = clamp((parseInt(location.hash.slice(1)) || 1) - 1, 0, N - 1);
+if (start === 0) {
+  camP.set(0, 3, 150); camL.set(0, 0, 60);
+  go(0);
+  camFrom.p.set(0, 3, 150); camFrom.t.set(0, 0, 60); camDur = 5.2; camArc = 0;
+  // swarm starts spread down the tunnel, then gathers
+  for (const fl of [swarm.rods, swarm.cocci]) { for (let i = 0; i < fl.n; i++) fl.place(i, (rnd() - .5) * 40, (rnd() - .5) * 26, 120 - rnd() * 160); }
+  fusi.g.position.set(0, 1, 110);
+} else {
+  go(start, { snap: true });
+  swarm.rods.snap(); swarm.cocci.snap();
+  fusi.g.position.copy(fusi.tp); fusi.s = fusi.ts;
+}
+camT0 = 0; clock.start();
+requestAnimationFrame(() => document.body.classList.add('ready'));
+frame();
+</script>
+</body>
+</html>

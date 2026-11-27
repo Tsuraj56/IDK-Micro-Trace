@@ -1,14 +1,14 @@
 @echo off
 setlocal EnableExtensions
 rem ============================================================================
-rem  MICRO-TRACE 3D website launcher
+rem  MICRO-TRACE 3D website & ML backend launcher
 rem
-rem    run-website.bat          production build (fastest, smooth): http://127.0.0.1:4173
-rem    run-website.bat dev      live-reload dev server (slower):     http://localhost:5173
+rem    run-website.bat          production build + unified server: http://127.0.0.1:8000
+rem    run-website.bat dev      live-reload dev server (slower):  http://localhost:5173
 rem    run-website.bat help     show this help
 rem
-rem  Starts the FastAPI simulator backend (port 8000) in its own window, then the
-rem  website in this window. Close both windows (or press Ctrl+C) to stop.
+rem  In default mode, builds web/dist and starts a single FastAPI/Uvicorn server
+rem  on port 8000 serving both the frontend and all ML /api/* endpoints.
 rem ============================================================================
 
 set "ROOT=%~dp0"
@@ -67,39 +67,41 @@ if not exist "%WEB%\node_modules" (
   popd
 )
 
-rem ---- 5. API in its own window -----------------------------------------------
-netstat -ano | findstr /r /c:":8000 .*LISTENING" >nul 2>nul
-if errorlevel 1 (
-  echo  [start] Simulator API on http://127.0.0.1:8000  ^(separate window^)
-  start "MICRO-TRACE API (close to stop)" /d "%ROOT%" cmd /k ""%PY%" -m uvicorn micro_trace.webapp.api:app --app-dir micro_trace/src --host 127.0.0.1 --port 8000"
-) else (
-  echo  [ok]    Simulator API already running on port 8000
-)
-
-rem ---- 6. the website ------------------------------------------------------------
-pushd "%WEB%"
+rem ---- 5. API & website --------------------------------------------------------
 if /i "%MODE%"=="dev" (
+  netstat -ano | findstr /r /c:":8000 .*LISTENING" >nul 2>nul
+  if errorlevel 1 (
+    echo  [start] Backend API on http://127.0.0.1:8000  ^(separate window^)
+    start "MICRO-TRACE API (close to stop)" /d "%ROOT%" cmd /k ""%PY%" -m uvicorn micro_trace.webapp.api:app --app-dir micro_trace/src --host 127.0.0.1 --port 8000"
+  ) else (
+    echo  [ok]    Backend API already running on port 8000
+  )
+  pushd "%WEB%"
   echo  [start] Dev server on http://localhost:5173  ^(Ctrl+C to stop^)
   start "" /min powershell -NoProfile -Command "Start-Sleep 4; Start-Process 'http://localhost:5173/'"
   call npx vite --port 5173 --strictPort
+  popd
 ) else (
-  echo  [build] Building the production site...
+  pushd "%WEB%"
+  echo  [build] Building the production site into web\dist...
   call npx vite build
   if errorlevel 1 ( popd & echo  [error] Build failed. & goto :fail )
-  echo  [start] Website on http://127.0.0.1:4173  ^(Ctrl+C to stop^)
-  start "" /min powershell -NoProfile -Command "Start-Sleep 3; Start-Process 'http://127.0.0.1:4173/'"
-  call npx vite preview --port 4173 --strictPort --host 127.0.0.1
+  popd
+  echo  [start] Unified backend ^(frontend + ML models^) on http://127.0.0.1:8000  ^(Ctrl+C to stop^)
+  echo          API docs: http://127.0.0.1:8000/docs
+  start "" /min powershell -NoProfile -Command "Start-Sleep 3; Start-Process 'http://127.0.0.1:8000/'"
+  pushd "%ROOT%"
+  "%PY%" -m uvicorn micro_trace.webapp.api:app --app-dir micro_trace/src --host 127.0.0.1 --port 8000
+  popd
 )
-popd
 goto :eof
 
 :help
 echo.
-echo  run-website.bat          production build, opens http://127.0.0.1:4173 (recommended)
-echo  run-website.bat dev      dev server with live reload, opens http://localhost:5173
+echo  run-website.bat          production build + unified server at http://127.0.0.1:8000 (recommended)
+echo  run-website.bat dev      dev server (http://localhost:5173) + API (http://127.0.0.1:8000)
 echo.
-echo  The simulator API runs on http://127.0.0.1:8000 in a separate window.
-echo  Without it the site still works; the simulator shows stored results only.
+echo  In default mode, FastAPI/Uvicorn serves both the frontend and all /api/* ML endpoints on port 8000.
 goto :eof
 
 :fail
