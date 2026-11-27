@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MICRO-TRACE — Longitudinal Gut Microbiome &amp; Calprotectin Evaluation</title>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <main class="page-main">
+
+    <!-- HERO: Narrow talk, wide headline -->
+    <header class="hero wrap grid" id="top">
+      <div class="hero-left">
+        <a class="wordmark" href="#top">MICRO-TRACE</a>
+        <p class="hero-talk" data-rise style="--i:0">
+          In 56&nbsp;IBD participants from HMP2, today’s fecal calprotectin beats stool metagenomics for next-visit forecasts.
+        </p>
+        <div class="hero-actions" data-rise style="--i:1">
+          <a class="button" href="#forecast-tool">Try the forecast</a>
+          <a class="link hero-secondary-link" href="#contrasts">Read the findings</a>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <nav class="top-nav" aria-label="Primary">
+          <a class="link" href="#cohort">Cohort</a>
+          <a class="link" href="#contrasts">Forecast</a>
+          <a class="link" href="#biology">Biology</a>
+          <a class="link" href="#forecast-tool">Intervals</a>
+        </nav>
+
+        <h1 class="display hero-title lines">
+          <span class="line"><span data-line style="--i:0">LINES BEAT</span></span>
+          <span class="line"><span data-line style="--i:1">SEQUENCING</span></span>
+        </h1>
+
+        <div class="hero-media-wrap">
+          <div class="hero-figure-box">
+            <img
+              class="hero-photo cover"
+              src="assets/small-intestine-265-23-human.jpg"
+              width="1920"
+              height="1229"
+              alt="Light micrograph of human small intestinal mucosal villi"
+              fetchpriority="high"
+              decoding="async"
+            >
+          </div>
+          <div class="hero-stat-block" data-rise style="--i:2">
+            <p class="hero-stat-num nums">0.2569</p>
+            <p class="hero-stat-label">Best development MAE from today’s calprotectin and elapsed days.</p>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1 (intro): Headline crossing onto a photograph -->
+    <section class="section wrap intro-section" id="cohort" aria-labelledby="cohort-heading">
+      <div class="grid intro-stage">
+        <h2 class="intro-heading" id="cohort-heading" data-reveal>
+          <span class="intro-line">Fifty-six IBD</span>
+          <span class="intro-line intro-cross">participants</span>
+        </h2>
+
+        <figure class="intro-plate-main shutter" data-reveal>
+          <img
+            class="cover"
+            src="assets/histological-section-of-the-large-intestine-colon.jpg"
+            width="1889"
+            height="1769"
+            alt="Histological section of human colonic mucosa and glandular epithelium"
+            loading="lazy"
+            decoding="async"
+          >
+        </figure>
+
+        <div class="intro-copy" data-reveal>
+          <p>
+            From 131&nbsp;HMP2 participants across five US centers, 56&nbsp;IBD development patients contributed 286&nbsp;paired visits at a median 54-day gap.
+          </p>
+          <p>
+            All splits were participant-grouped with zero overlap. Because the frozen test run crashed on missing age in 3 of 13&nbsp;test participants, all test figures are reported post hoc.
+          </p>
+        </div>
+
+        <figure class="intro-plate-sub shutter" data-reveal>
+          <video
+            class="cover"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="assets/septins-regulate-bacterial-entry-into-host-cells-poster.jpg"
+            width="1920"
+            height="478"
+            aria-label="Time-lapse microscopy of bacterial entry into host cells"
+          >
+            <source src="assets/septins-regulate-bacterial-entry-into-host-cells.webm" type="video/webm">
+          </video>
+        </figure>
+      </div>
+    </section>
+
+    <!-- SECTION 2 (proof): Plain names in columns + cropped data-ui table -->
+    <section class="section wrap proof-section" id="contrasts" aria-labelledby="contrasts-heading">
+      <div class="grid">
+        <h2 class="proof-heading" id="contrasts-heading" data-reveal>
+          Forecasting<br>contrasts
+        </h2>
+
+        <div class="proof-columns" data-reveal>
+          <div class="proof-col" data-reveal>
+            <p class="proof-col-head">Baselines</p>
+            <p>Training mean 0.5029</p>
+            <p>Persistence 0.2662</p>
+            <p>LAD AR(1) 0.2615</p>
+            <p>LAD AR(1) + days 0.2569</p>
+          </div>
+          <div class="proof-col" data-reveal>
+            <p class="proof-col-head">Clinical arms</p>
+            <p>M1 clinical 0.2748</p>
+            <p>M1 + sequencing QC 0.2631</p>
+            <p>M1 + history 0.2658</p>
+            <p>Worse than line p = 0.008</p>
+          </div>
+          <div class="proof-col" data-reveal>
+            <p class="proof-col-head">Metagenomics</p>
+            <p>M2 species CLR 0.2643</p>
+            <p>M3 pathways 0.2663</p>
+            <p>M4 multi-omic 0.2690</p>
+            <p>M5 full history 0.2697</p>
+          </div>
+          <div class="proof-col" data-reveal>
+            <p class="proof-col-head">Confirmatory rule</p>
+            <p>All microbiome Holm p &ge; 0.296</p>
+            <p>Nested CV shrank omics</p>
+            <p>2 of 32 two-fold rises caught</p>
+            <p>Post-hoc test all within 0.004</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid" style="margin-top: 3.5rem;">
+        <div class="spine-right" data-ui data-reveal>
+          <div class="ui-toolbar" role="tablist" aria-label="Forecast audit tables">
+            <button class="ui-tab is-active" type="button" role="tab" aria-selected="true" data-c1tab="dev">Development IBD (n = 56)</button>
+            <button class="ui-tab" type="button" role="tab" aria-selected="false" data-c1tab="test">Post-hoc test (n = 13)</button>
+            <button class="ui-tab" type="button" role="tab" aria-selected="false" data-c1tab="subtypes">Subtype exploratory</button>
+          </div>
+          <div id="c1TableHost" class="ui-table-wrap"></div>
+          <p class="ui-footnote" id="c1Footnote">
+            Confirmatory contrasts on 286&nbsp;IBD development pairs. Positive Δ&nbsp;MAE favors the candidate; none of M2–M5 beat M1 after Holm correction.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3 (showcase): Square plate, spare text -->
+    <section class="section wrap showcase-section" id="biology" aria-labelledby="biology-heading">
+      <div class="showcase-split">
+        <figure class="showcase-media shutter" data-reveal>
+          <img
+            id="showcaseImg"
+            class="cover showcase-img-crop"
+            src="assets/prochlorococcus-sem.png"
+            width="1920"
+            height="732"
+            alt="Scanning electron micrograph of bacterial cells showing microbial morphology"
+            loading="lazy"
+            decoding="async"
+          >
+        </figure>
+
+        <div class="showcase-right" data-reveal>
+          <div class="showcase-tabs" role="tablist" aria-label="Within-participant microbiome checks">
+            <button class="showcase-tab is-active" type="button" role="tab" aria-selected="true" data-c2tab="primary">Primary CLR</button>
+            <button class="showcase-tab" type="button" role="tab" aria-selected="false" data-c2tab="stress">Stress tests</button>
+            <button class="showcase-tab" type="button" role="tab" aria-selected="false" data-c2tab="test">Post-hoc test</button>
+          </div>
+
+          <div class="showcase-body">
+            <h2 class="showcase-title" id="biology-heading">One fragile<br>species</h2>
+            <p class="showcase-desc" id="c2Desc">
+              Across 318&nbsp;IBD visits (118&nbsp;species, 361&nbsp;pathways, 7&nbsp;guilds), only <em>Ruminococcus bicirculans</em> passed FDR&nbsp;0.05 (&beta;&nbsp;=&nbsp;&minus;0.086, q&nbsp;=&nbsp;0.035). Zero pathways passed, so stratified attribution was not run.
+            </p>
+          </div>
+
+          <div class="showcase-actions">
+            <a class="showcase-cell cell-primary" href="#forecast-tool">Try the forecast</a>
+            <a class="showcase-cell cell-secondary" href="#ledger">View the ledger</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4 (how-it-works): Lines that step across + THE ONE LIVE THING -->
+    <section class="section wrap steps-section" id="forecast-tool" aria-labelledby="steps-heading">
+      <div class="grid step-list">
+        <div class="step-row step-1" data-reveal>
+          <h2 class="step-line" id="steps-heading">First, measure calprotectin.</h2>
+          <p class="step-sub">Median baseline was 149.2&nbsp;µg/g across 286&nbsp;IBD pairs, with 58&nbsp;visits reaching 250&nbsp;µg/g or higher.</p>
+        </div>
+
+        <div class="step-row step-2" data-reveal>
+          <p class="step-line">Next, fit elapsed days.</p>
+          <p class="step-sub">Today’s log10(FC+1) and visit gap cut MAE to 0.2569, beating persistence and clinical covariates.</p>
+        </div>
+
+        <div class="step-row step-3" data-reveal>
+          <p class="step-line">Attach conformal bounds.</p>
+          <p class="step-sub">Participant-weighted intervals hit 92.7% coverage, yet median width spans 1,228&nbsp;µg/g.</p>
+        </div>
+
+        <div class="step-row step-4" data-reveal>
+          <p class="step-line step-accent">Check both clinical cutoffs.</p>
+          <p class="step-sub">When 72.4% of intervals cross both 50 and 250&nbsp;µg/g, selective abstention failed its gate (Spearman &minus;0.0895).</p>
+        </div>
+      </div>
+
+      <!-- THE ONE LIVE THING -->
+      <div class="grid" style="margin-top: 4rem;">
+        <div class="spine-right" data-ui data-reveal>
+          <div class="ui-sim-head">
+            <h3 class="ui-sim-title">Live U0 Conformal Forecast Simulator</h3>
+            <p class="ui-sim-note">Computes the fitted LAD AR(1)+horizon point estimate and the verified 90% U0 conformal interval (&plusmn;0.932 log10).</p>
+          </div>
+
+          <div class="ui-sliders">
+            <div class="ui-slider-group">
+              <label for="fcInput">
+                <span>Today’s fecal calprotectin</span>
+                <strong class="nums" id="fcReadout">149 µg/g</strong>
+              </label>
+              <input id="fcInput" type="range" min="15" max="500" value="149" step="1">
+            </div>
+
+            <div class="ui-slider-group">
+              <label for="daysInput">
+                <span>Days to next visit</span>
+                <strong class="nums" id="daysReadout">54 days</strong>
+              </label>
+              <input id="daysInput" type="range" min="7" max="120" value="54" step="1">
+            </div>
+          </div>
+
+          <div class="ui-sim-output" aria-live="polite">
+            <div class="ui-bar-track">
+              <div class="ui-cut cut-50" style="left: 48.8%;" title="50 µg/g remission threshold"><span>50</span></div>
+              <div class="ui-cut cut-250" style="left: 68.5%;" title="250 µg/g active flare threshold"><span>250</span></div>
+              <div class="ui-interval" id="simInterval" style="left: 34.4%; width: 53.3%;"></div>
+              <div class="ui-point" id="simPoint" style="left: 61.1%;"></div>
+            </div>
+            <p class="ui-sim-numbers nums" id="simNumbers">Point forecast: 137 µg/g &mdash; 90% U0 interval: [15, 1,181] µg/g</p>
+            <p class="ui-sim-verdict" id="simVerdict">Spans both 50 and 250 µg/g clinical cutoffs (true for 72.4% of development forecasts).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5 (stats): Column aligned on the decimal -->
+    <section class="section wrap stats-section" id="ledger" aria-labelledby="ledger-heading">
+      <div class="grid stats-grid">
+        <div class="stats-left" data-reveal>
+          <h2 class="stats-heading" id="ledger-heading">
+            <span class="muted">What the</span><br>
+            <span>numbers prove</span>
+          </h2>
+          <figure class="stats-plate shutter" data-reveal>
+            <img
+              class="cover"
+              src="assets/large-intestine-248-21-mouse-embedded-in.jpg"
+              width="1920"
+              height="1228"
+              alt="High-resolution micrograph of Epon-embedded intestinal epithelium"
+              loading="lazy"
+              decoding="async"
+            >
+          </figure>
+        </div>
+
+        <div class="stats-right">
+          <div class="ledger-row" data-reveal>
+            <span class="ledger-whole nums">0</span>
+            <span class="ledger-dec nums">.2569</span>
+            <span class="ledger-cap">MAE in log10(FC+1) for the two-input calprotectin line, lowest among all models on IBD development pairs.</span>
+          </div>
+          <div class="ledger-row" data-reveal>
+            <span class="ledger-whole nums">0</span>
+            <span class="ledger-dec nums">.296</span>
+            <span class="ledger-cap">Smallest Holm-adjusted p-value across M2–M5 metagenomic contrasts against clinical M1.</span>
+          </div>
+          <div class="ledger-row" data-reveal>
+            <span class="ledger-whole nums">92</span>
+            <span class="ledger-dec nums">.7</span>
+            <span class="ledger-cap">Percent participant-weighted U0 coverage on development (83.9% in ulcerative colitis; 98.4% in Crohn’s disease).</span>
+          </div>
+          <div class="ledger-row" data-reveal>
+            <span class="ledger-whole nums">72</span>
+            <span class="ledger-dec nums">.4</span>
+            <span class="ledger-cap">Percent of 90% conformal intervals spanning both 50 and 250&nbsp;µg/g thresholds simultaneously.</span>
+          </div>
+          <div class="ledger-row" data-reveal>
+            <span class="ledger-whole nums">0</span>
+            <span class="ledger-dec nums">.035</span>
+            <span class="ledger-cap">FDR for R. bicirculans, which failed non-CLR transforms, 10 of 56 leave-one-out drops, and test replication (&minus;0.0035).</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SECTION 6 (footer): Columns above, wordmark below -->
+  <footer class="site-footer wrap">
+    <div class="grid footer-cols">
+      <div class="footer-col">
+        <p class="footer-col-title">Cohort</p>
+        <p>IBDMDB / HMP2</p>
+        <p>56 IBD dev (286 pairs)</p>
+        <p>13 post-hoc test (55 pairs)</p>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">Forecast</p>
+        <p>LAD AR(1)+horizon 0.2569</p>
+        <p>Persistence 0.2662</p>
+        <p>Holm p &ge; 0.296 (M2–M5)</p>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">Uncertainty</p>
+        <p>U0 coverage 92.7% dev</p>
+        <p>Median width 1,228 µg/g</p>
+        <p>U2/U3 gate failed (&minus;0.0895)</p>
+      </div>
+      <div class="footer-col">
+        <p class="footer-col-title">Scope</p>
+        <p>Protocol Amendment 1</p>
+        <p>Single US cohort</p>
+        <p>Not for clinical use</p>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <svg class="footer-wordmark" viewBox="0 0 1120 155" role="img" aria-label="MICRO-TRACE">
+        <text x="0" y="132" textLength="1120" lengthAdjust="spacingAndGlyphs">MICRO-TRACE</text>
+      </svg>
+      <p class="credits">Pictures and footage: <a href="https://commons.wikimedia.org/wiki/File:Small_intestine_(265_23)_Human.jpg">“Small intestine (265 23) Human”</a> by Doc. RNDr. Josef Reischig, CSc., <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, via Wikimedia Commons; <a href="https://commons.wikimedia.org/wiki/File:Histological_section_of_the_large_intestine_(colon).jpg">“Histological section of the large intestine (colon)”</a> by Otávio Astor Vaz Costa, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>, via Wikimedia Commons; <a href="https://commons.wikimedia.org/wiki/File:Large_intestine_(248_21)_Mouse;_embedded_in_Epon.jpg">“Large intestine (248 21) Mouse; embedded in Epon”</a> by Doc. RNDr. Josef Reischig, CSc., <a href="https://creativecommons.org/licenses/by-sa/3.0">CC BY-SA 3.0</a>, via Wikimedia Commons; <a href="https://commons.wikimedia.org/wiki/File:Prochlorococcus_SEM.png">“Prochlorococcus SEM”</a> by Elisa Angulo-Cánovas, <a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>, via Wikimedia Commons; <a href="https://commons.wikimedia.org/wiki/File:Septins-Regulate-Bacterial-Entry-into-Host-Cells-pone.0004196.s003.ogv">“Septins-Regulate-Bacterial-Entry-into-Host-Cells-pone.0004196.s003”</a> by Mostowy S, Nam Tham T, Danckaert A, Guadagnini S, Boisson-D…, <a href="https://creativecommons.org/licenses/by/2.5">CC BY 2.5</a>, via Wikimedia Commons.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
